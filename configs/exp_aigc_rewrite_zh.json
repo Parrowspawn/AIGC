@@ -1,0 +1,68 @@
+{
+  "output": "data/results/aigc_rewrite_zh.json",
+  "plot": "data/results/aigc_rewrite_zh.png",
+  "en_rewrite_path": "data/aigc_rewrite/en_rewrite_200.json",
+  "zh_val_path": "data/aigc_rewrite/zh_val_200.json",
+  "annotation_dir": "data/newsclippings/merged_balanced",
+  "metadata_dir": "data/visualnews_metadata",
+  "seed": 20261215,
+  "n_per_group": 50,
+  "n_groups": 4,
+  "generator": "DeepSeek-LLM",
+  "quality": {
+    "min_mean_entity_retention": 0.85,
+    "min_item_entity_retention": 0.8,
+    "jaccard_min": 0.25,
+    "jaccard_max": 0.85
+  },
+  "clip": {
+    "model_name": "openai/clip-vit-base-patch32",
+    "expected_dim": 512,
+    "max_length": 77,
+    "batch_size": 128,
+    "device": "cuda"
+  },
+  "alpha_grid": [0.005, 0.01, 0.02, 0.05, 0.10],
+  "report_alphas": [0.05, 0.10],
+  "calibration_level": "crc",
+  "calibration_delta": 0.05,
+  "use_s2_mask": true,
+  "calib_mask_path": "data/splits/s2_calib_mask.npy",
+  "calib_fraction": 0.10,
+  "calib_seed": 20261125,
+  "models": [
+    {"name": "r0_cosine", "kind": "cosine"},
+    {"name": "linear_probe", "kind": "logistic"},
+    {
+      "name": "lowrank_erm_r8_none",
+      "kind": "lowrank",
+      "rank": 8,
+      "reg_type": "none",
+      "reg_weight": 0.0
+    },
+    {
+      "name": "lowrank_erm_r32_nuclear_1e-4",
+      "kind": "lowrank",
+      "rank": 32,
+      "reg_type": "nuclear",
+      "reg_weight": 0.0001
+    }
+  ],
+  "linear_probe": {
+    "C_grid": [0.01, 0.1, 1.0, 10.0],
+    "max_iter": 2000
+  },
+  "lowrank": {
+    "learning_rates": [0.01, 0.003, 0.001],
+    "seeds": [0, 1, 2],
+    "batch_size": 8192,
+    "max_epochs": 80,
+    "patience": 8,
+    "select_metric": "worst_group_fnr",
+    "select_alpha": 0.05,
+    "use_logit_head": true
+  },
+  "n_boot": 2000,
+  "bootstrap_alpha": 0.05,
+  "bootstrap_seed": 0
+}
