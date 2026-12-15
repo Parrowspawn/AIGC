@@ -1,0 +1,4112 @@
+{
+  "task": "实验任务 4.2: 约束训练温度超参三随机种子稳健性",
+  "config": {
+    "tau_grid": [
+      0.03,
+      0.05,
+      0.06,
+      0.07,
+      0.08,
+      0.1,
+      0.12
+    ],
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "representative_seed": 0,
+    "alpha_grid": [
+      0.02,
+      0.05,
+      0.1
+    ],
+    "paired_alphas": [
+      0.05,
+      0.1
+    ],
+    "oracle_target_p": 0.05,
+    "rank": 8,
+    "lam": 1.5,
+    "lr": 0.001,
+    "rho": 0.0,
+    "reg_type": "nuclear",
+    "surrogate": "hinge",
+    "aggregation": "hardmax_tieavg",
+    "beta_lse": 50.0,
+    "batch_size": 8192,
+    "max_epochs": 150,
+    "patience": 8,
+    "init_t": 0.3,
+    "baseline": {
+      "name": "lowrank_erm_r8_with_head",
+      "rank": 8,
+      "lr": 0.003,
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "reg_type": "none",
+      "reg_weight": 0.0,
+      "select_metric": "worst_group_fnr",
+      "select_alpha": 0.05,
+      "use_logit_head": true,
+      "batch_size": 8192,
+      "max_epochs": 150,
+      "patience": 8
+    },
+    "n_boot_paired": 500,
+    "n_boot_oracle": 500,
+    "paired_seed": 7101,
+    "oracle_seed": 8101
+  },
+  "calibration_protocol": {
+    "level": "crc",
+    "delta": 0.05,
+    "calibration_split": "calib",
+    "report_split": "test",
+    "selection_split": "val (仅 train_constrained 早停/选模)",
+    "n_groups": 4
+  },
+  "strategy_names": {
+    "0": "semantics_clip_text_image",
+    "1": "semantics_clip_text_text",
+    "2": "scene_resnet_place",
+    "3": "person_sbert_text_text"
+  },
+  "split_overlap": {
+    "caption_overlap": 0,
+    "image_overlap": 0,
+    "is_disjoint": true
+  },
+  "split_sizes": {
+    "train": 71072,
+    "train_proper": 63968,
+    "calib": 7104,
+    "select_val": 7024,
+    "test": 7264,
+    "test_unique_captions": 3632
+  },
+  "calib_per_group_true": [
+    888,
+    888,
+    888,
+    888
+  ],
+  "alphas": [
+    0.02,
+    0.05,
+    0.1
+  ],
+  "baseline": {
+    "name": "lowrank_erm_r8_with_head",
+    "spec": {
+      "name": "lowrank_erm_r8_with_head",
+      "rank": 8,
+      "lr": 0.003,
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "reg_type": "none",
+      "reg_weight": 0.0,
+      "select_metric": "worst_group_fnr",
+      "select_alpha": 0.05,
+      "use_logit_head": true,
+      "batch_size": 8192,
+      "max_epochs": 150,
+      "patience": 8
+    },
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "runs": [
+      {
+        "seed": 0,
+        "seed_tag": "lowrank_erm_r8_with_head_seed0",
+        "best_val_metric": 0.908883826879271,
+        "epochs_run": 18,
+        "train_seconds": 3.7150940895080566,
+        "alphas": {
+          "alpha=0.02": {
+            "alpha": 0.02,
+            "p": 0.007709251101321586,
+            "q": 0.9823788546255506,
+            "p_plus_q": 0.9900881057268722,
+            "threshold": 0.17647722363471985,
+            "per_group_k": [
+              9,
+              9,
+              9,
+              9
+            ],
+            "worst_group_fpr_id": 0,
+            "worst_group_fnr_id": 0
+          },
+          "alpha=0.05": {
+            "alpha": 0.05,
+            "p": 0.03854625550660793,
+            "q": 0.9251101321585903,
+            "p_plus_q": 0.9636563876651982,
+            "threshold": 0.21214374899864197,
+            "per_group_k": [
+              30,
+              30,
+              30,
+              30
+            ],
+            "worst_group_fpr_id": 0,
+            "worst_group_fnr_id": 0
+          },
+          "alpha=0.1": {
+            "alpha": 0.1,
+            "p": 0.07709251101321586,
+            "q": 0.8403083700440529,
+            "p_plus_q": 0.9174008810572688,
+            "threshold": 0.2318606823682785,
+            "per_group_k": [
+              69,
+              69,
+              69,
+              69
+            ],
+            "worst_group_fpr_id": 0,
+            "worst_group_fnr_id": 0
+          }
+        },
+        "g0_auc": 0.6167461526519048,
+        "per_group_auc": {
+          "0": 0.6167461526519048,
+          "1": 0.8668249917522172,
+          "2": 0.7965187079120495,
+          "3": 0.7267291234062373
+        }
+      },
+      {
+        "seed": 1,
+        "seed_tag": "lowrank_erm_r8_with_head_seed1",
+        "best_val_metric": 0.8747152619589977,
+        "epochs_run": 35,
+        "train_seconds": 0.9558193683624268,
+        "alphas": {
+          "alpha=0.02": {
+            "alpha": 0.02,
+            "p": 0.00881057268722467,
+            "q": 0.9812775330396476,
+            "p_plus_q": 0.9900881057268722,
+            "threshold": 0.1684671938419342,
+            "per_group_k": [
+              9,
+              9,
+              9,
+              9
+            ],
+            "worst_group_fpr_id": 0,
+            "worst_group_fnr_id": 0
+          },
+          "alpha=0.05": {
+            "alpha": 0.05,
+            "p": 0.03634361233480176,
+            "q": 0.9107929515418502,
+            "p_plus_q": 0.947136563876652,
+            "threshold": 0.21480588614940643,
+            "per_group_k": [
+              30,
+              30,
+              30,
+              30
+            ],
+            "worst_group_fpr_id": 0,
+            "worst_group_fnr_id": 0
+          },
+          "alpha=0.1": {
+            "alpha": 0.1,
+            "p": 0.09361233480176212,
+            "q": 0.8138766519823789,
+            "p_plus_q": 0.907488986784141,
+            "threshold": 0.24092763662338257,
+            "per_group_k": [
+              69,
+              69,
+              69,
+              69
+            ],
+            "worst_group_fpr_id": 0,
+            "worst_group_fnr_id": 0
+          }
+        },
+        "g0_auc": 0.6337341594053834,
+        "per_group_auc": {
+          "0": 0.6337341594053834,
+          "1": 0.8588616361660424,
+          "2": 0.8021356905820024,
+          "3": 0.7490794018901977
+        }
+      },
+      {
+        "seed": 2,
+        "seed_tag": "lowrank_erm_r8_with_head_seed2",
+        "best_val_metric": 0.8929384965831435,
+        "epochs_run": 35,
+        "train_seconds": 0.9401302337646484,
+        "alphas": {
+          "alpha=0.02": {
+            "alpha": 0.02,
+            "p": 0.01762114537444934,
+            "q": 0.9548458149779736,
+            "p_plus_q": 0.972466960352423,
+            "threshold": 0.18187856674194336,
+            "per_group_k": [
+              9,
+              9,
+              9,
+              9
+            ],
+            "worst_group_fpr_id": 0,
+            "worst_group_fnr_id": 0
+          },
+          "alpha=0.05": {
+            "alpha": 0.05,
+            "p": 0.046255506607929514,
+            "q": 0.8876651982378855,
+            "p_plus_q": 0.933920704845815,
+            "threshold": 0.21139144897460938,
+            "per_group_k": [
+              30,
+              30,
+              30,
+              30
+            ],
+            "worst_group_fpr_id": 0,
+            "worst_group_fnr_id": 0
+          },
+          "alpha=0.1": {
+            "alpha": 0.1,
+            "p": 0.0881057268722467,
+            "q": 0.8061674008810573,
+            "p_plus_q": 0.894273127753304,
+            "threshold": 0.23248130083084106,
+            "per_group_k": [
+              69,
+              69,
+              69,
+              69
+            ],
+            "worst_group_fpr_id": 0,
+            "worst_group_fnr_id": 0
+          }
+        },
+        "g0_auc": 0.6323526557860623,
+        "per_group_auc": {
+          "0": 0.6323526557860623,
+          "1": 0.8579034378699373,
+          "2": 0.8030089852316171,
+          "3": 0.7487264453026451
+        }
+      }
+    ],
+    "alpha_summary": {
+      "alpha=0.02": {
+        "alpha": 0.02,
+        "p_mean": 0.011380323054331865,
+        "p_std": 0.0054326903770002734,
+        "q_mean": 0.972834067547724,
+        "q_std": 0.015588013029047072,
+        "p_plus_q_mean": 0.9842143906020558,
+        "p_plus_q_std": 0.010173573025367805,
+        "p_per_seed": [
+          0.007709251101321586,
+          0.00881057268722467,
+          0.01762114537444934
+        ],
+        "q_per_seed": [
+          0.9823788546255506,
+          0.9812775330396476,
+          0.9548458149779736
+        ],
+        "p_plus_q_per_seed": [
+          0.9900881057268722,
+          0.9900881057268722,
+          0.972466960352423
+        ],
+        "n_seeds": 3,
+        "std_ddof": 1
+      },
+      "alpha=0.05": {
+        "alpha": 0.05,
+        "p_mean": 0.04038179148311307,
+        "p_std": 0.005204642760190097,
+        "q_mean": 0.9078560939794419,
+        "q_std": 0.01889443352783812,
+        "p_plus_q_mean": 0.948237885462555,
+        "p_plus_q_std": 0.014898402267035971,
+        "p_per_seed": [
+          0.03854625550660793,
+          0.03634361233480176,
+          0.046255506607929514
+        ],
+        "q_per_seed": [
+          0.9251101321585903,
+          0.9107929515418502,
+          0.8876651982378855
+        ],
+        "p_plus_q_per_seed": [
+          0.9636563876651982,
+          0.947136563876652,
+          0.933920704845815
+        ],
+        "n_seeds": 3,
+        "std_ddof": 1
+      },
+      "alpha=0.1": {
+        "alpha": 0.1,
+        "p_mean": 0.08627019089574156,
+        "p_std": 0.008411482553149488,
+        "q_mean": 0.8201174743024963,
+        "q_std": 0.0179056510987624,
+        "p_plus_q_mean": 0.906387665198238,
+        "p_plus_q_std": 0.01160314289961756,
+        "p_per_seed": [
+          0.07709251101321586,
+          0.09361233480176212,
+          0.0881057268722467
+        ],
+        "q_per_seed": [
+          0.8403083700440529,
+          0.8138766519823789,
+          0.8061674008810573
+        ],
+        "p_plus_q_per_seed": [
+          0.9174008810572688,
+          0.907488986784141,
+          0.894273127753304
+        ],
+        "n_seeds": 3,
+        "std_ddof": 1
+      }
+    },
+    "g0_auc_mean": 0.6276109892811168,
+    "g0_auc_std": 0.009434545261810423,
+    "g0_auc_per_seed": [
+      {
+        "seed": 0,
+        "g0_auc": 0.6167461526519048
+      },
+      {
+        "seed": 1,
+        "g0_auc": 0.6337341594053834
+      },
+      {
+        "seed": 2,
+        "g0_auc": 0.6323526557860623
+      }
+    ],
+    "reproduction_check_vs_s4": {
+      "available": true,
+      "vs_s4_json_baseline_reports": {
+        "per_seed_alpha": [
+          {
+            "seed": 0,
+            "alpha": 0.02,
+            "p_abs_diff": 0.0,
+            "q_abs_diff": 0.0
+          },
+          {
+            "seed": 0,
+            "alpha": 0.05,
+            "p_abs_diff": 0.0,
+            "q_abs_diff": 0.0
+          },
+          {
+            "seed": 0,
+            "alpha": 0.1,
+            "p_abs_diff": 0.0,
+            "q_abs_diff": 0.0
+          },
+          {
+            "seed": 1,
+            "alpha": 0.02,
+            "p_abs_diff": 0.0,
+            "q_abs_diff": 0.0
+          },
+          {
+            "seed": 1,
+            "alpha": 0.05,
+            "p_abs_diff": 0.0,
+            "q_abs_diff": 0.0
+          },
+          {
+            "seed": 1,
+            "alpha": 0.1,
+            "p_abs_diff": 0.0,
+            "q_abs_diff": 0.0
+          },
+          {
+            "seed": 2,
+            "alpha": 0.02,
+            "p_abs_diff": 0.0,
+            "q_abs_diff": 0.0
+          },
+          {
+            "seed": 2,
+            "alpha": 0.05,
+            "p_abs_diff": 0.0,
+            "q_abs_diff": 0.0
+          },
+          {
+            "seed": 2,
+            "alpha": 0.1,
+            "p_abs_diff": 0.0,
+            "q_abs_diff": 0.0
+          }
+        ],
+        "max_abs_diff_p": 0.0,
+        "max_abs_diff_q": 0.0,
+        "exact_match_p_and_q": true
+      },
+      "vs_s4_arrays_test_scores_max_abs_diff": {
+        "0": 0.0,
+        "1": 0.0,
+        "2": 0.0
+      },
+      "exact_match_test_scores": true,
+      "note": "同配置 (rank=8, lr=0.003, use_logit_head=True, select_metric=worst_group_fnr, seeds 0/1/2) 重新训练的对照"
+    }
+  },
+  "tau_rows": [
+    {
+      "tau": 0.03,
+      "representative_seed": 0,
+      "representative_seed_note": "配对检验用 seed 0; 跨 3 种子点估计符号一致性见 seed_consistency",
+      "seeds": [
+        {
+          "seed": 0,
+          "tag": "tau0.03_seed0",
+          "best_epoch": 51,
+          "epochs_run": 60,
+          "early_stopped": true,
+          "train_t": 0.27465373277664185,
+          "best_val_loss": 2.3410959243774414,
+          "train_seconds": 6.478089809417725,
+          "alphas": {
+            "alpha=0.02": {
+              "alpha": 0.02,
+              "p": 0.005506607929515419,
+              "q": 0.9955947136563876,
+              "p_plus_q": 1.001101321585903,
+              "threshold": 0.1872108280658722,
+              "per_group_k": [
+                9,
+                9,
+                9,
+                9
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 0
+            },
+            "alpha=0.05": {
+              "alpha": 0.05,
+              "p": 0.023127753303964757,
+              "q": 0.9592511013215859,
+              "p_plus_q": 0.9823788546255506,
+              "threshold": 0.21850116550922394,
+              "per_group_k": [
+                30,
+                30,
+                30,
+                30
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 0
+            },
+            "alpha=0.1": {
+              "alpha": 0.1,
+              "p": 0.05837004405286344,
+              "q": 0.9096916299559471,
+              "p_plus_q": 0.9680616740088105,
+              "threshold": 0.23494936525821686,
+              "per_group_k": [
+                69,
+                69,
+                69,
+                69
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 0
+            }
+          },
+          "g0_auc": 0.6052471666440257,
+          "per_group_auc": {
+            "0": 0.6052471666440257,
+            "1": 0.8918133478235557,
+            "2": 0.7830299443032079,
+            "3": 0.7200193095150303
+          }
+        },
+        {
+          "seed": 1,
+          "tag": "tau0.03_seed1",
+          "best_epoch": 44,
+          "epochs_run": 53,
+          "early_stopped": true,
+          "train_t": 0.27093741297721863,
+          "best_val_loss": 2.347276210784912,
+          "train_seconds": 6.227517127990723,
+          "alphas": {
+            "alpha=0.02": {
+              "alpha": 0.02,
+              "p": 0.007709251101321586,
+              "q": 0.998898678414097,
+              "p_plus_q": 1.0066079295154184,
+              "threshold": 0.1868514120578766,
+              "per_group_k": [
+                9,
+                9,
+                9,
+                9
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 0
+            },
+            "alpha=0.05": {
+              "alpha": 0.05,
+              "p": 0.025330396475770924,
+              "q": 0.9625550660792952,
+              "p_plus_q": 0.9878854625550662,
+              "threshold": 0.2170087695121765,
+              "per_group_k": [
+                30,
+                30,
+                30,
+                30
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 0
+            },
+            "alpha=0.1": {
+              "alpha": 0.1,
+              "p": 0.07048458149779736,
+              "q": 0.8832599118942731,
+              "p_plus_q": 0.9537444933920705,
+              "threshold": 0.23628610372543335,
+              "per_group_k": [
+                69,
+                69,
+                69,
+                69
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 0
+            }
+          },
+          "g0_auc": 0.5995774224223253,
+          "per_group_auc": {
+            "0": 0.5995774224223253,
+            "1": 0.8955466824506588,
+            "2": 0.7833064876089193,
+            "3": 0.7205772477633954
+          }
+        },
+        {
+          "seed": 2,
+          "tag": "tau0.03_seed2",
+          "best_epoch": 73,
+          "epochs_run": 82,
+          "early_stopped": true,
+          "train_t": 0.263803094625473,
+          "best_val_loss": 2.3291797637939453,
+          "train_seconds": 8.37978744506836,
+          "alphas": {
+            "alpha=0.02": {
+              "alpha": 0.02,
+              "p": 0.007709251101321586,
+              "q": 0.9955947136563876,
+              "p_plus_q": 1.003303964757709,
+              "threshold": 0.1782463788986206,
+              "per_group_k": [
+                9,
+                9,
+                9,
+                9
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 0
+            },
+            "alpha=0.05": {
+              "alpha": 0.05,
+              "p": 0.037444933920704845,
+              "q": 0.9416299559471366,
+              "p_plus_q": 0.9790748898678414,
+              "threshold": 0.2150438129901886,
+              "per_group_k": [
+                30,
+                30,
+                30,
+                30
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 0
+            },
+            "alpha=0.1": {
+              "alpha": 0.1,
+              "p": 0.07268722466960352,
+              "q": 0.8755506607929515,
+              "p_plus_q": 0.948237885462555,
+              "threshold": 0.23128741979599,
+              "per_group_k": [
+                69,
+                69,
+                69,
+                69
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 0
+            }
+          },
+          "g0_auc": 0.6125076413281841,
+          "per_group_auc": {
+            "0": 0.6125076413281841,
+            "1": 0.8855717168972811,
+            "2": 0.7852313745657785,
+            "3": 0.72295576277436
+          }
+        }
+      ],
+      "mean": {
+        "alphas": {
+          "alpha=0.02": {
+            "alpha": 0.02,
+            "p_mean": 0.00697503671071953,
+            "p_std": 0.0012716966281709817,
+            "q_mean": 0.9966960352422908,
+            "q_std": 0.0019075449422565197,
+            "p_plus_q_mean": 1.0036710719530102,
+            "p_plus_q_std": 0.002771598544519364,
+            "p_per_seed": [
+              0.005506607929515419,
+              0.007709251101321586,
+              0.007709251101321586
+            ],
+            "q_per_seed": [
+              0.9955947136563876,
+              0.998898678414097,
+              0.9955947136563876
+            ],
+            "p_plus_q_per_seed": [
+              1.001101321585903,
+              1.0066079295154184,
+              1.003303964757709
+            ],
+            "n_seeds": 3,
+            "std_ddof": 1
+          },
+          "alpha=0.05": {
+            "alpha": 0.05,
+            "p_mean": 0.028634361233480177,
+            "p_std": 0.007709251101321586,
+            "q_mean": 0.9544787077826725,
+            "q_std": 0.011249305026464417,
+            "p_plus_q_mean": 0.9831130690161527,
+            "p_plus_q_std": 0.004450938198598475,
+            "p_per_seed": [
+              0.023127753303964757,
+              0.025330396475770924,
+              0.037444933920704845
+            ],
+            "q_per_seed": [
+              0.9592511013215859,
+              0.9625550660792952,
+              0.9416299559471366
+            ],
+            "p_plus_q_per_seed": [
+              0.9823788546255506,
+              0.9878854625550662,
+              0.9790748898678414
+            ],
+            "n_seeds": 3,
+            "std_ddof": 1
+          },
+          "alpha=0.1": {
+            "alpha": 0.1,
+            "p_mean": 0.06718061674008811,
+            "p_std": 0.007709251101321584,
+            "q_mean": 0.8895007342143906,
+            "q_std": 0.0179056510987624,
+            "p_plus_q_mean": 0.9566813509544786,
+            "p_plus_q_std": 0.010233010179710943,
+            "p_per_seed": [
+              0.05837004405286344,
+              0.07048458149779736,
+              0.07268722466960352
+            ],
+            "q_per_seed": [
+              0.9096916299559471,
+              0.8832599118942731,
+              0.8755506607929515
+            ],
+            "p_plus_q_per_seed": [
+              0.9680616740088105,
+              0.9537444933920705,
+              0.948237885462555
+            ],
+            "n_seeds": 3,
+            "std_ddof": 1
+          }
+        },
+        "g0_auc_mean": 0.6057774101315117,
+        "g0_auc_std": 0.00648139713760649,
+        "g0_auc_per_seed": [
+          {
+            "seed": 0,
+            "g0_auc": 0.6052471666440257
+          },
+          {
+            "seed": 1,
+            "g0_auc": 0.5995774224223253
+          },
+          {
+            "seed": 2,
+            "g0_auc": 0.6125076413281841
+          }
+        ],
+        "best_epoch_mean": 56.0,
+        "best_epoch_std": 15.132745950421556,
+        "best_epoch_per_seed": [
+          51,
+          44,
+          73
+        ],
+        "epochs_run_mean": 65.0,
+        "epochs_run_std": 15.132745950421556,
+        "epochs_run_per_seed": [
+          60,
+          53,
+          82
+        ],
+        "early_stopped_all": true,
+        "early_stopped_count": 3,
+        "std_ddof": 1
+      },
+      "paired_seed0_vs_baseline": {
+        "deployable": {
+          "alpha=0.05": {
+            "alpha": 0.05,
+            "direction": "tau_minus_baseline; negative dq means tau lower worst-group FNR (better)",
+            "diff_point": 0.03414096916299558,
+            "ci95": [
+              0.010539529108551363,
+              0.06076096566135548
+            ],
+            "se_boot": 0.012786031289539741,
+            "p_value": 0.004,
+            "ci_sign": "ci_lower_gt_0",
+            "tau_point_q": 0.9592511013215859,
+            "baseline_point_q": 0.9251101321585903,
+            "tau_realized_p": 0.023127753303964757,
+            "baseline_realized_p": 0.03854625550660793,
+            "tau_p_plus_q": 0.9823788546255506,
+            "baseline_p_plus_q": 0.9636563876651982,
+            "n_boot": 500,
+            "seed": 7101
+          },
+          "alpha=0.1": {
+            "alpha": 0.1,
+            "direction": "tau_minus_baseline; negative dq means tau lower worst-group FNR (better)",
+            "diff_point": 0.0693832599118942,
+            "ci95": [
+              0.026644302449414216,
+              0.09524185598679534
+            ],
+            "se_boot": 0.018103037375733308,
+            "p_value": 0.0,
+            "ci_sign": "ci_lower_gt_0",
+            "tau_point_q": 0.9096916299559471,
+            "baseline_point_q": 0.8403083700440529,
+            "tau_realized_p": 0.05837004405286344,
+            "baseline_realized_p": 0.07709251101321586,
+            "tau_p_plus_q": 0.9680616740088105,
+            "baseline_p_plus_q": 0.9174008810572688,
+            "n_boot": 500,
+            "seed": 7118
+          }
+        },
+        "oracle_equal_p_target": {
+          "target_p": 0.05,
+          "point_a": {
+            "realized_p": 0.04955947136563876,
+            "realized_q": 0.9273127753303965,
+            "p_plus_q": 0.9768722466960352,
+            "thresholds": [
+              0.23090483248233792,
+              0.25387841463088984,
+              0.2430225312709808,
+              0.24061024188995359
+            ]
+          },
+          "point_b": {
+            "realized_p": 0.04955947136563876,
+            "realized_q": 0.8975770925110133,
+            "p_plus_q": 0.947136563876652,
+            "thresholds": [
+              0.21858438849449155,
+              0.2469033747911453,
+              0.2374625355005264,
+              0.23079633712768552
+            ]
+          },
+          "diff_point": 0.029735682819383213,
+          "ci95": [
+            -0.006355069326949212,
+            0.06580018892313812
+          ],
+          "se_boot": 0.018075245677200265,
+          "p_value": 0.104,
+          "p_diff_point": 0.0,
+          "p_diff": {
+            "ci95": [
+              -0.0007124967529595249,
+              0.000844020401085818
+            ],
+            "se_boot": 0.00036013214981331506,
+            "p_value": 1.0
+          },
+          "n_boot": 500,
+          "seed": 8101,
+          "n_clusters": 3632,
+          "note": "test 标签/分数挑选分组阈值, 自评估乐观上界, 只作诊断不可部署",
+          "ci_sign": "ci_includes_0",
+          "direction": "tau_minus_baseline; negative dq_oracle means tau lower worst-group FNR at equal realized FPR"
+        }
+      },
+      "seed_consistency": {
+        "paired_by_same_seed": true,
+        "deployable_dq_by_alpha": {
+          "alpha=0.05": {
+            "dq_per_seed": [
+              0.03414096916299558,
+              0.05176211453744495,
+              0.05396475770925113
+            ],
+            "p_diff_per_seed": [
+              -0.015418502202643174,
+              -0.011013215859030836,
+              -0.008810572687224669
+            ],
+            "n_seeds_dq_negative": 0,
+            "n_seeds_dq_positive": 3,
+            "mean_dq": 0.04662261380323055,
+            "std_dq": 0.010865380754000566
+          },
+          "alpha=0.1": {
+            "dq_per_seed": [
+              0.0693832599118942,
+              0.0693832599118942,
+              0.0693832599118942
+            ],
+            "p_diff_per_seed": [
+              -0.018722466960352423,
+              -0.023127753303964757,
+              -0.01541850220264318
+            ],
+            "n_seeds_dq_negative": 0,
+            "n_seeds_dq_positive": 3,
+            "mean_dq": 0.0693832599118942,
+            "std_dq": 0.0
+          }
+        },
+        "oracle_dq_by_seed": [
+          {
+            "seed": 0,
+            "q_a": 0.9273127753303965,
+            "q_b": 0.8975770925110133,
+            "dq_oracle": 0.029735682819383213,
+            "p_a": 0.04955947136563876,
+            "p_b": 0.04955947136563876,
+            "dp_oracle": 0.0
+          },
+          {
+            "seed": 1,
+            "q_a": 0.9174008810572687,
+            "q_b": 0.8832599118942731,
+            "dq_oracle": 0.03414096916299558,
+            "p_a": 0.04955947136563876,
+            "p_b": 0.04955947136563876,
+            "dp_oracle": 0.0
+          },
+          {
+            "seed": 2,
+            "q_a": 0.920704845814978,
+            "q_b": 0.8865638766519823,
+            "dq_oracle": 0.034140969162995694,
+            "p_a": 0.04955947136563876,
+            "p_b": 0.04955947136563876,
+            "dp_oracle": 0.0
+          }
+        ],
+        "oracle_dq_per_seed": [
+          0.029735682819383213,
+          0.03414096916299558,
+          0.034140969162995694
+        ],
+        "n_seeds_oracle_dq_negative": 0,
+        "n_seeds_oracle_dq_positive": 3,
+        "mean_oracle_dq": 0.032672540381791494,
+        "std_oracle_dq": 0.0025433932563420155
+      }
+    },
+    {
+      "tau": 0.05,
+      "representative_seed": 0,
+      "representative_seed_note": "配对检验用 seed 0; 跨 3 种子点估计符号一致性见 seed_consistency",
+      "seeds": [
+        {
+          "seed": 0,
+          "tag": "tau0.05_seed0",
+          "best_epoch": 53,
+          "epochs_run": 62,
+          "early_stopped": true,
+          "train_t": 0.2675821781158447,
+          "best_val_loss": 2.1602001190185547,
+          "train_seconds": 4.9544219970703125,
+          "alphas": {
+            "alpha=0.02": {
+              "alpha": 0.02,
+              "p": 0.00881057268722467,
+              "q": 0.98568281938326,
+              "p_plus_q": 0.9944933920704846,
+              "threshold": 0.1829155683517456,
+              "per_group_k": [
+                9,
+                9,
+                9,
+                9
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 0
+            },
+            "alpha=0.05": {
+              "alpha": 0.05,
+              "p": 0.019823788546255508,
+              "q": 0.9537444933920705,
+              "p_plus_q": 0.973568281938326,
+              "threshold": 0.2097337692975998,
+              "per_group_k": [
+                30,
+                30,
+                30,
+                30
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 0
+            },
+            "alpha=0.1": {
+              "alpha": 0.1,
+              "p": 0.05726872246696035,
+              "q": 0.8700440528634361,
+              "p_plus_q": 0.9273127753303965,
+              "threshold": 0.23397424817085266,
+              "per_group_k": [
+                69,
+                69,
+                69,
+                69
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 0
+            }
+          },
+          "g0_auc": 0.6195661666246192,
+          "per_group_auc": {
+            "0": 0.6195661666246192,
+            "1": 0.8679772555260145,
+            "2": 0.7711494983407402,
+            "3": 0.7136515360282559
+          }
+        },
+        {
+          "seed": 1,
+          "tag": "tau0.05_seed1",
+          "best_epoch": 44,
+          "epochs_run": 53,
+          "early_stopped": true,
+          "train_t": 0.2678995132446289,
+          "best_val_loss": 2.168799877166748,
+          "train_seconds": 4.384076833724976,
+          "alphas": {
+            "alpha=0.02": {
+              "alpha": 0.02,
+              "p": 0.007709251101321586,
+              "q": 0.987885462555066,
+              "p_plus_q": 0.9955947136563876,
+              "threshold": 0.17884862422943115,
+              "per_group_k": [
+                9,
+                9,
+                9,
+                9
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 0
+            },
+            "alpha=0.05": {
+              "alpha": 0.05,
+              "p": 0.025330396475770924,
+              "q": 0.9504405286343612,
+              "p_plus_q": 0.9757709251101322,
+              "threshold": 0.21030476689338684,
+              "per_group_k": [
+                30,
+                30,
+                30,
+                30
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 0
+            },
+            "alpha=0.1": {
+              "alpha": 0.1,
+              "p": 0.05726872246696035,
+              "q": 0.8755506607929515,
+              "p_plus_q": 0.9328193832599119,
+              "threshold": 0.23307767510414124,
+              "per_group_k": [
+                69,
+                69,
+                69,
+                69
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 0
+            }
+          },
+          "g0_auc": 0.6141026169729666,
+          "per_group_auc": {
+            "0": 0.6141026169729666,
+            "1": 0.8700731626850899,
+            "2": 0.7730962176638397,
+            "3": 0.7080212113567117
+          }
+        },
+        {
+          "seed": 2,
+          "tag": "tau0.05_seed2",
+          "best_epoch": 50,
+          "epochs_run": 59,
+          "early_stopped": true,
+          "train_t": 0.26628202199935913,
+          "best_val_loss": 2.1560912132263184,
+          "train_seconds": 4.94998836517334,
+          "alphas": {
+            "alpha=0.02": {
+              "alpha": 0.02,
+              "p": 0.00881057268722467,
+              "q": 0.98568281938326,
+              "p_plus_q": 0.9944933920704846,
+              "threshold": 0.17862486839294434,
+              "per_group_k": [
+                9,
+                9,
+                9,
+                9
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 0
+            },
+            "alpha=0.05": {
+              "alpha": 0.05,
+              "p": 0.02092511013215859,
+              "q": 0.9559471365638766,
+              "p_plus_q": 0.9768722466960352,
+              "threshold": 0.20550617575645447,
+              "per_group_k": [
+                30,
+                30,
+                30,
+                30
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 0
+            },
+            "alpha=0.1": {
+              "alpha": 0.1,
+              "p": 0.05837004405286344,
+              "q": 0.8689427312775331,
+              "p_plus_q": 0.9273127753303965,
+              "threshold": 0.2308216094970703,
+              "per_group_k": [
+                69,
+                69,
+                69,
+                69
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 0
+            }
+          },
+          "g0_auc": 0.6179360166120049,
+          "per_group_auc": {
+            "0": 0.6179360166120049,
+            "1": 0.8662330920452561,
+            "2": 0.7723090395699509,
+            "3": 0.708592491606668
+          }
+        }
+      ],
+      "mean": {
+        "alphas": {
+          "alpha=0.02": {
+            "alpha": 0.02,
+            "p_mean": 0.008443465491923643,
+            "p_std": 0.0006358483140854914,
+            "q_mean": 0.9864170337738619,
+            "q_std": 0.0012716966281709277,
+            "p_plus_q_mean": 0.9948604992657856,
+            "p_plus_q_std": 0.0006358483140854639,
+            "p_per_seed": [
+              0.00881057268722467,
+              0.007709251101321586,
+              0.00881057268722467
+            ],
+            "q_per_seed": [
+              0.98568281938326,
+              0.987885462555066,
+              0.98568281938326
+            ],
+            "p_plus_q_per_seed": [
+              0.9944933920704846,
+              0.9955947136563876,
+              0.9944933920704846
+            ],
+            "n_seeds": 3,
+            "std_ddof": 1
+          },
+          "alpha=0.05": {
+            "alpha": 0.05,
+            "p_mean": 0.022026431718061675,
+            "p_std": 0.002913823029806817,
+            "q_mean": 0.9533773861967695,
+            "q_std": 0.002771598544519357,
+            "p_plus_q_mean": 0.9754038179148311,
+            "p_plus_q_std": 0.001682296510629886,
+            "p_per_seed": [
+              0.019823788546255508,
+              0.025330396475770924,
+              0.02092511013215859
+            ],
+            "q_per_seed": [
+              0.9537444933920705,
+              0.9504405286343612,
+              0.9559471365638766
+            ],
+            "p_plus_q_per_seed": [
+              0.973568281938326,
+              0.9757709251101322,
+              0.9768722466960352
+            ],
+            "n_seeds": 3,
+            "std_ddof": 1
+          },
+          "alpha=0.1": {
+            "alpha": 0.1,
+            "p_mean": 0.057635829662261384,
+            "p_std": 0.0006358483140854918,
+            "q_mean": 0.8715124816446402,
+            "q_std": 0.0035402535833307224,
+            "p_plus_q_mean": 0.9291483113069017,
+            "p_plus_q_std": 0.003179241570427447,
+            "p_per_seed": [
+              0.05726872246696035,
+              0.05726872246696035,
+              0.05837004405286344
+            ],
+            "q_per_seed": [
+              0.8700440528634361,
+              0.8755506607929515,
+              0.8689427312775331
+            ],
+            "p_plus_q_per_seed": [
+              0.9273127753303965,
+              0.9328193832599119,
+              0.9273127753303965
+            ],
+            "n_seeds": 3,
+            "std_ddof": 1
+          }
+        },
+        "g0_auc_mean": 0.6172016000698636,
+        "g0_auc_std": 0.0028048385768250973,
+        "g0_auc_per_seed": [
+          {
+            "seed": 0,
+            "g0_auc": 0.6195661666246192
+          },
+          {
+            "seed": 1,
+            "g0_auc": 0.6141026169729666
+          },
+          {
+            "seed": 2,
+            "g0_auc": 0.6179360166120049
+          }
+        ],
+        "best_epoch_mean": 49.0,
+        "best_epoch_std": 4.58257569495584,
+        "best_epoch_per_seed": [
+          53,
+          44,
+          50
+        ],
+        "epochs_run_mean": 58.0,
+        "epochs_run_std": 4.58257569495584,
+        "epochs_run_per_seed": [
+          62,
+          53,
+          59
+        ],
+        "early_stopped_all": true,
+        "early_stopped_count": 3,
+        "std_ddof": 1
+      },
+      "paired_seed0_vs_baseline": {
+        "deployable": {
+          "alpha=0.05": {
+            "alpha": 0.05,
+            "direction": "tau_minus_baseline; negative dq means tau lower worst-group FNR (better)",
+            "diff_point": 0.028634361233480177,
+            "ci95": [
+              -0.0038475831048994423,
+              0.04684144165322106
+            ],
+            "se_boot": 0.012707658282785146,
+            "p_value": 0.1,
+            "ci_sign": "ci_includes_0",
+            "tau_point_q": 0.9537444933920705,
+            "baseline_point_q": 0.9251101321585903,
+            "tau_realized_p": 0.019823788546255508,
+            "baseline_realized_p": 0.03854625550660793,
+            "tau_p_plus_q": 0.973568281938326,
+            "baseline_p_plus_q": 0.9636563876651982,
+            "n_boot": 500,
+            "seed": 7201
+          },
+          "alpha=0.1": {
+            "alpha": 0.1,
+            "direction": "tau_minus_baseline; negative dq means tau lower worst-group FNR (better)",
+            "diff_point": 0.029735682819383213,
+            "ci95": [
+              -0.0204079576323787,
+              0.06358608826566794
+            ],
+            "se_boot": 0.02195909699276293,
+            "p_value": 0.256,
+            "ci_sign": "ci_includes_0",
+            "tau_point_q": 0.8700440528634361,
+            "baseline_point_q": 0.8403083700440529,
+            "tau_realized_p": 0.05726872246696035,
+            "baseline_realized_p": 0.07709251101321586,
+            "tau_p_plus_q": 0.9273127753303965,
+            "baseline_p_plus_q": 0.9174008810572688,
+            "n_boot": 500,
+            "seed": 7218
+          }
+        },
+        "oracle_equal_p_target": {
+          "target_p": 0.05,
+          "point_a": {
+            "realized_p": 0.04955947136563876,
+            "realized_q": 0.8843612334801763,
+            "p_plus_q": 0.933920704845815,
+            "thresholds": [
+              0.23101830482482907,
+              0.25118434429168696,
+              0.24463841319084165,
+              0.23628795146942136
+            ]
+          },
+          "point_b": {
+            "realized_p": 0.04955947136563876,
+            "realized_q": 0.8975770925110133,
+            "p_plus_q": 0.947136563876652,
+            "thresholds": [
+              0.21858438849449155,
+              0.2469033747911453,
+              0.2374625355005264,
+              0.23079633712768552
+            ]
+          },
+          "diff_point": -0.013215859030836996,
+          "ci95": [
+            -0.04681337269136626,
+            0.020593913440275193
+          ],
+          "se_boot": 0.01716021595531054,
+          "p_value": 0.444,
+          "p_diff_point": 0.0,
+          "p_diff": {
+            "ci95": [
+              -0.0008706344802826666,
+              0.0006674110117394423
+            ],
+            "se_boot": 0.00032748297147828235,
+            "p_value": 1.0
+          },
+          "n_boot": 500,
+          "seed": 8202,
+          "n_clusters": 3632,
+          "note": "test 标签/分数挑选分组阈值, 自评估乐观上界, 只作诊断不可部署",
+          "ci_sign": "ci_includes_0",
+          "direction": "tau_minus_baseline; negative dq_oracle means tau lower worst-group FNR at equal realized FPR"
+        }
+      },
+      "seed_consistency": {
+        "paired_by_same_seed": true,
+        "deployable_dq_by_alpha": {
+          "alpha=0.05": {
+            "dq_per_seed": [
+              0.028634361233480177,
+              0.03964757709251099,
+              0.06828193832599116
+            ],
+            "p_diff_per_seed": [
+              -0.018722466960352423,
+              -0.011013215859030836,
+              -0.025330396475770924
+            ],
+            "n_seeds_dq_negative": 0,
+            "n_seeds_dq_positive": 3,
+            "mean_dq": 0.045521292217327446,
+            "std_dq": 0.02046602035942195
+          },
+          "alpha=0.1": {
+            "dq_per_seed": [
+              0.029735682819383213,
+              0.06167400881057261,
+              0.06277533039647576
+            ],
+            "p_diff_per_seed": [
+              -0.019823788546255508,
+              -0.03634361233480177,
+              -0.029735682819383262
+            ],
+            "n_seeds_dq_negative": 0,
+            "n_seeds_dq_positive": 3,
+            "mean_dq": 0.05139500734214386,
+            "std_dq": 0.018765606342337825
+          }
+        },
+        "oracle_dq_by_seed": [
+          {
+            "seed": 0,
+            "q_a": 0.8843612334801763,
+            "q_b": 0.8975770925110133,
+            "dq_oracle": -0.013215859030836996,
+            "p_a": 0.04955947136563876,
+            "p_b": 0.04955947136563876,
+            "dp_oracle": 0.0
+          },
+          {
+            "seed": 1,
+            "q_a": 0.8876651982378855,
+            "q_b": 0.8832599118942731,
+            "dq_oracle": 0.004405286343612369,
+            "p_a": 0.04955947136563876,
+            "p_b": 0.04955947136563876,
+            "dp_oracle": 0.0
+          },
+          {
+            "seed": 2,
+            "q_a": 0.8821585903083701,
+            "q_b": 0.8865638766519823,
+            "dq_oracle": -0.004405286343612258,
+            "p_a": 0.04955947136563876,
+            "p_b": 0.04955947136563876,
+            "dp_oracle": 0.0
+          }
+        ],
+        "oracle_dq_per_seed": [
+          -0.013215859030836996,
+          0.004405286343612369,
+          -0.004405286343612258
+        ],
+        "n_seeds_oracle_dq_negative": 2,
+        "n_seeds_oracle_dq_positive": 1,
+        "mean_oracle_dq": -0.004405286343612295,
+        "std_oracle_dq": 0.008810572687224683
+      }
+    },
+    {
+      "tau": 0.06,
+      "representative_seed": 0,
+      "representative_seed_note": "配对检验用 seed 0; 跨 3 种子点估计符号一致性见 seed_consistency",
+      "seeds": [
+        {
+          "seed": 0,
+          "tag": "tau0.06_seed0",
+          "best_epoch": 63,
+          "epochs_run": 72,
+          "early_stopped": true,
+          "train_t": 0.2603512704372406,
+          "best_val_loss": 2.121300458908081,
+          "train_seconds": 13.365639209747314,
+          "alphas": {
+            "alpha=0.02": {
+              "alpha": 0.02,
+              "p": 0.009911894273127754,
+              "q": 0.9779735682819384,
+              "p_plus_q": 0.9878854625550662,
+              "threshold": 0.17722301185131073,
+              "per_group_k": [
+                9,
+                9,
+                9,
+                9
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 0
+            },
+            "alpha=0.05": {
+              "alpha": 0.05,
+              "p": 0.016519823788546256,
+              "q": 0.9416299559471366,
+              "p_plus_q": 0.9581497797356828,
+              "threshold": 0.20372939109802246,
+              "per_group_k": [
+                30,
+                30,
+                30,
+                30
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 0
+            },
+            "alpha=0.1": {
+              "alpha": 0.1,
+              "p": 0.06277533039647577,
+              "q": 0.8513215859030837,
+              "p_plus_q": 0.9140969162995595,
+              "threshold": 0.2308463454246521,
+              "per_group_k": [
+                69,
+                69,
+                69,
+                69
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 0
+            }
+          },
+          "g0_auc": 0.6261983543247491,
+          "per_group_auc": {
+            "0": 0.6261983543247491,
+            "1": 0.8573412544392478,
+            "2": 0.7695454258766908,
+            "3": 0.7100516214170661
+          }
+        },
+        {
+          "seed": 1,
+          "tag": "tau0.06_seed1",
+          "best_epoch": 73,
+          "epochs_run": 82,
+          "early_stopped": true,
+          "train_t": 0.25915196537971497,
+          "best_val_loss": 2.124634265899658,
+          "train_seconds": 13.040014266967773,
+          "alphas": {
+            "alpha=0.02": {
+              "alpha": 0.02,
+              "p": 0.00881057268722467,
+              "q": 0.9812775330396476,
+              "p_plus_q": 0.9900881057268722,
+              "threshold": 0.16948647797107697,
+              "per_group_k": [
+                9,
+                9,
+                9,
+                9
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 0
+            },
+            "alpha=0.05": {
+              "alpha": 0.05,
+              "p": 0.02753303964757709,
+              "q": 0.9317180616740088,
+              "p_plus_q": 0.959251101321586,
+              "threshold": 0.20343869924545288,
+              "per_group_k": [
+                30,
+                30,
+                30,
+                30
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 0
+            },
+            "alpha=0.1": {
+              "alpha": 0.1,
+              "p": 0.06497797356828194,
+              "q": 0.8425110132158591,
+              "p_plus_q": 0.907488986784141,
+              "threshold": 0.23163288831710815,
+              "per_group_k": [
+                69,
+                69,
+                69,
+                69
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 0
+            }
+          },
+          "g0_auc": 0.6241097246210872,
+          "per_group_auc": {
+            "0": 0.6241097246210872,
+            "1": 0.8527546381649168,
+            "2": 0.7633796017776397,
+            "3": 0.713620000388131
+          }
+        },
+        {
+          "seed": 2,
+          "tag": "tau0.06_seed2",
+          "best_epoch": 63,
+          "epochs_run": 72,
+          "early_stopped": true,
+          "train_t": 0.26129230856895447,
+          "best_val_loss": 2.121872901916504,
+          "train_seconds": 11.142726182937622,
+          "alphas": {
+            "alpha=0.02": {
+              "alpha": 0.02,
+              "p": 0.007709251101321586,
+              "q": 0.9812775330396476,
+              "p_plus_q": 0.9889867841409692,
+              "threshold": 0.17314265668392181,
+              "per_group_k": [
+                9,
+                9,
+                9,
+                9
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 0
+            },
+            "alpha=0.05": {
+              "alpha": 0.05,
+              "p": 0.024229074889867842,
+              "q": 0.9416299559471366,
+              "p_plus_q": 0.9658590308370044,
+              "threshold": 0.2039913535118103,
+              "per_group_k": [
+                30,
+                30,
+                30,
+                30
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 0
+            },
+            "alpha=0.1": {
+              "alpha": 0.1,
+              "p": 0.0671806167400881,
+              "q": 0.8381057268722467,
+              "p_plus_q": 0.9052863436123348,
+              "threshold": 0.23116746544837952,
+              "per_group_k": [
+                69,
+                69,
+                69,
+                69
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 0
+            }
+          },
+          "g0_auc": 0.6227415630033574,
+          "per_group_auc": {
+            "0": 0.6227415630033574,
+            "1": 0.8524083525781598,
+            "2": 0.7685271885734247,
+            "3": 0.7073098400900464
+          }
+        }
+      ],
+      "mean": {
+        "alphas": {
+          "alpha=0.02": {
+            "alpha": 0.02,
+            "p_mean": 0.00881057268722467,
+            "p_std": 0.001101321585903084,
+            "q_mean": 0.9801762114537445,
+            "q_std": 0.0019075449422564555,
+            "p_plus_q_mean": 0.9889867841409692,
+            "p_plus_q_std": 0.0011013215859030367,
+            "p_per_seed": [
+              0.009911894273127754,
+              0.00881057268722467,
+              0.007709251101321586
+            ],
+            "q_per_seed": [
+              0.9779735682819384,
+              0.9812775330396476,
+              0.9812775330396476
+            ],
+            "p_plus_q_per_seed": [
+              0.9878854625550662,
+              0.9900881057268722,
+              0.9889867841409692
+            ],
+            "n_seeds": 3,
+            "std_ddof": 1
+          },
+          "alpha=0.05": {
+            "alpha": 0.05,
+            "p_mean": 0.02276064610866373,
+            "p_std": 0.005651543435514189,
+            "q_mean": 0.9383259911894273,
+            "q_std": 0.005722634826769431,
+            "p_plus_q_mean": 0.9610866372980911,
+            "p_plus_q_std": 0.004169536230396665,
+            "p_per_seed": [
+              0.016519823788546256,
+              0.02753303964757709,
+              0.024229074889867842
+            ],
+            "q_per_seed": [
+              0.9416299559471366,
+              0.9317180616740088,
+              0.9416299559471366
+            ],
+            "p_plus_q_per_seed": [
+              0.9581497797356828,
+              0.959251101321586,
+              0.9658590308370044
+            ],
+            "n_seeds": 3,
+            "std_ddof": 1
+          },
+          "alpha=0.1": {
+            "alpha": 0.1,
+            "p_mean": 0.06497797356828193,
+            "p_std": 0.0022026431718061637,
+            "q_mean": 0.8439794419970633,
+            "q_std": 0.006729186042519581,
+            "p_plus_q_mean": 0.9089574155653452,
+            "p_plus_q_std": 0.004585167399705111,
+            "p_per_seed": [
+              0.06277533039647577,
+              0.06497797356828194,
+              0.0671806167400881
+            ],
+            "q_per_seed": [
+              0.8513215859030837,
+              0.8425110132158591,
+              0.8381057268722467
+            ],
+            "p_plus_q_per_seed": [
+              0.9140969162995595,
+              0.907488986784141,
+              0.9052863436123348
+            ],
+            "n_seeds": 3,
+            "std_ddof": 1
+          }
+        },
+        "g0_auc_mean": 0.6243498806497313,
+        "g0_auc_std": 0.0017408640809905048,
+        "g0_auc_per_seed": [
+          {
+            "seed": 0,
+            "g0_auc": 0.6261983543247491
+          },
+          {
+            "seed": 1,
+            "g0_auc": 0.6241097246210872
+          },
+          {
+            "seed": 2,
+            "g0_auc": 0.6227415630033574
+          }
+        ],
+        "best_epoch_mean": 66.33333333333333,
+        "best_epoch_std": 5.773502691896257,
+        "best_epoch_per_seed": [
+          63,
+          73,
+          63
+        ],
+        "epochs_run_mean": 75.33333333333333,
+        "epochs_run_std": 5.773502691896257,
+        "epochs_run_per_seed": [
+          72,
+          82,
+          72
+        ],
+        "early_stopped_all": true,
+        "early_stopped_count": 3,
+        "std_ddof": 1
+      },
+      "paired_seed0_vs_baseline": {
+        "deployable": {
+          "alpha=0.05": {
+            "alpha": 0.05,
+            "direction": "tau_minus_baseline; negative dq means tau lower worst-group FNR (better)",
+            "diff_point": 0.01651982378854633,
+            "ci95": [
+              -0.017325386030882444,
+              0.03916371602443419
+            ],
+            "se_boot": 0.014277668802147219,
+            "p_value": 0.372,
+            "ci_sign": "ci_includes_0",
+            "tau_point_q": 0.9416299559471366,
+            "baseline_point_q": 0.9251101321585903,
+            "tau_realized_p": 0.016519823788546256,
+            "baseline_realized_p": 0.03854625550660793,
+            "tau_p_plus_q": 0.9581497797356828,
+            "baseline_p_plus_q": 0.9636563876651982,
+            "n_boot": 500,
+            "seed": 7301
+          },
+          "alpha=0.1": {
+            "alpha": 0.1,
+            "direction": "tau_minus_baseline; negative dq means tau lower worst-group FNR (better)",
+            "diff_point": 0.011013215859030812,
+            "ci95": [
+              -0.022072927617240588,
+              0.04252416272086142
+            ],
+            "se_boot": 0.016020964353763125,
+            "p_value": 0.532,
+            "ci_sign": "ci_includes_0",
+            "tau_point_q": 0.8513215859030837,
+            "baseline_point_q": 0.8403083700440529,
+            "tau_realized_p": 0.06277533039647577,
+            "baseline_realized_p": 0.07709251101321586,
+            "tau_p_plus_q": 0.9140969162995595,
+            "baseline_p_plus_q": 0.9174008810572688,
+            "n_boot": 500,
+            "seed": 7318
+          }
+        },
+        "oracle_equal_p_target": {
+          "target_p": 0.05,
+          "point_a": {
+            "realized_p": 0.04955947136563876,
+            "realized_q": 0.8755506607929515,
+            "p_plus_q": 0.9251101321585903,
+            "thresholds": [
+              0.22582605481147763,
+              0.2508386075496673,
+              0.24468946456909177,
+              0.23910377919673917
+            ]
+          },
+          "point_b": {
+            "realized_p": 0.04955947136563876,
+            "realized_q": 0.8975770925110133,
+            "p_plus_q": 0.947136563876652,
+            "thresholds": [
+              0.21858438849449155,
+              0.2469033747911453,
+              0.2374625355005264,
+              0.23079633712768552
+            ]
+          },
+          "diff_point": -0.022026431718061734,
+          "ci95": [
+            -0.05284837849660667,
+            0.021879767606618177
+          ],
+          "se_boot": 0.019417648092060997,
+          "p_value": 0.42,
+          "p_diff_point": 0.0,
+          "p_diff": {
+            "ci95": [
+              -0.0007835114931565978,
+              0.0008919034804500334
+            ],
+            "se_boot": 0.0003695608366211392,
+            "p_value": 1.0
+          },
+          "n_boot": 500,
+          "seed": 8303,
+          "n_clusters": 3632,
+          "note": "test 标签/分数挑选分组阈值, 自评估乐观上界, 只作诊断不可部署",
+          "ci_sign": "ci_includes_0",
+          "direction": "tau_minus_baseline; negative dq_oracle means tau lower worst-group FNR at equal realized FPR"
+        }
+      },
+      "seed_consistency": {
+        "paired_by_same_seed": true,
+        "deployable_dq_by_alpha": {
+          "alpha=0.05": {
+            "dq_per_seed": [
+              0.01651982378854633,
+              0.020925110132158586,
+              0.05396475770925113
+            ],
+            "p_diff_per_seed": [
+              -0.022026431718061675,
+              -0.008810572687224669,
+              -0.02202643171806167
+            ],
+            "n_seeds_dq_negative": 0,
+            "n_seeds_dq_positive": 3,
+            "mean_dq": 0.030469897209985348,
+            "std_dq": 0.020466020359421952
+          },
+          "alpha=0.1": {
+            "dq_per_seed": [
+              0.011013215859030812,
+              0.028634361233480177,
+              0.0319383259911894
+            ],
+            "p_diff_per_seed": [
+              -0.014317180616740088,
+              -0.028634361233480177,
+              -0.0209251101321586
+            ],
+            "n_seeds_dq_negative": 0,
+            "n_seeds_dq_positive": 3,
+            "mean_dq": 0.023861967694566794,
+            "std_dq": 0.01124930502646444
+          }
+        },
+        "oracle_dq_by_seed": [
+          {
+            "seed": 0,
+            "q_a": 0.8755506607929515,
+            "q_b": 0.8975770925110133,
+            "dq_oracle": -0.022026431718061734,
+            "p_a": 0.04955947136563876,
+            "p_b": 0.04955947136563876,
+            "dp_oracle": 0.0
+          },
+          {
+            "seed": 1,
+            "q_a": 0.8777533039647577,
+            "q_b": 0.8832599118942731,
+            "dq_oracle": -0.005506607929515406,
+            "p_a": 0.04955947136563876,
+            "p_b": 0.04955947136563876,
+            "dp_oracle": 0.0
+          },
+          {
+            "seed": 2,
+            "q_a": 0.8755506607929515,
+            "q_b": 0.8865638766519823,
+            "dq_oracle": -0.011013215859030812,
+            "p_a": 0.04955947136563876,
+            "p_b": 0.04955947136563876,
+            "dp_oracle": 0.0
+          }
+        ],
+        "oracle_dq_per_seed": [
+          -0.022026431718061734,
+          -0.005506607929515406,
+          -0.011013215859030812
+        ],
+        "n_seeds_oracle_dq_negative": 3,
+        "n_seeds_oracle_dq_positive": 0,
+        "mean_oracle_dq": -0.012848751835535984,
+        "std_oracle_dq": 0.008411482553149528
+      }
+    },
+    {
+      "tau": 0.07,
+      "representative_seed": 0,
+      "representative_seed_note": "配对检验用 seed 0; 跨 3 种子点估计符号一致性见 seed_consistency",
+      "seeds": [
+        {
+          "seed": 0,
+          "tag": "tau0.07_seed0",
+          "best_epoch": 71,
+          "epochs_run": 80,
+          "early_stopped": true,
+          "train_t": 0.25594642758369446,
+          "best_val_loss": 2.097259044647217,
+          "train_seconds": 14.746937990188599,
+          "alphas": {
+            "alpha=0.02": {
+              "alpha": 0.02,
+              "p": 0.007709251101321586,
+              "q": 0.9790748898678414,
+              "p_plus_q": 0.986784140969163,
+              "threshold": 0.16442297399044037,
+              "per_group_k": [
+                9,
+                9,
+                9,
+                9
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 0
+            },
+            "alpha=0.05": {
+              "alpha": 0.05,
+              "p": 0.02092511013215859,
+              "q": 0.9361233480176211,
+              "p_plus_q": 0.9570484581497797,
+              "threshold": 0.19866932928562164,
+              "per_group_k": [
+                30,
+                30,
+                30,
+                30
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 0
+            },
+            "alpha=0.1": {
+              "alpha": 0.1,
+              "p": 0.06828193832599119,
+              "q": 0.8381057268722467,
+              "p_plus_q": 0.9063876651982379,
+              "threshold": 0.22977548837661743,
+              "per_group_k": [
+                69,
+                69,
+                69,
+                69
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 0
+            }
+          },
+          "g0_auc": 0.6311203400027169,
+          "per_group_auc": {
+            "0": 0.6311203400027169,
+            "1": 0.8455105377554387,
+            "2": 0.7640758116788604,
+            "3": 0.7109940518931087
+          }
+        },
+        {
+          "seed": 1,
+          "tag": "tau0.07_seed1",
+          "best_epoch": 56,
+          "epochs_run": 65,
+          "early_stopped": true,
+          "train_t": 0.25681158900260925,
+          "best_val_loss": 2.0989952087402344,
+          "train_seconds": 10.758127450942993,
+          "alphas": {
+            "alpha=0.02": {
+              "alpha": 0.02,
+              "p": 0.006607929515418502,
+              "q": 0.9790748898678414,
+              "p_plus_q": 0.98568281938326,
+              "threshold": 0.1685154289007187,
+              "per_group_k": [
+                9,
+                9,
+                9,
+                9
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 0
+            },
+            "alpha=0.05": {
+              "alpha": 0.05,
+              "p": 0.016519823788546256,
+              "q": 0.9449339207048458,
+              "p_plus_q": 0.961453744493392,
+              "threshold": 0.1979939341545105,
+              "per_group_k": [
+                30,
+                30,
+                30,
+                30
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 0
+            },
+            "alpha=0.1": {
+              "alpha": 0.1,
+              "p": 0.06277533039647577,
+              "q": 0.8557268722466961,
+              "p_plus_q": 0.9185022026431718,
+              "threshold": 0.23168034851551056,
+              "per_group_k": [
+                69,
+                69,
+                69,
+                69
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 0
+            }
+          },
+          "g0_auc": 0.624879921985678,
+          "per_group_auc": {
+            "0": 0.624879921985678,
+            "1": 0.8467016146247744,
+            "2": 0.7592981621999263,
+            "3": 0.703233858603893
+          }
+        },
+        {
+          "seed": 2,
+          "tag": "tau0.07_seed2",
+          "best_epoch": 63,
+          "epochs_run": 72,
+          "early_stopped": true,
+          "train_t": 0.2577778697013855,
+          "best_val_loss": 2.096482515335083,
+          "train_seconds": 11.958072185516357,
+          "alphas": {
+            "alpha=0.02": {
+              "alpha": 0.02,
+              "p": 0.006607929515418502,
+              "q": 0.9834801762114538,
+              "p_plus_q": 0.9900881057268723,
+              "threshold": 0.1689271479845047,
+              "per_group_k": [
+                9,
+                9,
+                9,
+                9
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 0
+            },
+            "alpha=0.05": {
+              "alpha": 0.05,
+              "p": 0.01762114537444934,
+              "q": 0.9438325991189427,
+              "p_plus_q": 0.961453744493392,
+              "threshold": 0.20170694589614868,
+              "per_group_k": [
+                30,
+                30,
+                30,
+                30
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 0
+            },
+            "alpha=0.1": {
+              "alpha": 0.1,
+              "p": 0.06167400881057269,
+              "q": 0.8436123348017621,
+              "p_plus_q": 0.9052863436123348,
+              "threshold": 0.23497074842453003,
+              "per_group_k": [
+                69,
+                69,
+                69,
+                69
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 0
+            }
+          },
+          "g0_auc": 0.624919947990452,
+          "per_group_auc": {
+            "0": 0.624919947990452,
+            "1": 0.8487374827766888,
+            "2": 0.7657435618777776,
+            "3": 0.7062248927788236
+          }
+        }
+      ],
+      "mean": {
+        "alphas": {
+          "alpha=0.02": {
+            "alpha": 0.02,
+            "p_mean": 0.00697503671071953,
+            "p_std": 0.0006358483140854909,
+            "q_mean": 0.9805433186490454,
+            "q_std": 0.0025433932563419834,
+            "p_plus_q_mean": 0.9875183553597652,
+            "p_plus_q_std": 0.002292583699852596,
+            "p_per_seed": [
+              0.007709251101321586,
+              0.006607929515418502,
+              0.006607929515418502
+            ],
+            "q_per_seed": [
+              0.9790748898678414,
+              0.9790748898678414,
+              0.9834801762114538
+            ],
+            "p_plus_q_per_seed": [
+              0.986784140969163,
+              0.98568281938326,
+              0.9900881057268723
+            ],
+            "n_seeds": 3,
+            "std_ddof": 1
+          },
+          "alpha=0.05": {
+            "alpha": 0.05,
+            "p_mean": 0.018355359765051395,
+            "p_std": 0.0022925836998525686,
+            "q_mean": 0.9416299559471365,
+            "q_std": 0.004800549497291516,
+            "p_plus_q_mean": 0.9599853157121879,
+            "p_plus_q_std": 0.0025433932563419834,
+            "p_per_seed": [
+              0.02092511013215859,
+              0.016519823788546256,
+              0.01762114537444934
+            ],
+            "q_per_seed": [
+              0.9361233480176211,
+              0.9449339207048458,
+              0.9438325991189427
+            ],
+            "p_plus_q_per_seed": [
+              0.9570484581497797,
+              0.961453744493392,
+              0.961453744493392
+            ],
+            "n_seeds": 3,
+            "std_ddof": 1
+          },
+          "alpha=0.1": {
+            "alpha": 0.1,
+            "p_mean": 0.0642437591776799,
+            "p_std": 0.003540253583330748,
+            "q_mean": 0.8458149779735683,
+            "q_std": 0.009014705695894784,
+            "p_plus_q_mean": 0.9100587371512482,
+            "p_plus_q_std": 0.007332960482906827,
+            "p_per_seed": [
+              0.06828193832599119,
+              0.06277533039647577,
+              0.06167400881057269
+            ],
+            "q_per_seed": [
+              0.8381057268722467,
+              0.8557268722466961,
+              0.8436123348017621
+            ],
+            "p_plus_q_per_seed": [
+              0.9063876651982379,
+              0.9185022026431718,
+              0.9052863436123348
+            ],
+            "n_seeds": 3,
+            "std_ddof": 1
+          }
+        },
+        "g0_auc_mean": 0.6269734033262823,
+        "g0_auc_std": 0.0035914082710036288,
+        "g0_auc_per_seed": [
+          {
+            "seed": 0,
+            "g0_auc": 0.6311203400027169
+          },
+          {
+            "seed": 1,
+            "g0_auc": 0.624879921985678
+          },
+          {
+            "seed": 2,
+            "g0_auc": 0.624919947990452
+          }
+        ],
+        "best_epoch_mean": 63.333333333333336,
+        "best_epoch_std": 7.505553499465135,
+        "best_epoch_per_seed": [
+          71,
+          56,
+          63
+        ],
+        "epochs_run_mean": 72.33333333333333,
+        "epochs_run_std": 7.505553499465135,
+        "epochs_run_per_seed": [
+          80,
+          65,
+          72
+        ],
+        "early_stopped_all": true,
+        "early_stopped_count": 3,
+        "std_ddof": 1
+      },
+      "paired_seed0_vs_baseline": {
+        "deployable": {
+          "alpha=0.05": {
+            "alpha": 0.05,
+            "direction": "tau_minus_baseline; negative dq means tau lower worst-group FNR (better)",
+            "diff_point": 0.011013215859030812,
+            "ci95": [
+              -0.02211059874103352,
+              0.03312299801568914
+            ],
+            "se_boot": 0.014326343028372091,
+            "p_value": 0.608,
+            "ci_sign": "ci_includes_0",
+            "tau_point_q": 0.9361233480176211,
+            "baseline_point_q": 0.9251101321585903,
+            "tau_realized_p": 0.02092511013215859,
+            "baseline_realized_p": 0.03854625550660793,
+            "tau_p_plus_q": 0.9570484581497797,
+            "baseline_p_plus_q": 0.9636563876651982,
+            "n_boot": 500,
+            "seed": 7401
+          },
+          "alpha=0.1": {
+            "alpha": 0.1,
+            "direction": "tau_minus_baseline; negative dq means tau lower worst-group FNR (better)",
+            "diff_point": -0.0022026431718061845,
+            "ci95": [
+              -0.04051198656997341,
+              0.03811012791193337
+            ],
+            "se_boot": 0.02093104604618455,
+            "p_value": 1.0,
+            "ci_sign": "ci_includes_0",
+            "tau_point_q": 0.8381057268722467,
+            "baseline_point_q": 0.8403083700440529,
+            "tau_realized_p": 0.06828193832599119,
+            "baseline_realized_p": 0.07709251101321586,
+            "tau_p_plus_q": 0.9063876651982379,
+            "baseline_p_plus_q": 0.9174008810572688,
+            "n_boot": 500,
+            "seed": 7418
+          }
+        },
+        "oracle_equal_p_target": {
+          "target_p": 0.05,
+          "point_a": {
+            "realized_p": 0.04955947136563876,
+            "realized_q": 0.8799559471365639,
+            "p_plus_q": 0.9295154185022027,
+            "thresholds": [
+              0.2188809514045715,
+              0.2503517866134643,
+              0.24414774775505063,
+              0.24110120534896848
+            ]
+          },
+          "point_b": {
+            "realized_p": 0.04955947136563876,
+            "realized_q": 0.8975770925110133,
+            "p_plus_q": 0.947136563876652,
+            "thresholds": [
+              0.21858438849449155,
+              0.2469033747911453,
+              0.2374625355005264,
+              0.23079633712768552
+            ]
+          },
+          "diff_point": -0.017621145374449365,
+          "ci95": [
+            -0.05397652851667985,
+            0.015302291748534761
+          ],
+          "se_boot": 0.01810485165121656,
+          "p_value": 0.34,
+          "p_diff_point": 0.0,
+          "p_diff": {
+            "ci95": [
+              -0.0008289354395192055,
+              0.0008898572551250917
+            ],
+            "se_boot": 0.00036864181026025473,
+            "p_value": 1.0
+          },
+          "n_boot": 500,
+          "seed": 8404,
+          "n_clusters": 3632,
+          "note": "test 标签/分数挑选分组阈值, 自评估乐观上界, 只作诊断不可部署",
+          "ci_sign": "ci_includes_0",
+          "direction": "tau_minus_baseline; negative dq_oracle means tau lower worst-group FNR at equal realized FPR"
+        }
+      },
+      "seed_consistency": {
+        "paired_by_same_seed": true,
+        "deployable_dq_by_alpha": {
+          "alpha=0.05": {
+            "dq_per_seed": [
+              0.011013215859030812,
+              0.03414096916299558,
+              0.056167400881057206
+            ],
+            "p_diff_per_seed": [
+              -0.01762114537444934,
+              -0.019823788546255505,
+              -0.028634361233480173
+            ],
+            "n_seeds_dq_negative": 0,
+            "n_seeds_dq_positive": 3,
+            "mean_dq": 0.03377386196769453,
+            "std_dq": 0.022579330858563534
+          },
+          "alpha=0.1": {
+            "dq_per_seed": [
+              -0.0022026431718061845,
+              0.04185022026431717,
+              0.037444933920704804
+            ],
+            "p_diff_per_seed": [
+              -0.008810572687224669,
+              -0.030837004405286347,
+              -0.026431718061674013
+            ],
+            "n_seeds_dq_negative": 1,
+            "n_seeds_dq_positive": 2,
+            "mean_dq": 0.02569750367107193,
+            "std_dq": 0.024262425318440976
+          }
+        },
+        "oracle_dq_by_seed": [
+          {
+            "seed": 0,
+            "q_a": 0.8799559471365639,
+            "q_b": 0.8975770925110133,
+            "dq_oracle": -0.017621145374449365,
+            "p_a": 0.04955947136563876,
+            "p_b": 0.04955947136563876,
+            "dp_oracle": 0.0
+          },
+          {
+            "seed": 1,
+            "q_a": 0.8744493392070485,
+            "q_b": 0.8832599118942731,
+            "dq_oracle": -0.008810572687224627,
+            "p_a": 0.04955947136563876,
+            "p_b": 0.04955947136563876,
+            "dp_oracle": 0.0
+          },
+          {
+            "seed": 2,
+            "q_a": 0.8656387665198237,
+            "q_b": 0.8865638766519823,
+            "dq_oracle": -0.020925110132158586,
+            "p_a": 0.04955947136563876,
+            "p_b": 0.04955947136563876,
+            "dp_oracle": 0.0
+          }
+        ],
+        "oracle_dq_per_seed": [
+          -0.017621145374449365,
+          -0.008810572687224627,
+          -0.020925110132158586
+        ],
+        "n_seeds_oracle_dq_negative": 3,
+        "n_seeds_oracle_dq_positive": 0,
+        "mean_oracle_dq": -0.015785609397944194,
+        "std_oracle_dq": 0.006262379628939813
+      }
+    },
+    {
+      "tau": 0.08,
+      "representative_seed": 0,
+      "representative_seed_note": "配对检验用 seed 0; 跨 3 种子点估计符号一致性见 seed_consistency",
+      "seeds": [
+        {
+          "seed": 0,
+          "tag": "tau0.08_seed0",
+          "best_epoch": 75,
+          "epochs_run": 84,
+          "early_stopped": true,
+          "train_t": 0.2533133625984192,
+          "best_val_loss": 2.0836687088012695,
+          "train_seconds": 17.317816972732544,
+          "alphas": {
+            "alpha=0.02": {
+              "alpha": 0.02,
+              "p": 0.00881057268722467,
+              "q": 0.9724669603524229,
+              "p_plus_q": 0.9812775330396475,
+              "threshold": 0.168118417263031,
+              "per_group_k": [
+                9,
+                9,
+                9,
+                9
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 0
+            },
+            "alpha=0.05": {
+              "alpha": 0.05,
+              "p": 0.023127753303964757,
+              "q": 0.9383259911894273,
+              "p_plus_q": 0.961453744493392,
+              "threshold": 0.19726070761680603,
+              "per_group_k": [
+                30,
+                30,
+                30,
+                30
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 0
+            },
+            "alpha=0.1": {
+              "alpha": 0.1,
+              "p": 0.06828193832599119,
+              "q": 0.8325991189427313,
+              "p_plus_q": 0.9008810572687225,
+              "threshold": 0.23258841037750244,
+              "per_group_k": [
+                69,
+                69,
+                69,
+                69
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 0
+            }
+          },
+          "g0_auc": 0.6322956490519901,
+          "per_group_auc": {
+            "0": 0.6322956490519901,
+            "1": 0.8403908478720721,
+            "2": 0.7616693997554775,
+            "3": 0.7101753381590948
+          }
+        },
+        {
+          "seed": 1,
+          "tag": "tau0.08_seed1",
+          "best_epoch": 87,
+          "epochs_run": 96,
+          "early_stopped": true,
+          "train_t": 0.2491048276424408,
+          "best_val_loss": 2.0772509574890137,
+          "train_seconds": 21.521024465560913,
+          "alphas": {
+            "alpha=0.02": {
+              "alpha": 0.02,
+              "p": 0.009911894273127754,
+              "q": 0.9713656387665198,
+              "p_plus_q": 0.9812775330396476,
+              "threshold": 0.1642635017633438,
+              "per_group_k": [
+                9,
+                9,
+                9,
+                9
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 0
+            },
+            "alpha=0.05": {
+              "alpha": 0.05,
+              "p": 0.024229074889867842,
+              "q": 0.9317180616740088,
+              "p_plus_q": 0.9559471365638766,
+              "threshold": 0.19378149509429932,
+              "per_group_k": [
+                30,
+                30,
+                30,
+                30
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 0
+            },
+            "alpha=0.1": {
+              "alpha": 0.1,
+              "p": 0.07488986784140969,
+              "q": 0.8215859030837004,
+              "p_plus_q": 0.8964757709251101,
+              "threshold": 0.23171931505203247,
+              "per_group_k": [
+                69,
+                69,
+                69,
+                69
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 0
+            }
+          },
+          "g0_auc": 0.6308559257893613,
+          "per_group_auc": {
+            "0": 0.6308559257893613,
+            "1": 0.8354415717363038,
+            "2": 0.7599215975470124,
+            "3": 0.71087033515108
+          }
+        },
+        {
+          "seed": 2,
+          "tag": "tau0.08_seed2",
+          "best_epoch": 62,
+          "epochs_run": 71,
+          "early_stopped": true,
+          "train_t": 0.2556980550289154,
+          "best_val_loss": 2.083035469055176,
+          "train_seconds": 14.701803207397461,
+          "alphas": {
+            "alpha=0.02": {
+              "alpha": 0.02,
+              "p": 0.005506607929515419,
+              "q": 0.9823788546255506,
+              "p_plus_q": 0.987885462555066,
+              "threshold": 0.1652691513299942,
+              "per_group_k": [
+                9,
+                9,
+                9,
+                9
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 0
+            },
+            "alpha=0.05": {
+              "alpha": 0.05,
+              "p": 0.018722466960352423,
+              "q": 0.9394273127753304,
+              "p_plus_q": 0.9581497797356828,
+              "threshold": 0.2035892754793167,
+              "per_group_k": [
+                30,
+                30,
+                30,
+                30
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 0
+            },
+            "alpha=0.1": {
+              "alpha": 0.1,
+              "p": 0.06938325991189427,
+              "q": 0.8281938325991189,
+              "p_plus_q": 0.8975770925110133,
+              "threshold": 0.23760032653808594,
+              "per_group_k": [
+                69,
+                69,
+                69,
+                69
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 0
+            }
+          },
+          "g0_auc": 0.6266398532864988,
+          "per_group_auc": {
+            "0": 0.6266398532864988,
+            "1": 0.8405103194317762,
+            "2": 0.7575673407207592,
+            "3": 0.7008638339575772
+          }
+        }
+      ],
+      "mean": {
+        "alphas": {
+          "alpha=0.02": {
+            "alpha": 0.02,
+            "p_mean": 0.008076358296622614,
+            "p_std": 0.0022925836998525695,
+            "q_mean": 0.9754038179148311,
+            "q_std": 0.006065606329610241,
+            "p_plus_q_mean": 0.9834801762114537,
+            "p_plus_q_std": 0.003815089884512943,
+            "p_per_seed": [
+              0.00881057268722467,
+              0.009911894273127754,
+              0.005506607929515419
+            ],
+            "q_per_seed": [
+              0.9724669603524229,
+              0.9713656387665198,
+              0.9823788546255506
+            ],
+            "p_plus_q_per_seed": [
+              0.9812775330396475,
+              0.9812775330396476,
+              0.987885462555066
+            ],
+            "n_seeds": 3,
+            "std_ddof": 1
+          },
+          "alpha=0.05": {
+            "alpha": 0.05,
+            "p_mean": 0.022026431718061675,
+            "p_std": 0.0029138230298068183,
+            "q_mean": 0.9364904552129222,
+            "q_std": 0.004169536230396665,
+            "p_plus_q_mean": 0.9585168869309838,
+            "p_plus_q_std": 0.002771598544519357,
+            "p_per_seed": [
+              0.023127753303964757,
+              0.024229074889867842,
+              0.018722466960352423
+            ],
+            "q_per_seed": [
+              0.9383259911894273,
+              0.9317180616740088,
+              0.9394273127753304
+            ],
+            "p_plus_q_per_seed": [
+              0.961453744493392,
+              0.9559471365638766,
+              0.9581497797356828
+            ],
+            "n_seeds": 3,
+            "std_ddof": 1
+          },
+          "alpha=0.1": {
+            "alpha": 0.1,
+            "p_mean": 0.07085168869309838,
+            "p_std": 0.003540253583330746,
+            "q_mean": 0.8274596182085169,
+            "q_std": 0.005543197089038773,
+            "p_plus_q_mean": 0.8983113069016153,
+            "p_plus_q_std": 0.002292583699852578,
+            "p_per_seed": [
+              0.06828193832599119,
+              0.07488986784140969,
+              0.06938325991189427
+            ],
+            "q_per_seed": [
+              0.8325991189427313,
+              0.8215859030837004,
+              0.8281938325991189
+            ],
+            "p_plus_q_per_seed": [
+              0.9008810572687225,
+              0.8964757709251101,
+              0.8975770925110133
+            ],
+            "n_seeds": 3,
+            "std_ddof": 1
+          }
+        },
+        "g0_auc_mean": 0.6299304760426168,
+        "g0_auc_std": 0.0029392770132380132,
+        "g0_auc_per_seed": [
+          {
+            "seed": 0,
+            "g0_auc": 0.6322956490519901
+          },
+          {
+            "seed": 1,
+            "g0_auc": 0.6308559257893613
+          },
+          {
+            "seed": 2,
+            "g0_auc": 0.6266398532864988
+          }
+        ],
+        "best_epoch_mean": 74.66666666666667,
+        "best_epoch_std": 12.503332889007368,
+        "best_epoch_per_seed": [
+          75,
+          87,
+          62
+        ],
+        "epochs_run_mean": 83.66666666666667,
+        "epochs_run_std": 12.503332889007368,
+        "epochs_run_per_seed": [
+          84,
+          96,
+          71
+        ],
+        "early_stopped_all": true,
+        "early_stopped_count": 3,
+        "std_ddof": 1
+      },
+      "paired_seed0_vs_baseline": {
+        "deployable": {
+          "alpha=0.05": {
+            "alpha": 0.05,
+            "direction": "tau_minus_baseline; negative dq means tau lower worst-group FNR (better)",
+            "diff_point": 0.013215859030836996,
+            "ci95": [
+              -0.015737496701601274,
+              0.03522800793829645
+            ],
+            "se_boot": 0.013455012361389275,
+            "p_value": 0.484,
+            "ci_sign": "ci_includes_0",
+            "tau_point_q": 0.9383259911894273,
+            "baseline_point_q": 0.9251101321585903,
+            "tau_realized_p": 0.023127753303964757,
+            "baseline_realized_p": 0.03854625550660793,
+            "tau_p_plus_q": 0.961453744493392,
+            "baseline_p_plus_q": 0.9636563876651982,
+            "n_boot": 500,
+            "seed": 7501
+          },
+          "alpha=0.1": {
+            "alpha": 0.1,
+            "direction": "tau_minus_baseline; negative dq means tau lower worst-group FNR (better)",
+            "diff_point": -0.00770925110132159,
+            "ci95": [
+              -0.03854936507653012,
+              0.03592101904483878
+            ],
+            "se_boot": 0.019454112849302627,
+            "p_value": 0.912,
+            "ci_sign": "ci_includes_0",
+            "tau_point_q": 0.8325991189427313,
+            "baseline_point_q": 0.8403083700440529,
+            "tau_realized_p": 0.06828193832599119,
+            "baseline_realized_p": 0.07709251101321586,
+            "tau_p_plus_q": 0.9008810572687225,
+            "baseline_p_plus_q": 0.9174008810572688,
+            "n_boot": 500,
+            "seed": 7518
+          }
+        },
+        "oracle_equal_p_target": {
+          "target_p": 0.05,
+          "point_a": {
+            "realized_p": 0.04955947136563876,
+            "realized_q": 0.8755506607929515,
+            "p_plus_q": 0.9251101321585903,
+            "thresholds": [
+              0.22035491466522214,
+              0.2522698044776916,
+              0.2429501414299011,
+              0.24260444939136502
+            ]
+          },
+          "point_b": {
+            "realized_p": 0.04955947136563876,
+            "realized_q": 0.8975770925110133,
+            "p_plus_q": 0.947136563876652,
+            "thresholds": [
+              0.21858438849449155,
+              0.2469033747911453,
+              0.2374625355005264,
+              0.23079633712768552
+            ]
+          },
+          "diff_point": -0.022026431718061734,
+          "ci95": [
+            -0.06194206112021592,
+            0.011734988452655835
+          ],
+          "se_boot": 0.018692309866667905,
+          "p_value": 0.232,
+          "p_diff_point": 0.0,
+          "p_diff": {
+            "ci95": [
+              -0.0007724646094043488,
+              0.000920534591652428
+            ],
+            "se_boot": 0.0003681948192936817,
+            "p_value": 1.0
+          },
+          "n_boot": 500,
+          "seed": 8505,
+          "n_clusters": 3632,
+          "note": "test 标签/分数挑选分组阈值, 自评估乐观上界, 只作诊断不可部署",
+          "ci_sign": "ci_includes_0",
+          "direction": "tau_minus_baseline; negative dq_oracle means tau lower worst-group FNR at equal realized FPR"
+        }
+      },
+      "seed_consistency": {
+        "paired_by_same_seed": true,
+        "deployable_dq_by_alpha": {
+          "alpha=0.05": {
+            "dq_per_seed": [
+              0.013215859030836996,
+              0.020925110132158586,
+              0.05176211453744495
+            ],
+            "p_diff_per_seed": [
+              -0.015418502202643174,
+              -0.012114537444933918,
+              -0.02753303964757709
+            ],
+            "n_seeds_dq_negative": 0,
+            "n_seeds_dq_positive": 3,
+            "mean_dq": 0.028634361233480177,
+            "std_dq": 0.020396761208647737
+          },
+          "alpha=0.1": {
+            "dq_per_seed": [
+              -0.00770925110132159,
+              0.007709251101321479,
+              0.022026431718061623
+            ],
+            "p_diff_per_seed": [
+              -0.008810572687224669,
+              -0.01872246696035243,
+              -0.01872246696035243
+            ],
+            "n_seeds_dq_negative": 1,
+            "n_seeds_dq_positive": 2,
+            "mean_dq": 0.007342143906020504,
+            "std_dq": 0.01487124016191561
+          }
+        },
+        "oracle_dq_by_seed": [
+          {
+            "seed": 0,
+            "q_a": 0.8755506607929515,
+            "q_b": 0.8975770925110133,
+            "dq_oracle": -0.022026431718061734,
+            "p_a": 0.04955947136563876,
+            "p_b": 0.04955947136563876,
+            "dp_oracle": 0.0
+          },
+          {
+            "seed": 1,
+            "q_a": 0.8678414096916299,
+            "q_b": 0.8832599118942731,
+            "dq_oracle": -0.01541850220264318,
+            "p_a": 0.04955947136563876,
+            "p_b": 0.04955947136563876,
+            "dp_oracle": 0.0
+          },
+          {
+            "seed": 2,
+            "q_a": 0.8854625550660793,
+            "q_b": 0.8865638766519823,
+            "dq_oracle": -0.0011013215859030367,
+            "p_a": 0.04955947136563876,
+            "p_b": 0.04955947136563876,
+            "dp_oracle": 0.0
+          }
+        ],
+        "oracle_dq_per_seed": [
+          -0.022026431718061734,
+          -0.01541850220264318,
+          -0.0011013215859030367
+        ],
+        "n_seeds_oracle_dq_negative": 3,
+        "n_seeds_oracle_dq_positive": 0,
+        "mean_oracle_dq": -0.012848751835535984,
+        "std_oracle_dq": 0.010696624290993786
+      }
+    },
+    {
+      "tau": 0.1,
+      "representative_seed": 0,
+      "representative_seed_note": "配对检验用 seed 0; 跨 3 种子点估计符号一致性见 seed_consistency",
+      "seeds": [
+        {
+          "seed": 0,
+          "tag": "tau0.1_seed0",
+          "best_epoch": 85,
+          "epochs_run": 94,
+          "early_stopped": true,
+          "train_t": 0.24567556381225586,
+          "best_val_loss": 2.059401512145996,
+          "train_seconds": 18.52811336517334,
+          "alphas": {
+            "alpha=0.02": {
+              "alpha": 0.02,
+              "p": 0.007709251101321586,
+              "q": 0.9768722466960352,
+              "p_plus_q": 0.9845814977973568,
+              "threshold": 0.15606844425201416,
+              "per_group_k": [
+                9,
+                9,
+                9,
+                9
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 0
+            },
+            "alpha=0.05": {
+              "alpha": 0.05,
+              "p": 0.018722466960352423,
+              "q": 0.9427312775330396,
+              "p_plus_q": 0.961453744493392,
+              "threshold": 0.1943524032831192,
+              "per_group_k": [
+                30,
+                30,
+                30,
+                30
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 0
+            },
+            "alpha=0.1": {
+              "alpha": 0.1,
+              "p": 0.07048458149779736,
+              "q": 0.8337004405286343,
+              "p_plus_q": 0.9041850220264317,
+              "threshold": 0.23617371916770935,
+              "per_group_k": [
+                69,
+                69,
+                69,
+                69
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 3
+            }
+          },
+          "g0_auc": 0.6366148188398766,
+          "per_group_auc": {
+            "0": 0.6366148188398766,
+            "1": 0.8242991810436842,
+            "2": 0.7526405034058491,
+            "3": 0.7060429563934871
+          }
+        },
+        {
+          "seed": 1,
+          "tag": "tau0.1_seed1",
+          "best_epoch": 100,
+          "epochs_run": 109,
+          "early_stopped": true,
+          "train_t": 0.23869511485099792,
+          "best_val_loss": 2.056755304336548,
+          "train_seconds": 20.65254235267639,
+          "alphas": {
+            "alpha=0.02": {
+              "alpha": 0.02,
+              "p": 0.006607929515418502,
+              "q": 0.9768722466960352,
+              "p_plus_q": 0.9834801762114538,
+              "threshold": 0.14409630000591278,
+              "per_group_k": [
+                9,
+                9,
+                9,
+                9
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 0
+            },
+            "alpha=0.05": {
+              "alpha": 0.05,
+              "p": 0.023127753303964757,
+              "q": 0.9306167400881057,
+              "p_plus_q": 0.9537444933920705,
+              "threshold": 0.18720048666000366,
+              "per_group_k": [
+                30,
+                30,
+                30,
+                30
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 0
+            },
+            "alpha=0.1": {
+              "alpha": 0.1,
+              "p": 0.07158590308370044,
+              "q": 0.8248898678414097,
+              "p_plus_q": 0.8964757709251101,
+              "threshold": 0.22900640964508057,
+              "per_group_k": [
+                69,
+                69,
+                69,
+                69
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 3
+            }
+          },
+          "g0_auc": 0.6354564905199014,
+          "per_group_auc": {
+            "0": 0.6354564905199014,
+            "1": 0.8231372139960023,
+            "2": 0.7589415668846669,
+            "3": 0.709556754448951
+          }
+        },
+        {
+          "seed": 2,
+          "tag": "tau0.1_seed2",
+          "best_epoch": 96,
+          "epochs_run": 105,
+          "early_stopped": true,
+          "train_t": 0.2436317354440689,
+          "best_val_loss": 2.058844566345215,
+          "train_seconds": 22.374056816101074,
+          "alphas": {
+            "alpha=0.02": {
+              "alpha": 0.02,
+              "p": 0.004405286343612335,
+              "q": 0.9768722466960352,
+              "p_plus_q": 0.9812775330396476,
+              "threshold": 0.14848844707012177,
+              "per_group_k": [
+                9,
+                9,
+                9,
+                9
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 0
+            },
+            "alpha=0.05": {
+              "alpha": 0.05,
+              "p": 0.02643171806167401,
+              "q": 0.9185022026431718,
+              "p_plus_q": 0.9449339207048458,
+              "threshold": 0.19609111547470093,
+              "per_group_k": [
+                30,
+                30,
+                30,
+                30
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 0
+            },
+            "alpha=0.1": {
+              "alpha": 0.1,
+              "p": 0.07378854625550661,
+              "q": 0.8226872246696035,
+              "p_plus_q": 0.8964757709251101,
+              "threshold": 0.23255640268325806,
+              "per_group_k": [
+                69,
+                69,
+                69,
+                69
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 0
+            }
+          },
+          "g0_auc": 0.6317886529915193,
+          "per_group_auc": {
+            "0": 0.6317886529915193,
+            "1": 0.8219279434881329,
+            "2": 0.7563350249374139,
+            "3": 0.7038233324923829
+          }
+        }
+      ],
+      "mean": {
+        "alphas": {
+          "alpha=0.02": {
+            "alpha": 0.02,
+            "p_mean": 0.006240822320117474,
+            "p_std": 0.001682296510629897,
+            "q_mean": 0.9768722466960352,
+            "q_std": 0.0,
+            "p_plus_q_mean": 0.9831130690161527,
+            "p_plus_q_std": 0.001682296510629886,
+            "p_per_seed": [
+              0.007709251101321586,
+              0.006607929515418502,
+              0.004405286343612335
+            ],
+            "q_per_seed": [
+              0.9768722466960352,
+              0.9768722466960352,
+              0.9768722466960352
+            ],
+            "p_plus_q_per_seed": [
+              0.9845814977973568,
+              0.9834801762114538,
+              0.9812775330396476
+            ],
+            "n_seeds": 3,
+            "std_ddof": 1
+          },
+          "alpha=0.05": {
+            "alpha": 0.05,
+            "p_mean": 0.02276064610866373,
+            "p_std": 0.0038677142998725183,
+            "q_mean": 0.9306167400881057,
+            "q_std": 0.012114537444933904,
+            "p_plus_q_mean": 0.9533773861967695,
+            "p_plus_q_std": 0.008266028083111361,
+            "p_per_seed": [
+              0.018722466960352423,
+              0.023127753303964757,
+              0.02643171806167401
+            ],
+            "q_per_seed": [
+              0.9427312775330396,
+              0.9306167400881057,
+              0.9185022026431718
+            ],
+            "p_plus_q_per_seed": [
+              0.961453744493392,
+              0.9537444933920705,
+              0.9449339207048458
+            ],
+            "n_seeds": 3,
+            "std_ddof": 1
+          },
+          "alpha=0.1": {
+            "alpha": 0.1,
+            "p_mean": 0.07195301027900147,
+            "p_std": 0.0016822965106298967,
+            "q_mean": 0.8270925110132158,
+            "q_std": 0.0058276460596136176,
+            "p_plus_q_mean": 0.8990455212922174,
+            "p_plus_q_std": 0.004450938198598439,
+            "p_per_seed": [
+              0.07048458149779736,
+              0.07158590308370044,
+              0.07378854625550661
+            ],
+            "q_per_seed": [
+              0.8337004405286343,
+              0.8248898678414097,
+              0.8226872246696035
+            ],
+            "p_plus_q_per_seed": [
+              0.9041850220264317,
+              0.8964757709251101,
+              0.8964757709251101
+            ],
+            "n_seeds": 3,
+            "std_ddof": 1
+          }
+        },
+        "g0_auc_mean": 0.6346199874504325,
+        "g0_auc_std": 0.0025194785646807443,
+        "g0_auc_per_seed": [
+          {
+            "seed": 0,
+            "g0_auc": 0.6366148188398766
+          },
+          {
+            "seed": 1,
+            "g0_auc": 0.6354564905199014
+          },
+          {
+            "seed": 2,
+            "g0_auc": 0.6317886529915193
+          }
+        ],
+        "best_epoch_mean": 93.66666666666667,
+        "best_epoch_std": 7.76745346515403,
+        "best_epoch_per_seed": [
+          85,
+          100,
+          96
+        ],
+        "epochs_run_mean": 102.66666666666667,
+        "epochs_run_std": 7.76745346515403,
+        "epochs_run_per_seed": [
+          94,
+          109,
+          105
+        ],
+        "early_stopped_all": true,
+        "early_stopped_count": 3,
+        "std_ddof": 1
+      },
+      "paired_seed0_vs_baseline": {
+        "deployable": {
+          "alpha=0.05": {
+            "alpha": 0.05,
+            "direction": "tau_minus_baseline; negative dq means tau lower worst-group FNR (better)",
+            "diff_point": 0.017621145374449365,
+            "ci95": [
+              -0.02204773321708807,
+              0.0368450769033927
+            ],
+            "se_boot": 0.014744037375286607,
+            "p_value": 0.408,
+            "ci_sign": "ci_includes_0",
+            "tau_point_q": 0.9427312775330396,
+            "baseline_point_q": 0.9251101321585903,
+            "tau_realized_p": 0.018722466960352423,
+            "baseline_realized_p": 0.03854625550660793,
+            "tau_p_plus_q": 0.961453744493392,
+            "baseline_p_plus_q": 0.9636563876651982,
+            "n_boot": 500,
+            "seed": 7601
+          },
+          "alpha=0.1": {
+            "alpha": 0.1,
+            "direction": "tau_minus_baseline; negative dq means tau lower worst-group FNR (better)",
+            "diff_point": -0.0066079295154185536,
+            "ci95": [
+              -0.04889134063899772,
+              0.03885674212471957
+            ],
+            "se_boot": 0.022797577646409703,
+            "p_value": 0.708,
+            "ci_sign": "ci_includes_0",
+            "tau_point_q": 0.8337004405286343,
+            "baseline_point_q": 0.8403083700440529,
+            "tau_realized_p": 0.07048458149779736,
+            "baseline_realized_p": 0.07709251101321586,
+            "tau_p_plus_q": 0.9041850220264317,
+            "baseline_p_plus_q": 0.9174008810572688,
+            "n_boot": 500,
+            "seed": 7618
+          }
+        },
+        "oracle_equal_p_target": {
+          "target_p": 0.05,
+          "point_a": {
+            "realized_p": 0.04955947136563876,
+            "realized_q": 0.8678414096916299,
+            "p_plus_q": 0.9174008810572687,
+            "thresholds": [
+              0.22233846783637998,
+              0.2551711201667785,
+              0.25143337249755854,
+              0.24280811846256253
+            ]
+          },
+          "point_b": {
+            "realized_p": 0.04955947136563876,
+            "realized_q": 0.8975770925110133,
+            "p_plus_q": 0.947136563876652,
+            "thresholds": [
+              0.21858438849449155,
+              0.2469033747911453,
+              0.2374625355005264,
+              0.23079633712768552
+            ]
+          },
+          "diff_point": -0.029735682819383324,
+          "ci95": [
+            -0.06119709389469899,
+            0.006483062472242259
+          ],
+          "se_boot": 0.01735493530825075,
+          "p_value": 0.116,
+          "p_diff_point": 0.0,
+          "p_diff": {
+            "ci95": [
+              -0.0009613543172420453,
+              0.000789903878636652
+            ],
+            "se_boot": 0.00035395123783151053,
+            "p_value": 1.0
+          },
+          "n_boot": 500,
+          "seed": 8606,
+          "n_clusters": 3632,
+          "note": "test 标签/分数挑选分组阈值, 自评估乐观上界, 只作诊断不可部署",
+          "ci_sign": "ci_includes_0",
+          "direction": "tau_minus_baseline; negative dq_oracle means tau lower worst-group FNR at equal realized FPR"
+        }
+      },
+      "seed_consistency": {
+        "paired_by_same_seed": true,
+        "deployable_dq_by_alpha": {
+          "alpha=0.05": {
+            "dq_per_seed": [
+              0.017621145374449365,
+              0.01982378854625544,
+              0.03083700440528636
+            ],
+            "p_diff_per_seed": [
+              -0.019823788546255508,
+              -0.013215859030837003,
+              -0.019823788546255505
+            ],
+            "n_seeds_dq_negative": 0,
+            "n_seeds_dq_positive": 3,
+            "mean_dq": 0.022760646108663723,
+            "std_dq": 0.007080507166661509
+          },
+          "alpha=0.1": {
+            "dq_per_seed": [
+              -0.0066079295154185536,
+              0.011013215859030812,
+              0.016519823788546217
+            ],
+            "p_diff_per_seed": [
+              -0.006607929515418498,
+              -0.02202643171806168,
+              -0.014317180616740088
+            ],
+            "n_seeds_dq_negative": 1,
+            "n_seeds_dq_positive": 2,
+            "mean_dq": 0.0069750367107194915,
+            "std_dq": 0.012081117967624337
+          }
+        },
+        "oracle_dq_by_seed": [
+          {
+            "seed": 0,
+            "q_a": 0.8678414096916299,
+            "q_b": 0.8975770925110133,
+            "dq_oracle": -0.029735682819383324,
+            "p_a": 0.04955947136563876,
+            "p_b": 0.04955947136563876,
+            "dp_oracle": 0.0
+          },
+          {
+            "seed": 1,
+            "q_a": 0.8634361233480177,
+            "q_b": 0.8832599118942731,
+            "dq_oracle": -0.01982378854625544,
+            "p_a": 0.04955947136563876,
+            "p_b": 0.04955947136563876,
+            "dp_oracle": 0.0
+          },
+          {
+            "seed": 2,
+            "q_a": 0.8623348017621145,
+            "q_b": 0.8865638766519823,
+            "dq_oracle": -0.024229074889867808,
+            "p_a": 0.04955947136563876,
+            "p_b": 0.04955947136563876,
+            "dp_oracle": 0.0
+          }
+        ],
+        "oracle_dq_per_seed": [
+          -0.029735682819383324,
+          -0.01982378854625544,
+          -0.024229074889867808
+        ],
+        "n_seeds_oracle_dq_negative": 3,
+        "n_seeds_oracle_dq_positive": 0,
+        "mean_oracle_dq": -0.024596182085168856,
+        "std_oracle_dq": 0.004966134089012066
+      }
+    },
+    {
+      "tau": 0.12,
+      "representative_seed": 0,
+      "representative_seed_note": "配对检验用 seed 0; 跨 3 种子点估计符号一致性见 seed_consistency",
+      "seeds": [
+        {
+          "seed": 0,
+          "tag": "tau0.12_seed0",
+          "best_epoch": 98,
+          "epochs_run": 107,
+          "early_stopped": true,
+          "train_t": 0.23938502371311188,
+          "best_val_loss": 2.048152446746826,
+          "train_seconds": 24.27128267288208,
+          "alphas": {
+            "alpha=0.02": {
+              "alpha": 0.02,
+              "p": 0.007709251101321586,
+              "q": 0.9691629955947136,
+              "p_plus_q": 0.9768722466960352,
+              "threshold": 0.1633344441652298,
+              "per_group_k": [
+                9,
+                9,
+                9,
+                9
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 1
+            },
+            "alpha=0.05": {
+              "alpha": 0.05,
+              "p": 0.014317180616740088,
+              "q": 0.9405286343612335,
+              "p_plus_q": 0.9548458149779735,
+              "threshold": 0.19752249121665955,
+              "per_group_k": [
+                30,
+                30,
+                30,
+                30
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 0
+            },
+            "alpha=0.1": {
+              "alpha": 0.1,
+              "p": 0.07158590308370044,
+              "q": 0.829295154185022,
+              "p_plus_q": 0.9008810572687225,
+              "threshold": 0.23994749784469604,
+              "per_group_k": [
+                69,
+                69,
+                69,
+                69
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 3
+            }
+          },
+          "g0_auc": 0.6366888063032468,
+          "per_group_auc": {
+            "0": 0.6366888063032468,
+            "1": 0.8170459838149392,
+            "2": 0.7508259911894273,
+            "3": 0.7106617147625609
+          }
+        },
+        {
+          "seed": 1,
+          "tag": "tau0.12_seed1",
+          "best_epoch": 133,
+          "epochs_run": 142,
+          "early_stopped": true,
+          "train_t": 0.232712984085083,
+          "best_val_loss": 2.038729190826416,
+          "train_seconds": 31.76727557182312,
+          "alphas": {
+            "alpha=0.02": {
+              "alpha": 0.02,
+              "p": 0.006607929515418502,
+              "q": 0.9812775330396476,
+              "p_plus_q": 0.9878854625550662,
+              "threshold": 0.1248055249452591,
+              "per_group_k": [
+                9,
+                9,
+                9,
+                9
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 2
+            },
+            "alpha=0.05": {
+              "alpha": 0.05,
+              "p": 0.02643171806167401,
+              "q": 0.9262114537444934,
+              "p_plus_q": 0.9526431718061674,
+              "threshold": 0.18142184615135193,
+              "per_group_k": [
+                30,
+                30,
+                30,
+                30
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 0
+            },
+            "alpha=0.1": {
+              "alpha": 0.1,
+              "p": 0.07488986784140969,
+              "q": 0.8204845814977973,
+              "p_plus_q": 0.8953744493392071,
+              "threshold": 0.22653543949127197,
+              "per_group_k": [
+                69,
+                69,
+                69,
+                69
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 0
+            }
+          },
+          "g0_auc": 0.6383310854082167,
+          "per_group_auc": {
+            "0": 0.6383310854082167,
+            "1": 0.8039829513477847,
+            "2": 0.7563228958450581,
+            "3": 0.7131669787886433
+          }
+        },
+        {
+          "seed": 2,
+          "tag": "tau0.12_seed2",
+          "best_epoch": 105,
+          "epochs_run": 114,
+          "early_stopped": true,
+          "train_t": 0.2316761463880539,
+          "best_val_loss": 2.051715612411499,
+          "train_seconds": 22.070556640625,
+          "alphas": {
+            "alpha=0.02": {
+              "alpha": 0.02,
+              "p": 0.006607929515418502,
+              "q": 0.9757709251101322,
+              "p_plus_q": 0.9823788546255507,
+              "threshold": 0.14839056134223938,
+              "per_group_k": [
+                9,
+                9,
+                9,
+                9
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 1
+            },
+            "alpha=0.05": {
+              "alpha": 0.05,
+              "p": 0.02753303964757709,
+              "q": 0.9174008810572687,
+              "p_plus_q": 0.9449339207048458,
+              "threshold": 0.20092333853244781,
+              "per_group_k": [
+                30,
+                30,
+                30,
+                30
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 0
+            },
+            "alpha=0.1": {
+              "alpha": 0.1,
+              "p": 0.07599118942731277,
+              "q": 0.8138766519823789,
+              "p_plus_q": 0.8898678414096917,
+              "threshold": 0.23790162801742554,
+              "per_group_k": [
+                69,
+                69,
+                69,
+                69
+              ],
+              "worst_group_fpr_id": 0,
+              "worst_group_fnr_id": 3
+            }
+          },
+          "g0_auc": 0.6325673407207592,
+          "per_group_auc": {
+            "0": 0.6325673407207592,
+            "1": 0.8151562712259116,
+            "2": 0.7523894311940849,
+            "3": 0.7048822022550408
+          }
+        }
+      ],
+      "mean": {
+        "alphas": {
+          "alpha=0.02": {
+            "alpha": 0.02,
+            "p_mean": 0.00697503671071953,
+            "p_std": 0.0006358483140854909,
+            "q_mean": 0.9754038179148311,
+            "q_std": 0.006065606329610265,
+            "p_plus_q_mean": 0.9823788546255509,
+            "p_plus_q_std": 0.005506607929515461,
+            "p_per_seed": [
+              0.007709251101321586,
+              0.006607929515418502,
+              0.006607929515418502
+            ],
+            "q_per_seed": [
+              0.9691629955947136,
+              0.9812775330396476,
+              0.9757709251101322
+            ],
+            "p_plus_q_per_seed": [
+              0.9768722466960352,
+              0.9878854625550662,
+              0.9823788546255507
+            ],
+            "n_seeds": 3,
+            "std_ddof": 1
+          },
+          "alpha=0.05": {
+            "alpha": 0.05,
+            "p_mean": 0.02276064610866373,
+            "p_std": 0.00733296048290682,
+            "q_mean": 0.9280469897209985,
+            "q_std": 0.011672623418197244,
+            "p_plus_q_mean": 0.9508076358296623,
+            "p_plus_q_std": 0.0052046427601900635,
+            "p_per_seed": [
+              0.014317180616740088,
+              0.02643171806167401,
+              0.02753303964757709
+            ],
+            "q_per_seed": [
+              0.9405286343612335,
+              0.9262114537444934,
+              0.9174008810572687
+            ],
+            "p_plus_q_per_seed": [
+              0.9548458149779735,
+              0.9526431718061674,
+              0.9449339207048458
+            ],
+            "n_seeds": 3,
+            "std_ddof": 1
+          },
+          "alpha=0.1": {
+            "alpha": 0.1,
+            "p_mean": 0.07415565345080764,
+            "p_std": 0.002292583699852566,
+            "q_mean": 0.8212187958883993,
+            "q_std": 0.007735428599744985,
+            "p_plus_q_mean": 0.8953744493392071,
+            "p_plus_q_std": 0.005506607929515406,
+            "p_per_seed": [
+              0.07158590308370044,
+              0.07488986784140969,
+              0.07599118942731277
+            ],
+            "q_per_seed": [
+              0.829295154185022,
+              0.8204845814977973,
+              0.8138766519823789
+            ],
+            "p_plus_q_per_seed": [
+              0.9008810572687225,
+              0.8953744493392071,
+              0.8898678414096917
+            ],
+            "n_seeds": 3,
+            "std_ddof": 1
+          }
+        },
+        "g0_auc_mean": 0.6358624108107409,
+        "g0_auc_std": 0.002969408247121692,
+        "g0_auc_per_seed": [
+          {
+            "seed": 0,
+            "g0_auc": 0.6366888063032468
+          },
+          {
+            "seed": 1,
+            "g0_auc": 0.6383310854082167
+          },
+          {
+            "seed": 2,
+            "g0_auc": 0.6325673407207592
+          }
+        ],
+        "best_epoch_mean": 112.0,
+        "best_epoch_std": 18.520259177452136,
+        "best_epoch_per_seed": [
+          98,
+          133,
+          105
+        ],
+        "epochs_run_mean": 121.0,
+        "epochs_run_std": 18.520259177452136,
+        "epochs_run_per_seed": [
+          107,
+          142,
+          114
+        ],
+        "early_stopped_all": true,
+        "early_stopped_count": 3,
+        "std_ddof": 1
+      },
+      "paired_seed0_vs_baseline": {
+        "deployable": {
+          "alpha=0.05": {
+            "alpha": 0.05,
+            "direction": "tau_minus_baseline; negative dq means tau lower worst-group FNR (better)",
+            "diff_point": 0.01541850220264318,
+            "ci95": [
+              -0.025730075872837845,
+              0.03583133223573589
+            ],
+            "se_boot": 0.014708108620687946,
+            "p_value": 0.664,
+            "ci_sign": "ci_includes_0",
+            "tau_point_q": 0.9405286343612335,
+            "baseline_point_q": 0.9251101321585903,
+            "tau_realized_p": 0.014317180616740088,
+            "baseline_realized_p": 0.03854625550660793,
+            "tau_p_plus_q": 0.9548458149779735,
+            "baseline_p_plus_q": 0.9636563876651982,
+            "n_boot": 500,
+            "seed": 7701
+          },
+          "alpha=0.1": {
+            "alpha": 0.1,
+            "direction": "tau_minus_baseline; negative dq means tau lower worst-group FNR (better)",
+            "diff_point": -0.011013215859030923,
+            "ci95": [
+              -0.05074962379974198,
+              0.034778533654786406
+            ],
+            "se_boot": 0.02058251554393,
+            "p_value": 0.556,
+            "ci_sign": "ci_includes_0",
+            "tau_point_q": 0.829295154185022,
+            "baseline_point_q": 0.8403083700440529,
+            "tau_realized_p": 0.07158590308370044,
+            "baseline_realized_p": 0.07709251101321586,
+            "tau_p_plus_q": 0.9008810572687225,
+            "baseline_p_plus_q": 0.9174008810572688,
+            "n_boot": 500,
+            "seed": 7718
+          }
+        },
+        "oracle_equal_p_target": {
+          "target_p": 0.05,
+          "point_a": {
+            "realized_p": 0.04955947136563876,
+            "realized_q": 0.8535242290748899,
+            "p_plus_q": 0.9030837004405287,
+            "thresholds": [
+              0.2303623557090759,
+              0.2616313993930816,
+              0.25660458207130427,
+              0.24694219231605527
+            ]
+          },
+          "point_b": {
+            "realized_p": 0.04955947136563876,
+            "realized_q": 0.8975770925110133,
+            "p_plus_q": 0.947136563876652,
+            "thresholds": [
+              0.21858438849449155,
+              0.2469033747911453,
+              0.2374625355005264,
+              0.23079633712768552
+            ]
+          },
+          "diff_point": -0.04405286343612336,
+          "ci95": [
+            -0.07680301626084764,
+            0.001636832178974394
+          ],
+          "se_boot": 0.019520085529352815,
+          "p_value": 0.068,
+          "p_diff_point": 0.0,
+          "p_diff": {
+            "ci95": [
+              -0.0008980427994210888,
+              0.0009334105850100981
+            ],
+            "se_boot": 0.00036285436084364974,
+            "p_value": 1.0
+          },
+          "n_boot": 500,
+          "seed": 8707,
+          "n_clusters": 3632,
+          "note": "test 标签/分数挑选分组阈值, 自评估乐观上界, 只作诊断不可部署",
+          "ci_sign": "ci_includes_0",
+          "direction": "tau_minus_baseline; negative dq_oracle means tau lower worst-group FNR at equal realized FPR"
+        }
+      },
+      "seed_consistency": {
+        "paired_by_same_seed": true,
+        "deployable_dq_by_alpha": {
+          "alpha=0.05": {
+            "dq_per_seed": [
+              0.01541850220264318,
+              0.01541850220264318,
+              0.029735682819383213
+            ],
+            "p_diff_per_seed": [
+              -0.024229074889867842,
+              -0.00991189427312775,
+              -0.018722466960352423
+            ],
+            "n_seeds_dq_negative": 0,
+            "n_seeds_dq_positive": 3,
+            "mean_dq": 0.020190895741556525,
+            "std_dq": 0.008266028083111351
+          },
+          "alpha=0.1": {
+            "dq_per_seed": [
+              -0.011013215859030923,
+              0.0066079295154184425,
+              0.00770925110132159
+            ],
+            "p_diff_per_seed": [
+              -0.00550660792951542,
+              -0.01872246696035243,
+              -0.012114537444933932
+            ],
+            "n_seeds_dq_negative": 1,
+            "n_seeds_dq_positive": 2,
+            "mean_dq": 0.0011013215859030367,
+            "std_dq": 0.010505938341596353
+          }
+        },
+        "oracle_dq_by_seed": [
+          {
+            "seed": 0,
+            "q_a": 0.8535242290748899,
+            "q_b": 0.8975770925110133,
+            "dq_oracle": -0.04405286343612336,
+            "p_a": 0.04955947136563876,
+            "p_b": 0.04955947136563876,
+            "dp_oracle": 0.0
+          },
+          {
+            "seed": 1,
+            "q_a": 0.8612334801762115,
+            "q_b": 0.8832599118942731,
+            "dq_oracle": -0.022026431718061623,
+            "p_a": 0.04955947136563876,
+            "p_b": 0.04955947136563876,
+            "dp_oracle": 0.0
+          },
+          {
+            "seed": 2,
+            "q_a": 0.8656387665198237,
+            "q_b": 0.8865638766519823,
+            "dq_oracle": -0.020925110132158586,
+            "p_a": 0.04955947136563876,
+            "p_b": 0.04955947136563876,
+            "dp_oracle": 0.0
+          }
+        ],
+        "oracle_dq_per_seed": [
+          -0.04405286343612336,
+          -0.022026431718061623,
+          -0.020925110132158586
+        ],
+        "n_seeds_oracle_dq_negative": 3,
+        "n_seeds_oracle_dq_positive": 0,
+        "mean_oracle_dq": -0.02900146842878119,
+        "std_oracle_dq": 0.013046516625489639
+      }
+    }
+  ],
+  "robustness_summary": {
+    "tau_grid": [
+      0.03,
+      0.05,
+      0.06,
+      0.07,
+      0.08,
+      0.1,
+      0.12
+    ],
+    "baseline_q_mean_at_alpha_0.05": 0.9078560939794419,
+    "baseline_q_std_at_alpha_0.05": 0.01889443352783812,
+    "baseline_q_mean_at_alpha_0.10": 0.8201174743024963,
+    "baseline_q_std_at_alpha_0.10": 0.0179056510987624,
+    "deployable_by_alpha": {
+      "alpha=0.05": {
+        "per_tau": [
+          {
+            "tau": 0.03,
+            "diff_point": 0.03414096916299558,
+            "ci95": [
+              0.010539529108551363,
+              0.06076096566135548
+            ],
+            "ci_sign": "ci_lower_gt_0",
+            "p_value": 0.004
+          },
+          {
+            "tau": 0.05,
+            "diff_point": 0.028634361233480177,
+            "ci95": [
+              -0.0038475831048994423,
+              0.04684144165322106
+            ],
+            "ci_sign": "ci_includes_0",
+            "p_value": 0.1
+          },
+          {
+            "tau": 0.06,
+            "diff_point": 0.01651982378854633,
+            "ci95": [
+              -0.017325386030882444,
+              0.03916371602443419
+            ],
+            "ci_sign": "ci_includes_0",
+            "p_value": 0.372
+          },
+          {
+            "tau": 0.07,
+            "diff_point": 0.011013215859030812,
+            "ci95": [
+              -0.02211059874103352,
+              0.03312299801568914
+            ],
+            "ci_sign": "ci_includes_0",
+            "p_value": 0.608
+          },
+          {
+            "tau": 0.08,
+            "diff_point": 0.013215859030836996,
+            "ci95": [
+              -0.015737496701601274,
+              0.03522800793829645
+            ],
+            "ci_sign": "ci_includes_0",
+            "p_value": 0.484
+          },
+          {
+            "tau": 0.1,
+            "diff_point": 0.017621145374449365,
+            "ci95": [
+              -0.02204773321708807,
+              0.0368450769033927
+            ],
+            "ci_sign": "ci_includes_0",
+            "p_value": 0.408
+          },
+          {
+            "tau": 0.12,
+            "diff_point": 0.01541850220264318,
+            "ci95": [
+              -0.025730075872837845,
+              0.03583133223573589
+            ],
+            "ci_sign": "ci_includes_0",
+            "p_value": 0.664
+          }
+        ],
+        "n_tau": 7,
+        "n_ci_upper_lt_0_tau_better": 0,
+        "n_ci_lower_gt_0_tau_worse": 1,
+        "n_ci_includes_0": 6
+      },
+      "alpha=0.1": {
+        "per_tau": [
+          {
+            "tau": 0.03,
+            "diff_point": 0.0693832599118942,
+            "ci95": [
+              0.026644302449414216,
+              0.09524185598679534
+            ],
+            "ci_sign": "ci_lower_gt_0",
+            "p_value": 0.0
+          },
+          {
+            "tau": 0.05,
+            "diff_point": 0.029735682819383213,
+            "ci95": [
+              -0.0204079576323787,
+              0.06358608826566794
+            ],
+            "ci_sign": "ci_includes_0",
+            "p_value": 0.256
+          },
+          {
+            "tau": 0.06,
+            "diff_point": 0.011013215859030812,
+            "ci95": [
+              -0.022072927617240588,
+              0.04252416272086142
+            ],
+            "ci_sign": "ci_includes_0",
+            "p_value": 0.532
+          },
+          {
+            "tau": 0.07,
+            "diff_point": -0.0022026431718061845,
+            "ci95": [
+              -0.04051198656997341,
+              0.03811012791193337
+            ],
+            "ci_sign": "ci_includes_0",
+            "p_value": 1.0
+          },
+          {
+            "tau": 0.08,
+            "diff_point": -0.00770925110132159,
+            "ci95": [
+              -0.03854936507653012,
+              0.03592101904483878
+            ],
+            "ci_sign": "ci_includes_0",
+            "p_value": 0.912
+          },
+          {
+            "tau": 0.1,
+            "diff_point": -0.0066079295154185536,
+            "ci95": [
+              -0.04889134063899772,
+              0.03885674212471957
+            ],
+            "ci_sign": "ci_includes_0",
+            "p_value": 0.708
+          },
+          {
+            "tau": 0.12,
+            "diff_point": -0.011013215859030923,
+            "ci95": [
+              -0.05074962379974198,
+              0.034778533654786406
+            ],
+            "ci_sign": "ci_includes_0",
+            "p_value": 0.556
+          }
+        ],
+        "n_tau": 7,
+        "n_ci_upper_lt_0_tau_better": 0,
+        "n_ci_lower_gt_0_tau_worse": 1,
+        "n_ci_includes_0": 6
+      }
+    },
+    "oracle_by_target": {
+      "target_p": 0.05,
+      "per_tau": [
+        {
+          "tau": 0.03,
+          "diff_point": 0.029735682819383213,
+          "ci95": [
+            -0.006355069326949212,
+            0.06580018892313812
+          ],
+          "ci_sign": "ci_includes_0",
+          "p_value": 0.104
+        },
+        {
+          "tau": 0.05,
+          "diff_point": -0.013215859030836996,
+          "ci95": [
+            -0.04681337269136626,
+            0.020593913440275193
+          ],
+          "ci_sign": "ci_includes_0",
+          "p_value": 0.444
+        },
+        {
+          "tau": 0.06,
+          "diff_point": -0.022026431718061734,
+          "ci95": [
+            -0.05284837849660667,
+            0.021879767606618177
+          ],
+          "ci_sign": "ci_includes_0",
+          "p_value": 0.42
+        },
+        {
+          "tau": 0.07,
+          "diff_point": -0.017621145374449365,
+          "ci95": [
+            -0.05397652851667985,
+            0.015302291748534761
+          ],
+          "ci_sign": "ci_includes_0",
+          "p_value": 0.34
+        },
+        {
+          "tau": 0.08,
+          "diff_point": -0.022026431718061734,
+          "ci95": [
+            -0.06194206112021592,
+            0.011734988452655835
+          ],
+          "ci_sign": "ci_includes_0",
+          "p_value": 0.232
+        },
+        {
+          "tau": 0.1,
+          "diff_point": -0.029735682819383324,
+          "ci95": [
+            -0.06119709389469899,
+            0.006483062472242259
+          ],
+          "ci_sign": "ci_includes_0",
+          "p_value": 0.116
+        },
+        {
+          "tau": 0.12,
+          "diff_point": -0.04405286343612336,
+          "ci95": [
+            -0.07680301626084764,
+            0.001636832178974394
+          ],
+          "ci_sign": "ci_includes_0",
+          "p_value": 0.068
+        }
+      ],
+      "n_tau": 7,
+      "n_ci_upper_lt_0_tau_better": 0,
+      "n_ci_lower_gt_0_tau_worse": 0,
+      "n_ci_includes_0": 7
+    },
+    "tau_q_mean_range_at_alpha_0.05": [
+      0.9280469897209985,
+      0.9544787077826725
+    ],
+    "negative_conclusion_robust_across_tau_grid": true,
+    "negative_conclusion_definition": "阴性结论=约束训练相对带独立标量校准头的秩8低秩ERM强基线无稳健等p优势; 稳健成立当且仅当全 tau 网格上可部署 alpha=0.05/0.10 与 oracle target_p=5% 均没有任何 tau 的配对 dq 95% CI 上界 < 0 (即无统计显著的 tau 改善)",
+    "n_tau_with_any_significant_improvement": 0,
+    "per_tau_mean_q_le_baseline_mean_at_alpha_0.05": {
+      "0.03": false,
+      "0.05": false,
+      "0.06": false,
+      "0.07": false,
+      "0.08": false,
+      "0.1": false,
+      "0.12": false
+    },
+    "compute_seconds": 326.9512228965759
+  },
+  "compute_seconds": 326.9512228965759
+}
