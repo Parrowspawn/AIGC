@@ -11,7 +11,7 @@ import numpy as np
 import torch
 
 from src.constrained import merged_cost, train_constrained
-from src.lowrank_scorer import LowRankBilinearScorer
+from src.lowrank_scorer import LowRankBilinearScorer, LowRankLinearHybridScorer
 from src.stats import (
     bootstrap_accuracy,
     bootstrap_paired_worst_fnr_diff,
@@ -21,9 +21,12 @@ from src.stats import (
     worst_group_fpr,
 )
 from src.training import (
+    apply_score_fusion,
+    fit_score_fusion,
     mine_batch_hard_negatives,
     train_lowrank_bilinear,
     train_lowrank_group_dro,
+    train_lowrank_linear_hybrid,
 )
 
 DIM = 16
@@ -424,6 +427,70 @@ class HardNegativeMiningTests(unittest.TestCase):
             self.assertGreaterEqual(len(history), 1)
             self.assertTrue(torch.isfinite(scorer.U).all())
             self.assertTrue(torch.isfinite(scorer.V).all())
+
+
+class LowRankLinearFusionTests(unittest.TestCase):
+    def test_hybrid_scorer_zero_init_and_merged_equivalence(self):
+        torch.manual_seed(0)
+        scorer = LowRankLinearHybridScorer(dim=16, rank=4)
+        fi = torch.randn(32, 16)
+        ft = torch.randn(32, 16)
+        fi = fi / fi.norm(dim=-1, keepdim=True)
+        ft = ft / ft.norm(dim=-1, keepdim=True)
+        # 初始起点必须严格等于零样本余弦
+        cos = (fi * ft).sum(dim=-1)
+        self.assertTrue(torch.allclose(scorer(fi, ft), cos, atol=1e-6))
+        self.assertEqual(sum(p.numel() for p in scorer.parameters()), 2 * 16 * 4 + 3 * 16)
+
+        # 随机赋值后验证离线合并矩阵等价性
+        with torch.no_grad():
+            scorer.U.normal_(0, 0.1)
+            scorer.V.normal_(0, 0.1)
+            scorer.w_img.normal_(0, 0.1)
+            scorer.w_txt.normal_(0, 0.1)
+            scorer.w_prod.normal_(0, 0.1)
+        direct = scorer(fi, ft)
+        m_merged, w_img, w_txt = scorer.merged_parameters()
+        merged_scores = ((fi @ m_merged) * ft).sum(dim=-1) + (fi * w_img).sum(dim=-1) + (ft * w_txt).sum(dim=-1)
+        self.assertTrue(torch.allclose(direct, merged_scores, atol=1e-5))
+        self.assertGreater(float(scorer.linear_l2_sq()), 0.0)
+
+    def test_train_lowrank_linear_hybrid_converges(self):
+        train_clip = make_clip(40, seed=201, prefix="hyb-tr")
+        val_clip = make_clip(25, seed=202, prefix="hyb-val")
+        scorer, best_val, history = train_lowrank_linear_hybrid(
+            train_clip, val_clip, rank=4, lr=0.01, seed=0, device=DEVICE,
+            batch_size=64, max_epochs=10, patience=5,
+            reg_type="nuclear", reg_weight=1e-4, linear_l2_weight=1e-3,
+            select_metric="worst_group_fnr", return_history=True,
+        )
+        self.assertIsInstance(scorer, LowRankLinearHybridScorer)
+        self.assertTrue(math.isfinite(best_val))
+        self.assertGreaterEqual(len(history), 1)
+        for p in scorer.parameters():
+            self.assertTrue(torch.isfinite(p).all())
+
+    def test_fit_and_apply_score_fusion_selects_complementary_weight(self):
+        rng = np.random.default_rng(42)
+        n_per = 100
+        labels = np.tile([True, False], n_per * 2)
+        groups = np.repeat([0, 1], n_per * 2)
+        # 模型 A 在组 0 很强、组 1 很弱; 模型 B 在组 1 很强、组 0 很弱 -> 融合权重必选中间值
+        s_a = rng.normal(0.0, 0.3, size=len(labels))
+        s_b = rng.normal(0.0, 0.3, size=len(labels))
+        s_a[(groups == 0) & labels] += 3.0
+        s_b[(groups == 1) & labels] += 3.0
+        # 故意放缩两模型不同量纲, 检验标准化有效
+        s_a_scaled = s_a * 100.0 + 50.0
+        s_b_scaled = s_b * 0.01 - 2.0
+
+        params = fit_score_fusion(s_a_scaled, s_b_scaled, labels, groups, n_groups=2, select_alpha=0.05)
+        self.assertGreater(params["weight"], 0.1)
+        self.assertLess(params["weight"], 0.9)
+        self.assertLess(params["best_val_worst_group_fnr"], 0.15)
+        fused = apply_score_fusion(s_a_scaled, s_b_scaled, params)
+        self.assertEqual(fused.shape, s_a.shape)
+        self.assertTrue(np.isfinite(fused).all())
 
 
 if __name__ == "__main__":
