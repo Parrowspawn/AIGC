@@ -1,0 +1,37 @@
+{
+  "model": "r=0 余弦基线 (官方图特征 x 自提文特征)",
+  "threshold_selected_on": "val",
+  "threshold": 0.3053978798072785,
+  "val_accuracy": 0.6482061503416856,
+  "test_overall": {
+    "accuracy": 0.6522577092511013,
+    "fpr": 0.4589757709251101,
+    "fnr": 0.23650881057268722
+  },
+  "test_per_group": {
+    "semantics_clip_text_image": {
+      "accuracy": 0.5165198237885462,
+      "fpr": 0.5914096916299559,
+      "fnr": 0.3755506607929515
+    },
+    "semantics_clip_text_text": {
+      "accuracy": 0.822136563876652,
+      "fpr": 0.2588105726872247,
+      "fnr": 0.09691629955947137
+    },
+    "scene_resnet_place": {
+      "accuracy": 0.6453744493392071,
+      "fpr": 0.5803964757709251,
+      "fnr": 0.1288546255506608
+    },
+    "person_sbert_text_text": {
+      "accuracy": 0.625,
+      "fpr": 0.4052863436123348,
+      "fnr": 0.3447136563876652
+    }
+  },
+  "score_stats": {
+    "test_true_mean": 0.30717638379890094,
+    "test_false_mean": 0.2739968444979729
+  }
+}
