@@ -1,0 +1,85 @@
+{
+  "experiment": "lowrank_linear_fusion",
+  "description": "低秩双线性打分器与 1536 维线性探针轻量融合对照实验：在零泄漏四分协议与 95% 置信度分层保形风险控制 (level=crc, delta=0.05) 下，同时验证 (做法一) 验证集分数加权融合 与 (做法二) 联合训练极小残差线性分支，覆盖留一造假策略四折未见泛化与四策略全训练组内最坏组对照。",
+  "output_json": "data/results/lowrank_linear_fusion.json",
+  "output_png": "data/results/lowrank_linear_fusion.png",
+  "calib_mask_path": "data/splits/s2_calib_mask.npy",
+  "n_groups_full": 4,
+  "n_groups_loso": 3,
+  "held_out_gids": [0, 1, 2, 3],
+  "calibration_level": "crc",
+  "calibration_delta": 0.05,
+  "alpha_grid": [0.02, 0.05, 0.10],
+  "primary_alpha": 0.05,
+  "seeds": [0, 1, 2],
+  "learning_rates": [0.01, 0.003, 0.001],
+  "batch_size": 8192,
+  "max_epochs": 80,
+  "patience": 8,
+  "device": "cuda",
+  "use_logit_head": true,
+  "select_metric": "worst_group_fnr",
+  "select_alpha": 0.05,
+  "n_boot_paired": 1000,
+  "linear_probe": {
+    "C_grid": [0.01, 0.1, 1.0, 10.0],
+    "max_iter": 2000,
+    "selection_alpha": 0.05,
+    "selection_level": "alpha"
+  },
+  "score_fusion_weight_grid": [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0],
+  "lowrank_baselines": [
+    {
+      "name": "lowrank_r8_none",
+      "rank": 8,
+      "reg_type": "none",
+      "reg_weight": 0.0,
+      "description": "低秩双线性秩8无正则基线"
+    },
+    {
+      "name": "lowrank_r32_nuc1e-4",
+      "rank": 32,
+      "reg_type": "nuclear",
+      "reg_weight": 0.0001,
+      "description": "低秩双线性秩32核范数1e-4基线"
+    }
+  ],
+  "hybrid_models": [
+    {
+      "name": "hybrid_r8_lin1e-4",
+      "rank": 8,
+      "reg_type": "none",
+      "reg_weight": 0.0,
+      "linear_l2_weight": 0.0001,
+      "lowrank_ref": "lowrank_r8_none",
+      "description": "做法二：秩8无正则 + 残差线性分支(L2=1e-4)"
+    },
+    {
+      "name": "hybrid_r8_lin1e-3",
+      "rank": 8,
+      "reg_type": "none",
+      "reg_weight": 0.0,
+      "linear_l2_weight": 0.001,
+      "lowrank_ref": "lowrank_r8_none",
+      "description": "做法二：秩8无正则 + 残差线性分支(L2=1e-3)"
+    },
+    {
+      "name": "hybrid_r8_lin1e-2",
+      "rank": 8,
+      "reg_type": "none",
+      "reg_weight": 0.0,
+      "linear_l2_weight": 0.01,
+      "lowrank_ref": "lowrank_r8_none",
+      "description": "做法二：秩8无正则 + 残差线性分支(L2=1e-2)"
+    },
+    {
+      "name": "hybrid_r32_nuc1e-4_lin1e-3",
+      "rank": 32,
+      "reg_type": "nuclear",
+      "reg_weight": 0.0001,
+      "linear_l2_weight": 0.001,
+      "lowrank_ref": "lowrank_r32_nuc1e-4",
+      "description": "做法二：秩32核范数1e-4 + 残差线性分支(L2=1e-3)"
+    }
+  ]
+}
