@@ -1,0 +1,1121 @@
+{
+  "config": {
+    "n_groups": 4,
+    "calib_fraction": 0.1,
+    "seed": 20261125,
+    "alpha_grid": [
+      0.005,
+      0.01,
+      0.02,
+      0.05,
+      0.1
+    ],
+    "probe_C": 0.1,
+    "lowrank_rank": 8,
+    "lowrank_lr": 0.01,
+    "max_epochs": 80,
+    "patience": 8,
+    "device": "cuda",
+    "calibration_level": "crc",
+    "calibration_delta": 0.05
+  },
+  "calibration_level": "crc",
+  "calibration_delta": 0.05,
+  "split_overlap": {
+    "caption_overlap": 0,
+    "image_overlap": 0,
+    "is_disjoint": true
+  },
+  "feasibility": {
+    "per_group_true_sizes": [
+      888,
+      888,
+      888,
+      888
+    ],
+    "min_group_size": 888,
+    "alpha_lower_bound": 0.0011248593925759281,
+    "level": "alpha",
+    "delta": 0.05
+  },
+  "feasibility_levels": {
+    "alpha": {
+      "per_group_true_sizes": [
+        888,
+        888,
+        888,
+        888
+      ],
+      "min_group_size": 888,
+      "alpha_lower_bound": 0.0011248593925759281,
+      "level": "alpha",
+      "delta": 0.05
+    },
+    "alpha/G": {
+      "per_group_true_sizes": [
+        888,
+        888,
+        888,
+        888
+      ],
+      "min_group_size": 888,
+      "alpha_lower_bound": 0.0044994375703037125,
+      "level": "alpha/G",
+      "delta": 0.05
+    },
+    "crc": {
+      "per_group_true_sizes": [
+        888,
+        888,
+        888,
+        888
+      ],
+      "min_group_size": 888,
+      "alpha_lower_bound": 0.004917035426349359,
+      "level": "crc",
+      "delta": 0.05
+    }
+  },
+  "split_sizes": {
+    "train_proper": 63968,
+    "calib": 7104,
+    "select_val": 7024,
+    "test": 7264,
+    "calib_per_group": {
+      "0": {
+        "total": 1776,
+        "true_pairs": 888,
+        "false_pairs": 888
+      },
+      "1": {
+        "total": 1776,
+        "true_pairs": 888,
+        "false_pairs": 888
+      },
+      "2": {
+        "total": 1776,
+        "true_pairs": 888,
+        "false_pairs": 888
+      },
+      "3": {
+        "total": 1776,
+        "true_pairs": 888,
+        "false_pairs": 888
+      }
+    }
+  },
+  "lowrank_val_loss": 0.5867059826850891,
+  "models": {
+    "r0_cosine": [
+      {
+        "nominal_alpha": 0.005,
+        "stratified_crc": {
+          "threshold": 0.11361687630414963,
+          "per_group_k": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "worst_group_fpr": 0.0,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.0,
+          "overall_fpr": 0.0,
+          "level": "crc",
+          "delta": 0.05
+        },
+        "stratified": {
+          "threshold": 0.11361687630414963,
+          "per_group_k": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "worst_group_fpr": 0.0,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.0,
+          "overall_fpr": 0.0,
+          "level": "crc",
+          "delta": 0.05,
+          "calibration_level": "crc",
+          "note": "主口径: 训练条件有效的保形风险控制 (CRC), delta=0.05"
+        },
+        "stratified_alpha": {
+          "threshold": 0.1783740222454071,
+          "per_group_k": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "worst_group_fpr": 0.003303964757709251,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.0033039647577093,
+          "overall_fpr": 0.0016519823788546256
+        },
+        "stratified_bonferroni": {
+          "threshold": 0.11361687630414963,
+          "per_group_k": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "worst_group_fpr": 0.0,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.0,
+          "overall_fpr": 0.0
+        },
+        "pooled": {
+          "threshold": 0.19672709703445435,
+          "worst_group_fpr": 0.00881057268722467,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.0088105726872247
+        }
+      },
+      {
+        "nominal_alpha": 0.01,
+        "stratified_crc": {
+          "threshold": 0.14928995072841644,
+          "per_group_k": [
+            3,
+            3,
+            3,
+            3
+          ],
+          "worst_group_fpr": 0.0011013215859030838,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.001101321585903,
+          "overall_fpr": 0.0005506607929515419,
+          "level": "crc",
+          "delta": 0.05
+        },
+        "stratified": {
+          "threshold": 0.14928995072841644,
+          "per_group_k": [
+            3,
+            3,
+            3,
+            3
+          ],
+          "worst_group_fpr": 0.0011013215859030838,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.001101321585903,
+          "overall_fpr": 0.0005506607929515419,
+          "level": "crc",
+          "delta": 0.05,
+          "calibration_level": "crc",
+          "note": "主口径: 训练条件有效的保形风险控制 (CRC), delta=0.05"
+        },
+        "stratified_alpha": {
+          "threshold": 0.1987971067428589,
+          "per_group_k": [
+            8,
+            8,
+            8,
+            8
+          ],
+          "worst_group_fpr": 0.00881057268722467,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.0088105726872247,
+          "overall_fpr": 0.0052312775330396475
+        },
+        "stratified_bonferroni": {
+          "threshold": 0.13620586693286896,
+          "per_group_k": [
+            2,
+            2,
+            2,
+            2
+          ],
+          "worst_group_fpr": 0.0,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.0,
+          "overall_fpr": 0.0
+        },
+        "pooled": {
+          "threshold": 0.2058943510055542,
+          "worst_group_fpr": 0.014317180616740088,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.0143171806167401
+        }
+      },
+      {
+        "nominal_alpha": 0.02,
+        "stratified_crc": {
+          "threshold": 0.19880294799804688,
+          "per_group_k": [
+            9,
+            9,
+            9,
+            9
+          ],
+          "worst_group_fpr": 0.00881057268722467,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.0088105726872247,
+          "overall_fpr": 0.0052312775330396475,
+          "level": "crc",
+          "delta": 0.05
+        },
+        "stratified": {
+          "threshold": 0.19880294799804688,
+          "per_group_k": [
+            9,
+            9,
+            9,
+            9
+          ],
+          "worst_group_fpr": 0.00881057268722467,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.0088105726872247,
+          "overall_fpr": 0.0052312775330396475,
+          "level": "crc",
+          "delta": 0.05,
+          "calibration_level": "crc",
+          "note": "主口径: 训练条件有效的保形风险控制 (CRC), delta=0.05"
+        },
+        "stratified_alpha": {
+          "threshold": 0.21311689913272858,
+          "per_group_k": [
+            17,
+            17,
+            17,
+            17
+          ],
+          "worst_group_fpr": 0.018722466960352423,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.0187224669603525,
+          "overall_fpr": 0.012940528634361233
+        },
+        "stratified_bonferroni": {
+          "threshold": 0.1783740222454071,
+          "per_group_k": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "worst_group_fpr": 0.003303964757709251,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.0033039647577093,
+          "overall_fpr": 0.0016519823788546256
+        },
+        "pooled": {
+          "threshold": 0.21911045908927917,
+          "worst_group_fpr": 0.022026431718061675,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.0220264317180616
+        }
+      },
+      {
+        "nominal_alpha": 0.05,
+        "stratified_crc": {
+          "threshold": 0.22387465834617615,
+          "per_group_k": [
+            30,
+            30,
+            30,
+            30
+          ],
+          "worst_group_fpr": 0.02973568281938326,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.0297356828193833,
+          "overall_fpr": 0.021751101321585902,
+          "level": "crc",
+          "delta": 0.05
+        },
+        "stratified": {
+          "threshold": 0.22387465834617615,
+          "per_group_k": [
+            30,
+            30,
+            30,
+            30
+          ],
+          "worst_group_fpr": 0.02973568281938326,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.0297356828193833,
+          "overall_fpr": 0.021751101321585902,
+          "level": "crc",
+          "delta": 0.05,
+          "calibration_level": "crc",
+          "note": "主口径: 训练条件有效的保形风险控制 (CRC), delta=0.05"
+        },
+        "stratified_alpha": {
+          "threshold": 0.23066817224025726,
+          "per_group_k": [
+            44,
+            44,
+            44,
+            44
+          ],
+          "worst_group_fpr": 0.04405286343612335,
+          "worst_group_fnr": 0.9977973568281938,
+          "p_plus_q": 1.0418502202643172,
+          "overall_fpr": 0.02946035242290749
+        },
+        "stratified_bonferroni": {
+          "threshold": 0.2058943510055542,
+          "per_group_k": [
+            11,
+            11,
+            11,
+            11
+          ],
+          "worst_group_fpr": 0.014317180616740088,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.0143171806167401,
+          "overall_fpr": 0.009636563876651983
+        },
+        "pooled": {
+          "threshold": 0.2384287565946579,
+          "worst_group_fpr": 0.05616740088105727,
+          "worst_group_fnr": 0.9955947136563876,
+          "p_plus_q": 1.051762114537445
+        }
+      },
+      {
+        "nominal_alpha": 0.1,
+        "stratified_crc": {
+          "threshold": 0.24161311984062195,
+          "per_group_k": [
+            69,
+            69,
+            69,
+            69
+          ],
+          "worst_group_fpr": 0.06277533039647577,
+          "worst_group_fnr": 0.9944933920704846,
+          "p_plus_q": 1.0572687224669604,
+          "overall_fpr": 0.045704845814977975,
+          "level": "crc",
+          "delta": 0.05
+        },
+        "stratified": {
+          "threshold": 0.24161311984062195,
+          "per_group_k": [
+            69,
+            69,
+            69,
+            69
+          ],
+          "worst_group_fpr": 0.06277533039647577,
+          "worst_group_fnr": 0.9944933920704846,
+          "p_plus_q": 1.0572687224669604,
+          "overall_fpr": 0.045704845814977975,
+          "level": "crc",
+          "delta": 0.05,
+          "calibration_level": "crc",
+          "note": "主口径: 训练条件有效的保形风险控制 (CRC), delta=0.05"
+        },
+        "stratified_alpha": {
+          "threshold": 0.24940010905265808,
+          "per_group_k": [
+            88,
+            88,
+            88,
+            88
+          ],
+          "worst_group_fpr": 0.09581497797356828,
+          "worst_group_fnr": 0.98568281938326,
+          "p_plus_q": 1.0814977973568283,
+          "overall_fpr": 0.06662995594713657
+        },
+        "stratified_bonferroni": {
+          "threshold": 0.21787209808826447,
+          "per_group_k": [
+            22,
+            22,
+            22,
+            22
+          ],
+          "worst_group_fpr": 0.02092511013215859,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.0209251101321586,
+          "overall_fpr": 0.016519823788546256
+        },
+        "pooled": {
+          "threshold": 0.25841671228408813,
+          "worst_group_fpr": 0.13325991189427314,
+          "worst_group_fnr": 0.9680616740088106,
+          "p_plus_q": 1.1013215859030838
+        }
+      }
+    ],
+    "linear_probe": [
+      {
+        "nominal_alpha": 0.005,
+        "stratified_crc": {
+          "threshold": -5.213339328765869,
+          "per_group_k": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "worst_group_fpr": 0.0,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.0,
+          "overall_fpr": 0.0,
+          "level": "crc",
+          "delta": 0.05
+        },
+        "stratified": {
+          "threshold": -5.213339328765869,
+          "per_group_k": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "worst_group_fpr": 0.0,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.0,
+          "overall_fpr": 0.0,
+          "level": "crc",
+          "delta": 0.05,
+          "calibration_level": "crc",
+          "note": "主口径: 训练条件有效的保形风险控制 (CRC), delta=0.05"
+        },
+        "stratified_alpha": {
+          "threshold": -2.8096375465393066,
+          "per_group_k": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "worst_group_fpr": 0.004405286343612335,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.0044052863436124,
+          "overall_fpr": 0.0030286343612334803
+        },
+        "stratified_bonferroni": {
+          "threshold": -5.213339328765869,
+          "per_group_k": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "worst_group_fpr": 0.0,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.0,
+          "overall_fpr": 0.0
+        },
+        "pooled": {
+          "threshold": -2.63822603225708,
+          "worst_group_fpr": 0.004405286343612335,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.0044052863436124
+        }
+      },
+      {
+        "nominal_alpha": 0.01,
+        "stratified_crc": {
+          "threshold": -3.095414638519287,
+          "per_group_k": [
+            3,
+            3,
+            3,
+            3
+          ],
+          "worst_group_fpr": 0.0022026431718061676,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.002202643171806,
+          "overall_fpr": 0.0016519823788546256,
+          "level": "crc",
+          "delta": 0.05
+        },
+        "stratified": {
+          "threshold": -3.095414638519287,
+          "per_group_k": [
+            3,
+            3,
+            3,
+            3
+          ],
+          "worst_group_fpr": 0.0022026431718061676,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.002202643171806,
+          "overall_fpr": 0.0016519823788546256,
+          "level": "crc",
+          "delta": 0.05,
+          "calibration_level": "crc",
+          "note": "主口径: 训练条件有效的保形风险控制 (CRC), delta=0.05"
+        },
+        "stratified_alpha": {
+          "threshold": -2.485401153564453,
+          "per_group_k": [
+            8,
+            8,
+            8,
+            8
+          ],
+          "worst_group_fpr": 0.005506607929515419,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.0055066079295154,
+          "overall_fpr": 0.004129955947136564
+        },
+        "stratified_bonferroni": {
+          "threshold": -3.698808431625366,
+          "per_group_k": [
+            2,
+            2,
+            2,
+            2
+          ],
+          "worst_group_fpr": 0.0011013215859030838,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.001101321585903,
+          "overall_fpr": 0.00027533039647577095
+        },
+        "pooled": {
+          "threshold": -2.242682695388794,
+          "worst_group_fpr": 0.006607929515418502,
+          "worst_group_fnr": 0.9977973568281938,
+          "p_plus_q": 1.0044052863436124
+        }
+      },
+      {
+        "nominal_alpha": 0.02,
+        "stratified_crc": {
+          "threshold": -2.3834519386291504,
+          "per_group_k": [
+            9,
+            9,
+            9,
+            9
+          ],
+          "worst_group_fpr": 0.005506607929515419,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.0055066079295154,
+          "overall_fpr": 0.004405286343612335,
+          "level": "crc",
+          "delta": 0.05
+        },
+        "stratified": {
+          "threshold": -2.3834519386291504,
+          "per_group_k": [
+            9,
+            9,
+            9,
+            9
+          ],
+          "worst_group_fpr": 0.005506607929515419,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.0055066079295154,
+          "overall_fpr": 0.004405286343612335,
+          "level": "crc",
+          "delta": 0.05,
+          "calibration_level": "crc",
+          "note": "主口径: 训练条件有效的保形风险控制 (CRC), delta=0.05"
+        },
+        "stratified_alpha": {
+          "threshold": -2.110445976257324,
+          "per_group_k": [
+            17,
+            17,
+            17,
+            17
+          ],
+          "worst_group_fpr": 0.013215859030837005,
+          "worst_group_fnr": 0.9966960352422908,
+          "p_plus_q": 1.0099118942731278,
+          "overall_fpr": 0.007709251101321586
+        },
+        "stratified_bonferroni": {
+          "threshold": -2.8096375465393066,
+          "per_group_k": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "worst_group_fpr": 0.004405286343612335,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.0044052863436124,
+          "overall_fpr": 0.0030286343612334803
+        },
+        "pooled": {
+          "threshold": -1.7858690023422241,
+          "worst_group_fpr": 0.023127753303964757,
+          "worst_group_fnr": 0.9911894273127754,
+          "p_plus_q": 1.0143171806167401
+        }
+      },
+      {
+        "nominal_alpha": 0.05,
+        "stratified_crc": {
+          "threshold": -1.6883113384246826,
+          "per_group_k": [
+            30,
+            30,
+            30,
+            30
+          ],
+          "worst_group_fpr": 0.031938325991189426,
+          "worst_group_fnr": 0.9889867841409692,
+          "p_plus_q": 1.0209251101321586,
+          "overall_fpr": 0.021475770925110133,
+          "level": "crc",
+          "delta": 0.05
+        },
+        "stratified": {
+          "threshold": -1.6883113384246826,
+          "per_group_k": [
+            30,
+            30,
+            30,
+            30
+          ],
+          "worst_group_fpr": 0.031938325991189426,
+          "worst_group_fnr": 0.9889867841409692,
+          "p_plus_q": 1.0209251101321586,
+          "overall_fpr": 0.021475770925110133,
+          "level": "crc",
+          "delta": 0.05,
+          "calibration_level": "crc",
+          "note": "主口径: 训练条件有效的保形风险控制 (CRC), delta=0.05"
+        },
+        "stratified_alpha": {
+          "threshold": -1.4485712051391602,
+          "per_group_k": [
+            44,
+            44,
+            44,
+            44
+          ],
+          "worst_group_fpr": 0.04955947136563876,
+          "worst_group_fnr": 0.9779735682819384,
+          "p_plus_q": 1.0275330396475773,
+          "overall_fpr": 0.03138766519823789
+        },
+        "stratified_bonferroni": {
+          "threshold": -2.3220736980438232,
+          "per_group_k": [
+            11,
+            11,
+            11,
+            11
+          ],
+          "worst_group_fpr": 0.006607929515418502,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.0066079295154184,
+          "overall_fpr": 0.004955947136563877
+        },
+        "pooled": {
+          "threshold": -1.214829683303833,
+          "worst_group_fpr": 0.07158590308370044,
+          "worst_group_fnr": 0.9493392070484582,
+          "p_plus_q": 1.0209251101321586
+        }
+      },
+      {
+        "nominal_alpha": 0.1,
+        "stratified_crc": {
+          "threshold": -1.2116914987564087,
+          "per_group_k": [
+            69,
+            69,
+            69,
+            69
+          ],
+          "worst_group_fpr": 0.07268722466960352,
+          "worst_group_fnr": 0.9493392070484582,
+          "p_plus_q": 1.0220264317180616,
+          "overall_fpr": 0.04653083700440529,
+          "level": "crc",
+          "delta": 0.05
+        },
+        "stratified": {
+          "threshold": -1.2116914987564087,
+          "per_group_k": [
+            69,
+            69,
+            69,
+            69
+          ],
+          "worst_group_fpr": 0.07268722466960352,
+          "worst_group_fnr": 0.9493392070484582,
+          "p_plus_q": 1.0220264317180616,
+          "overall_fpr": 0.04653083700440529,
+          "level": "crc",
+          "delta": 0.05,
+          "calibration_level": "crc",
+          "note": "主口径: 训练条件有效的保形风险控制 (CRC), delta=0.05"
+        },
+        "stratified_alpha": {
+          "threshold": -1.0172531604766846,
+          "per_group_k": [
+            88,
+            88,
+            88,
+            88
+          ],
+          "worst_group_fpr": 0.09361233480176212,
+          "worst_group_fnr": 0.920704845814978,
+          "p_plus_q": 1.0143171806167401,
+          "overall_fpr": 0.06112334801762115
+        },
+        "stratified_bonferroni": {
+          "threshold": -1.8624401092529297,
+          "per_group_k": [
+            22,
+            22,
+            22,
+            22
+          ],
+          "worst_group_fpr": 0.02092511013215859,
+          "worst_group_fnr": 0.9933920704845814,
+          "p_plus_q": 1.0143171806167401,
+          "overall_fpr": 0.01486784140969163
+        },
+        "pooled": {
+          "threshold": -0.7475102543830872,
+          "worst_group_fpr": 0.14096916299559473,
+          "worst_group_fnr": 0.8513215859030837,
+          "p_plus_q": 0.9922907488986784
+        }
+      }
+    ],
+    "lowrank_erm_r8": [
+      {
+        "nominal_alpha": 0.005,
+        "stratified_crc": {
+          "threshold": 0.013562992215156555,
+          "per_group_k": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "worst_group_fpr": 0.0,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.0,
+          "overall_fpr": 0.0,
+          "level": "crc",
+          "delta": 0.05
+        },
+        "stratified": {
+          "threshold": 0.013562992215156555,
+          "per_group_k": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "worst_group_fpr": 0.0,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.0,
+          "overall_fpr": 0.0,
+          "level": "crc",
+          "delta": 0.05,
+          "calibration_level": "crc",
+          "note": "主口径: 训练条件有效的保形风险控制 (CRC), delta=0.05"
+        },
+        "stratified_alpha": {
+          "threshold": 0.13353988528251648,
+          "per_group_k": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "worst_group_fpr": 0.0011013215859030838,
+          "worst_group_fnr": 0.9944933920704846,
+          "p_plus_q": 0.9955947136563876,
+          "overall_fpr": 0.0005506607929515419
+        },
+        "stratified_bonferroni": {
+          "threshold": 0.013562992215156555,
+          "per_group_k": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "worst_group_fpr": 0.0,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.0,
+          "overall_fpr": 0.0
+        },
+        "pooled": {
+          "threshold": 0.15541107952594757,
+          "worst_group_fpr": 0.004405286343612335,
+          "worst_group_fnr": 0.9889867841409692,
+          "p_plus_q": 0.9933920704845816
+        }
+      },
+      {
+        "nominal_alpha": 0.01,
+        "stratified_crc": {
+          "threshold": 0.13224193453788757,
+          "per_group_k": [
+            3,
+            3,
+            3,
+            3
+          ],
+          "worst_group_fpr": 0.0011013215859030838,
+          "worst_group_fnr": 0.9955947136563876,
+          "p_plus_q": 0.9966960352422907,
+          "overall_fpr": 0.0005506607929515419,
+          "level": "crc",
+          "delta": 0.05
+        },
+        "stratified": {
+          "threshold": 0.13224193453788757,
+          "per_group_k": [
+            3,
+            3,
+            3,
+            3
+          ],
+          "worst_group_fpr": 0.0011013215859030838,
+          "worst_group_fnr": 0.9955947136563876,
+          "p_plus_q": 0.9966960352422907,
+          "overall_fpr": 0.0005506607929515419,
+          "level": "crc",
+          "delta": 0.05,
+          "calibration_level": "crc",
+          "note": "主口径: 训练条件有效的保形风险控制 (CRC), delta=0.05"
+        },
+        "stratified_alpha": {
+          "threshold": 0.16727183759212494,
+          "per_group_k": [
+            8,
+            8,
+            8,
+            8
+          ],
+          "worst_group_fpr": 0.007709251101321586,
+          "worst_group_fnr": 0.9812775330396476,
+          "p_plus_q": 0.9889867841409692,
+          "overall_fpr": 0.004405286343612335
+        },
+        "stratified_bonferroni": {
+          "threshold": 0.10610978305339813,
+          "per_group_k": [
+            2,
+            2,
+            2,
+            2
+          ],
+          "worst_group_fpr": 0.0011013215859030838,
+          "worst_group_fnr": 0.9977973568281938,
+          "p_plus_q": 0.9988986784140969,
+          "overall_fpr": 0.00027533039647577095
+        },
+        "pooled": {
+          "threshold": 0.1844564825296402,
+          "worst_group_fpr": 0.013215859030837005,
+          "worst_group_fnr": 0.9647577092511013,
+          "p_plus_q": 0.9779735682819383
+        }
+      },
+      {
+        "nominal_alpha": 0.02,
+        "stratified_crc": {
+          "threshold": 0.16990672051906586,
+          "per_group_k": [
+            9,
+            9,
+            9,
+            9
+          ],
+          "worst_group_fpr": 0.007709251101321586,
+          "worst_group_fnr": 0.9790748898678414,
+          "p_plus_q": 0.986784140969163,
+          "overall_fpr": 0.004955947136563877,
+          "level": "crc",
+          "delta": 0.05
+        },
+        "stratified": {
+          "threshold": 0.16990672051906586,
+          "per_group_k": [
+            9,
+            9,
+            9,
+            9
+          ],
+          "worst_group_fpr": 0.007709251101321586,
+          "worst_group_fnr": 0.9790748898678414,
+          "p_plus_q": 0.986784140969163,
+          "overall_fpr": 0.004955947136563877,
+          "level": "crc",
+          "delta": 0.05,
+          "calibration_level": "crc",
+          "note": "主口径: 训练条件有效的保形风险控制 (CRC), delta=0.05"
+        },
+        "stratified_alpha": {
+          "threshold": 0.19470444321632385,
+          "per_group_k": [
+            17,
+            17,
+            17,
+            17
+          ],
+          "worst_group_fpr": 0.023127753303964757,
+          "worst_group_fnr": 0.9526431718061674,
+          "p_plus_q": 0.9757709251101322,
+          "overall_fpr": 0.0151431718061674
+        },
+        "stratified_bonferroni": {
+          "threshold": 0.13353988528251648,
+          "per_group_k": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "worst_group_fpr": 0.0011013215859030838,
+          "worst_group_fnr": 0.9944933920704846,
+          "p_plus_q": 0.9955947136563876,
+          "overall_fpr": 0.0005506607929515419
+        },
+        "pooled": {
+          "threshold": 0.20295047760009766,
+          "worst_group_fpr": 0.02753303964757709,
+          "worst_group_fnr": 0.9328193832599119,
+          "p_plus_q": 0.960352422907489
+        }
+      },
+      {
+        "nominal_alpha": 0.05,
+        "stratified_crc": {
+          "threshold": 0.21328690648078918,
+          "per_group_k": [
+            30,
+            30,
+            30,
+            30
+          ],
+          "worst_group_fpr": 0.03854625550660793,
+          "worst_group_fnr": 0.9107929515418502,
+          "p_plus_q": 0.9493392070484582,
+          "overall_fpr": 0.026156387665198236,
+          "level": "crc",
+          "delta": 0.05
+        },
+        "stratified": {
+          "threshold": 0.21328690648078918,
+          "per_group_k": [
+            30,
+            30,
+            30,
+            30
+          ],
+          "worst_group_fpr": 0.03854625550660793,
+          "worst_group_fnr": 0.9107929515418502,
+          "p_plus_q": 0.9493392070484582,
+          "overall_fpr": 0.026156387665198236,
+          "level": "crc",
+          "delta": 0.05,
+          "calibration_level": "crc",
+          "note": "主口径: 训练条件有效的保形风险控制 (CRC), delta=0.05"
+        },
+        "stratified_alpha": {
+          "threshold": 0.2225940227508545,
+          "per_group_k": [
+            44,
+            44,
+            44,
+            44
+          ],
+          "worst_group_fpr": 0.05066079295154185,
+          "worst_group_fnr": 0.8909691629955947,
+          "p_plus_q": 0.9416299559471365,
+          "overall_fpr": 0.03524229074889868
+        },
+        "stratified_bonferroni": {
+          "threshold": 0.1807345300912857,
+          "per_group_k": [
+            11,
+            11,
+            11,
+            11
+          ],
+          "worst_group_fpr": 0.012114537444933921,
+          "worst_group_fnr": 0.9680616740088106,
+          "p_plus_q": 0.9801762114537446,
+          "overall_fpr": 0.008259911894273128
+        },
+        "pooled": {
+          "threshold": 0.22902986407279968,
+          "worst_group_fpr": 0.06938325991189427,
+          "worst_group_fnr": 0.8700440528634361,
+          "p_plus_q": 0.9394273127753304
+        }
+      },
+      {
+        "nominal_alpha": 0.1,
+        "stratified_crc": {
+          "threshold": 0.23629571497440338,
+          "per_group_k": [
+            69,
+            69,
+            69,
+            69
+          ],
+          "worst_group_fpr": 0.0881057268722467,
+          "worst_group_fnr": 0.8370044052863436,
+          "p_plus_q": 0.9251101321585903,
+          "overall_fpr": 0.06029735682819383,
+          "level": "crc",
+          "delta": 0.05
+        },
+        "stratified": {
+          "threshold": 0.23629571497440338,
+          "per_group_k": [
+            69,
+            69,
+            69,
+            69
+          ],
+          "worst_group_fpr": 0.0881057268722467,
+          "worst_group_fnr": 0.8370044052863436,
+          "p_plus_q": 0.9251101321585903,
+          "overall_fpr": 0.06029735682819383,
+          "level": "crc",
+          "delta": 0.05,
+          "calibration_level": "crc",
+          "note": "主口径: 训练条件有效的保形风险控制 (CRC), delta=0.05"
+        },
+        "stratified_alpha": {
+          "threshold": 0.2424425333738327,
+          "per_group_k": [
+            88,
+            88,
+            88,
+            88
+          ],
+          "worst_group_fpr": 0.10242290748898679,
+          "worst_group_fnr": 0.7995594713656388,
+          "p_plus_q": 0.9019823788546255,
+          "overall_fpr": 0.07433920704845814
+        },
+        "stratified_bonferroni": {
+          "threshold": 0.2020024061203003,
+          "per_group_k": [
+            22,
+            22,
+            22,
+            22
+          ],
+          "worst_group_fpr": 0.025330396475770924,
+          "worst_group_fnr": 0.9350220264317181,
+          "p_plus_q": 0.960352422907489,
+          "overall_fpr": 0.01789647577092511
+        },
+        "pooled": {
+          "threshold": 0.24956247210502625,
+          "worst_group_fpr": 0.12665198237885464,
+          "worst_group_fnr": 0.75,
+          "p_plus_q": 0.8766519823788547
+        }
+      }
+    ]
+  }
+}
