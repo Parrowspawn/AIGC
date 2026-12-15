@@ -1,0 +1,4047 @@
+{
+  "experiment": "two_stage_tail_ranking",
+  "description": "两阶段尾部排序优化对照实验：第一阶段以普通交叉熵低秩双线性模型打底，第二阶段从第一阶段最优权重出发针对低误伤率尾巴做分组局部成对排序微调；在零泄漏四分协议与 95% 置信度分层保形风险控制及同等 5% 实测误伤率拉齐双口径下，检验能否显著突破普通低秩强基线。",
+  "protocol": {
+    "device": "cuda",
+    "calibration_level": "crc",
+    "calibration_delta": 0.05,
+    "alpha_grid": [
+      0.02,
+      0.05,
+      0.1
+    ],
+    "oracle_target_p": 0.05,
+    "pauc_max_fpr": 0.1,
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "stage1_learning_rates": [
+      0.01,
+      0.003,
+      0.001
+    ],
+    "stage2_learning_rates": [
+      0.001,
+      0.0003,
+      0.0001
+    ],
+    "from_scratch_learning_rates": [
+      0.01,
+      0.003,
+      0.001
+    ],
+    "margin_scale": 10.0,
+    "n_boot_paired": 1000,
+    "split_overlap": {
+      "caption_overlap": 0,
+      "image_overlap": 0,
+      "is_disjoint": true
+    },
+    "feasibility_crc": {
+      "per_group_true_sizes": [
+        888,
+        888,
+        888,
+        888
+      ],
+      "min_group_size": 888,
+      "alpha_lower_bound": 0.004917035426349359,
+      "level": "crc",
+      "delta": 0.05
+    }
+  },
+  "models": {
+    "stage1_r8_none": {
+      "name": "stage1_r8_none",
+      "selection": {
+        "selected_lr": 0.003,
+        "best_lr_mean_val_metric": 0.8921791951404708,
+        "lr_mean_val_metric": [
+          {
+            "lr": 0.01,
+            "mean_val_metric": 0.8929384965831435
+          },
+          {
+            "lr": 0.003,
+            "mean_val_metric": 0.8921791951404708
+          },
+          {
+            "lr": 0.001,
+            "mean_val_metric": 0.8967350037965072
+          }
+        ],
+        "epochs_per_seed": [
+          18,
+          35,
+          35
+        ]
+      },
+      "representative_seed": 1,
+      "alphas": {
+        "alpha=0.02": {
+          "worst_fpr_mean": 0.011380323054331865,
+          "worst_fpr_std": 0.0054326903770002734,
+          "worst_fpr_per_seed": [
+            0.007709251101321586,
+            0.00881057268722467,
+            0.01762114537444934
+          ],
+          "worst_fnr_mean": 0.972834067547724,
+          "worst_fnr_std": 0.015588013029047072,
+          "worst_fnr_per_seed": [
+            0.9823788546255506,
+            0.9812775330396476,
+            0.9548458149779736
+          ],
+          "worst_p_plus_q_mean": 0.9842143906020558,
+          "worst_p_plus_q_std": 0.010173573025367805,
+          "worst_p_plus_q_per_seed": [
+            0.9900881057268722,
+            0.9900881057268722,
+            0.972466960352423
+          ],
+          "per_group_fnr_mean": [
+            0.972834067547724,
+            0.9232745961820852,
+            0.8939060205580031,
+            0.9122613803230543
+          ]
+        },
+        "alpha=0.05": {
+          "worst_fpr_mean": 0.04038179148311307,
+          "worst_fpr_std": 0.005204642760190097,
+          "worst_fpr_per_seed": [
+            0.03854625550660793,
+            0.03634361233480176,
+            0.046255506607929514
+          ],
+          "worst_fnr_mean": 0.9078560939794419,
+          "worst_fnr_std": 0.01889443352783812,
+          "worst_fnr_per_seed": [
+            0.9251101321585903,
+            0.9107929515418502,
+            0.8876651982378855
+          ],
+          "worst_p_plus_q_mean": 0.948237885462555,
+          "worst_p_plus_q_std": 0.014898402267035971,
+          "worst_p_plus_q_per_seed": [
+            0.9636563876651982,
+            0.947136563876652,
+            0.933920704845815
+          ],
+          "per_group_fnr_mean": [
+            0.9078560939794419,
+            0.7533039647577092,
+            0.7419236417033774,
+            0.8149779735682819
+          ]
+        },
+        "alpha=0.1": {
+          "worst_fpr_mean": 0.08627019089574156,
+          "worst_fpr_std": 0.008411482553149488,
+          "worst_fpr_per_seed": [
+            0.07709251101321586,
+            0.09361233480176212,
+            0.0881057268722467
+          ],
+          "worst_fnr_mean": 0.8201174743024963,
+          "worst_fnr_std": 0.0179056510987624,
+          "worst_fnr_per_seed": [
+            0.8403083700440529,
+            0.8138766519823789,
+            0.8061674008810573
+          ],
+          "worst_p_plus_q_mean": 0.906387665198238,
+          "worst_p_plus_q_std": 0.01160314289961756,
+          "worst_p_plus_q_per_seed": [
+            0.9174008810572688,
+            0.907488986784141,
+            0.894273127753304
+          ],
+          "per_group_fnr_mean": [
+            0.8201174743024963,
+            0.5991189427312774,
+            0.5928781204111601,
+            0.7147577092511014
+          ]
+        }
+      },
+      "ranking_and_oracle": {
+        "accuracy_mean": 0.6941997063142438,
+        "accuracy_std": 0.005945691753577675,
+        "accuracy_per_seed": [
+          0.688601321585903,
+          0.7004405286343612,
+          0.6935572687224669
+        ],
+        "g0_auc_mean": 0.6276109892811167,
+        "g0_auc_std": 0.009434545261810458,
+        "g0_auc_per_seed": [
+          0.6167461526519047,
+          0.6337341594053834,
+          0.6323526557860621
+        ],
+        "worst_auc_mean": 0.6276109892811167,
+        "worst_auc_std": 0.009434545261810458,
+        "worst_auc_per_seed": [
+          0.6167461526519047,
+          0.6337341594053834,
+          0.6323526557860621
+        ],
+        "g0_pauc_low_fpr_mean": 0.1076473118696915,
+        "g0_pauc_low_fpr_std": 0.0056939211598174295,
+        "g0_pauc_low_fpr_per_seed": [
+          0.10111053969609346,
+          0.11030439170176018,
+          0.11152700421122086
+        ],
+        "worst_pauc_low_fpr_mean": 0.1076473118696915,
+        "worst_pauc_low_fpr_std": 0.0056939211598174295,
+        "worst_pauc_low_fpr_per_seed": [
+          0.10111053969609346,
+          0.11030439170176018,
+          0.11152700421122086
+        ],
+        "oracle_p_mean": 0.04955947136563876,
+        "oracle_p_std": 0.0,
+        "oracle_p_per_seed": [
+          0.04955947136563876,
+          0.04955947136563876,
+          0.04955947136563876
+        ],
+        "oracle_fnr_mean": 0.8902349486049926,
+        "oracle_fnr_std": 0.006358483140854959,
+        "oracle_fnr_per_seed": [
+          0.8975770925110133,
+          0.8865638766519823,
+          0.8865638766519823
+        ]
+      }
+    },
+    "stage1_r32_nuc1e-4": {
+      "name": "stage1_r32_nuc1e-4",
+      "selection": {
+        "selected_lr": 0.001,
+        "best_lr_mean_val_metric": 0.8705391040242977,
+        "lr_mean_val_metric": [
+          {
+            "lr": 0.01,
+            "mean_val_metric": 0.8876233864844343
+          },
+          {
+            "lr": 0.003,
+            "mean_val_metric": 0.8739559605163248
+          },
+          {
+            "lr": 0.001,
+            "mean_val_metric": 0.8705391040242977
+          }
+        ],
+        "epochs_per_seed": [
+          54,
+          54,
+          42
+        ]
+      },
+      "representative_seed": 0,
+      "alphas": {
+        "alpha=0.02": {
+          "worst_fpr_mean": 0.010279001468428783,
+          "worst_fpr_std": 0.0012716966281709817,
+          "worst_fpr_per_seed": [
+            0.011013215859030838,
+            0.00881057268722467,
+            0.011013215859030838
+          ],
+          "worst_fnr_mean": 0.9709985315712188,
+          "worst_fnr_std": 0.0006358483140854639,
+          "worst_fnr_per_seed": [
+            0.9702643171806168,
+            0.9713656387665198,
+            0.9713656387665198
+          ],
+          "worst_p_plus_q_mean": 0.9812775330396475,
+          "worst_p_plus_q_std": 0.0011013215859030923,
+          "worst_p_plus_q_per_seed": [
+            0.9812775330396476,
+            0.9801762114537445,
+            0.9823788546255506
+          ],
+          "per_group_fnr_mean": [
+            0.9709985315712188,
+            0.9243759177679882,
+            0.9045521292217327,
+            0.9027165932452276
+          ]
+        },
+        "alpha=0.05": {
+          "worst_fpr_mean": 0.03450807635829662,
+          "worst_fpr_std": 0.006358483140854908,
+          "worst_fpr_per_seed": [
+            0.030837004405286344,
+            0.030837004405286344,
+            0.04185022026431718
+          ],
+          "worst_fnr_mean": 0.8961086637298091,
+          "worst_fnr_std": 0.009932268178024017,
+          "worst_fnr_per_seed": [
+            0.8953744493392071,
+            0.9063876651982379,
+            0.8865638766519823
+          ],
+          "worst_p_plus_q_mean": 0.9306167400881057,
+          "worst_p_plus_q_std": 0.005827646059613639,
+          "worst_p_plus_q_per_seed": [
+            0.9262114537444934,
+            0.9372246696035242,
+            0.9284140969162995
+          ],
+          "per_group_fnr_mean": [
+            0.8961086637298091,
+            0.7654185022026431,
+            0.7393538913362702,
+            0.788546255506608
+          ]
+        },
+        "alpha=0.1": {
+          "worst_fpr_mean": 0.07929515418502202,
+          "worst_fpr_std": 0.009014705695894768,
+          "worst_fpr_per_seed": [
+            0.08700440528634361,
+            0.06938325991189427,
+            0.08149779735682819
+          ],
+          "worst_fnr_mean": 0.801762114537445,
+          "worst_fnr_std": 0.009537724711282343,
+          "worst_fnr_per_seed": [
+            0.7907488986784141,
+            0.8072687224669604,
+            0.8072687224669604
+          ],
+          "worst_p_plus_q_mean": 0.881057268722467,
+          "worst_p_plus_q_std": 0.006699077676539859,
+          "worst_p_plus_q_per_seed": [
+            0.8777533039647577,
+            0.8766519823788547,
+            0.8887665198237885
+          ],
+          "per_group_fnr_mean": [
+            0.801762114537445,
+            0.604258443465492,
+            0.5855359765051396,
+            0.6886930983847285
+          ]
+        }
+      },
+      "ranking_and_oracle": {
+        "accuracy_mean": 0.6969071218795889,
+        "accuracy_std": 0.001406163128308058,
+        "accuracy_per_seed": [
+          0.695897577092511,
+          0.6963105726872246,
+          0.6985132158590308
+        ],
+        "g0_auc_mean": 0.6523992153285852,
+        "g0_auc_std": 0.0018658842882589967,
+        "g0_auc_per_seed": [
+          0.6506142172368958,
+          0.6522467930679812,
+          0.6543366356808787
+        ],
+        "worst_auc_mean": 0.6523992153285852,
+        "worst_auc_std": 0.0018658842882589967,
+        "worst_auc_per_seed": [
+          0.6506142172368958,
+          0.6522467930679812,
+          0.6543366356808787
+        ],
+        "g0_pauc_low_fpr_mean": 0.13284994857264842,
+        "g0_pauc_low_fpr_std": 0.005169099276487217,
+        "g0_pauc_low_fpr_per_seed": [
+          0.13350491955985952,
+          0.13766034660094315,
+          0.12738457955714258
+        ],
+        "worst_pauc_low_fpr_mean": 0.13284994857264842,
+        "worst_pauc_low_fpr_std": 0.005169099276487217,
+        "worst_pauc_low_fpr_per_seed": [
+          0.13350491955985952,
+          0.13766034660094315,
+          0.12738457955714258
+        ],
+        "oracle_p_mean": 0.04955947136563876,
+        "oracle_p_std": 0.0,
+        "oracle_p_per_seed": [
+          0.04955947136563876,
+          0.04955947136563876,
+          0.04955947136563876
+        ],
+        "oracle_fnr_mean": 0.8590308370044054,
+        "oracle_fnr_std": 0.0022026431718061845,
+        "oracle_fnr_per_seed": [
+          0.8612334801762115,
+          0.8568281938325991,
+          0.8590308370044053
+        ]
+      }
+    },
+    "tail_r8_f15_mean_anc0.2": {
+      "name": "tail_r8_f15_mean_anc0.2",
+      "selection": {
+        "selected_lr": 0.001,
+        "best_lr_mean_val_metric": 0.8921791951404708,
+        "lr_mean_val_metric": [
+          {
+            "lr": 0.001,
+            "mean_val_metric": 0.8921791951404708
+          },
+          {
+            "lr": 0.0003,
+            "mean_val_metric": 0.8921791951404708
+          },
+          {
+            "lr": 0.0001,
+            "mean_val_metric": 0.8921791951404708
+          }
+        ],
+        "improved_seeds_count": 0,
+        "best_epoch_per_seed": [
+          0,
+          0,
+          0
+        ],
+        "epochs_per_seed": [
+          8,
+          8,
+          8
+        ],
+        "delta_matrix_move_fro_per_seed": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "sample_curve_seed0": [
+          {
+            "epoch": 1,
+            "train_loss": 1.3451130986213684,
+            "val_metric": 0.9214123006833713
+          },
+          {
+            "epoch": 2,
+            "train_loss": 1.2771496027708054,
+            "val_metric": 0.9362186788154897
+          },
+          {
+            "epoch": 3,
+            "train_loss": 1.2388315796852112,
+            "val_metric": 0.9464692482915718
+          },
+          {
+            "epoch": 4,
+            "train_loss": 1.2151036858558655,
+            "val_metric": 0.94874715261959
+          },
+          {
+            "epoch": 5,
+            "train_loss": 1.199483409523964,
+            "val_metric": 0.9567198177676538
+          },
+          {
+            "epoch": 6,
+            "train_loss": 1.1879248023033142,
+            "val_metric": 0.9646924829157175
+          },
+          {
+            "epoch": 7,
+            "train_loss": 1.1798006445169449,
+            "val_metric": 0.9646924829157175
+          },
+          {
+            "epoch": 8,
+            "train_loss": 1.1732190251350403,
+            "val_metric": 0.9646924829157175
+          }
+        ]
+      },
+      "representative_seed": 1,
+      "alphas": {
+        "alpha=0.02": {
+          "worst_fpr_mean": 0.011380323054331865,
+          "worst_fpr_std": 0.0054326903770002734,
+          "worst_fpr_per_seed": [
+            0.007709251101321586,
+            0.00881057268722467,
+            0.01762114537444934
+          ],
+          "worst_fnr_mean": 0.972834067547724,
+          "worst_fnr_std": 0.015588013029047072,
+          "worst_fnr_per_seed": [
+            0.9823788546255506,
+            0.9812775330396476,
+            0.9548458149779736
+          ],
+          "worst_p_plus_q_mean": 0.9842143906020558,
+          "worst_p_plus_q_std": 0.010173573025367805,
+          "worst_p_plus_q_per_seed": [
+            0.9900881057268722,
+            0.9900881057268722,
+            0.972466960352423
+          ],
+          "per_group_fnr_mean": [
+            0.972834067547724,
+            0.9232745961820852,
+            0.8939060205580031,
+            0.9122613803230543
+          ],
+          "mean_diff_vs_stage1_worst_fnr": 0.0,
+          "per_seed_diff_vs_stage1_worst_fnr": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "paired_vs_stage1_deployable": {
+            "point_a": 0.9812775330396476,
+            "point_b": 0.9812775330396476,
+            "diff_point": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "se_boot": 0.0,
+            "p_value": 1.0
+          },
+          "paired_seed": 1
+        },
+        "alpha=0.05": {
+          "worst_fpr_mean": 0.04038179148311307,
+          "worst_fpr_std": 0.005204642760190097,
+          "worst_fpr_per_seed": [
+            0.03854625550660793,
+            0.03634361233480176,
+            0.046255506607929514
+          ],
+          "worst_fnr_mean": 0.9078560939794419,
+          "worst_fnr_std": 0.01889443352783812,
+          "worst_fnr_per_seed": [
+            0.9251101321585903,
+            0.9107929515418502,
+            0.8876651982378855
+          ],
+          "worst_p_plus_q_mean": 0.948237885462555,
+          "worst_p_plus_q_std": 0.014898402267035971,
+          "worst_p_plus_q_per_seed": [
+            0.9636563876651982,
+            0.947136563876652,
+            0.933920704845815
+          ],
+          "per_group_fnr_mean": [
+            0.9078560939794419,
+            0.7533039647577092,
+            0.7419236417033774,
+            0.8149779735682819
+          ],
+          "mean_diff_vs_stage1_worst_fnr": 0.0,
+          "per_seed_diff_vs_stage1_worst_fnr": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "paired_vs_stage1_deployable": {
+            "point_a": 0.9107929515418502,
+            "point_b": 0.9107929515418502,
+            "diff_point": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "se_boot": 0.0,
+            "p_value": 1.0
+          },
+          "paired_seed": 1
+        },
+        "alpha=0.1": {
+          "worst_fpr_mean": 0.08627019089574156,
+          "worst_fpr_std": 0.008411482553149488,
+          "worst_fpr_per_seed": [
+            0.07709251101321586,
+            0.09361233480176212,
+            0.0881057268722467
+          ],
+          "worst_fnr_mean": 0.8201174743024963,
+          "worst_fnr_std": 0.0179056510987624,
+          "worst_fnr_per_seed": [
+            0.8403083700440529,
+            0.8138766519823789,
+            0.8061674008810573
+          ],
+          "worst_p_plus_q_mean": 0.906387665198238,
+          "worst_p_plus_q_std": 0.01160314289961756,
+          "worst_p_plus_q_per_seed": [
+            0.9174008810572688,
+            0.907488986784141,
+            0.894273127753304
+          ],
+          "per_group_fnr_mean": [
+            0.8201174743024963,
+            0.5991189427312774,
+            0.5928781204111601,
+            0.7147577092511014
+          ],
+          "mean_diff_vs_stage1_worst_fnr": 0.0,
+          "per_seed_diff_vs_stage1_worst_fnr": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "paired_vs_stage1_deployable": {
+            "point_a": 0.8138766519823789,
+            "point_b": 0.8138766519823789,
+            "diff_point": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "se_boot": 0.0,
+            "p_value": 1.0
+          },
+          "paired_seed": 1
+        }
+      },
+      "ranking_and_oracle": {
+        "accuracy_mean": 0.6941997063142438,
+        "accuracy_std": 0.005945691753577675,
+        "accuracy_per_seed": [
+          0.688601321585903,
+          0.7004405286343612,
+          0.6935572687224669
+        ],
+        "g0_auc_mean": 0.6276109892811167,
+        "g0_auc_std": 0.009434545261810458,
+        "g0_auc_per_seed": [
+          0.6167461526519047,
+          0.6337341594053834,
+          0.6323526557860621
+        ],
+        "worst_auc_mean": 0.6276109892811167,
+        "worst_auc_std": 0.009434545261810458,
+        "worst_auc_per_seed": [
+          0.6167461526519047,
+          0.6337341594053834,
+          0.6323526557860621
+        ],
+        "g0_pauc_low_fpr_mean": 0.1076473118696915,
+        "g0_pauc_low_fpr_std": 0.0056939211598174295,
+        "g0_pauc_low_fpr_per_seed": [
+          0.10111053969609346,
+          0.11030439170176018,
+          0.11152700421122086
+        ],
+        "worst_pauc_low_fpr_mean": 0.1076473118696915,
+        "worst_pauc_low_fpr_std": 0.0056939211598174295,
+        "worst_pauc_low_fpr_per_seed": [
+          0.10111053969609346,
+          0.11030439170176018,
+          0.11152700421122086
+        ],
+        "oracle_p_mean": 0.04955947136563876,
+        "oracle_p_std": 0.0,
+        "oracle_p_per_seed": [
+          0.04955947136563876,
+          0.04955947136563876,
+          0.04955947136563876
+        ],
+        "oracle_fnr_mean": 0.8902349486049926,
+        "oracle_fnr_std": 0.006358483140854959,
+        "oracle_fnr_per_seed": [
+          0.8975770925110133,
+          0.8865638766519823,
+          0.8865638766519823
+        ],
+        "mean_diff_vs_stage1_oracle_fnr": 0.0,
+        "mean_diff_vs_stage1_g0_pauc": 0.0
+      },
+      "paired_vs_stage1_oracle_and_pauc": {
+        "oracle_equal_p_fnr": {
+          "diff_point": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "p_value": 1.0,
+          "se_boot": 0.0,
+          "n_boot": 1000
+        },
+        "g0_pauc_low_fpr": {
+          "diff_point": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "p_value": 1.0,
+          "se_boot": 0.0,
+          "n_boot": 1000
+        },
+        "g0_full_auc": {
+          "diff_point": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "p_value": 1.0,
+          "se_boot": 0.0,
+          "n_boot": 1000
+        }
+      }
+    },
+    "tail_r8_f25_mean_anc0.2": {
+      "name": "tail_r8_f25_mean_anc0.2",
+      "selection": {
+        "selected_lr": 0.001,
+        "best_lr_mean_val_metric": 0.8921791951404708,
+        "lr_mean_val_metric": [
+          {
+            "lr": 0.001,
+            "mean_val_metric": 0.8921791951404708
+          },
+          {
+            "lr": 0.0003,
+            "mean_val_metric": 0.8921791951404708
+          },
+          {
+            "lr": 0.0001,
+            "mean_val_metric": 0.8921791951404708
+          }
+        ],
+        "improved_seeds_count": 0,
+        "best_epoch_per_seed": [
+          0,
+          0,
+          0
+        ],
+        "epochs_per_seed": [
+          8,
+          8,
+          8
+        ],
+        "delta_matrix_move_fro_per_seed": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "sample_curve_seed0": [
+          {
+            "epoch": 1,
+            "train_loss": 1.177142858505249,
+            "val_metric": 0.9236902050113895
+          },
+          {
+            "epoch": 2,
+            "train_loss": 1.1295285522937775,
+            "val_metric": 0.9362186788154897
+          },
+          {
+            "epoch": 3,
+            "train_loss": 1.1032615005970001,
+            "val_metric": 0.9441913439635535
+          },
+          {
+            "epoch": 4,
+            "train_loss": 1.087184727191925,
+            "val_metric": 0.9521640091116174
+          },
+          {
+            "epoch": 5,
+            "train_loss": 1.076424017548561,
+            "val_metric": 0.9555808656036446
+          },
+          {
+            "epoch": 6,
+            "train_loss": 1.068673849105835,
+            "val_metric": 0.9624145785876993
+          },
+          {
+            "epoch": 7,
+            "train_loss": 1.0630136877298355,
+            "val_metric": 0.9624145785876993
+          },
+          {
+            "epoch": 8,
+            "train_loss": 1.0584570914506912,
+            "val_metric": 0.9646924829157175
+          }
+        ]
+      },
+      "representative_seed": 1,
+      "alphas": {
+        "alpha=0.02": {
+          "worst_fpr_mean": 0.011380323054331865,
+          "worst_fpr_std": 0.0054326903770002734,
+          "worst_fpr_per_seed": [
+            0.007709251101321586,
+            0.00881057268722467,
+            0.01762114537444934
+          ],
+          "worst_fnr_mean": 0.972834067547724,
+          "worst_fnr_std": 0.015588013029047072,
+          "worst_fnr_per_seed": [
+            0.9823788546255506,
+            0.9812775330396476,
+            0.9548458149779736
+          ],
+          "worst_p_plus_q_mean": 0.9842143906020558,
+          "worst_p_plus_q_std": 0.010173573025367805,
+          "worst_p_plus_q_per_seed": [
+            0.9900881057268722,
+            0.9900881057268722,
+            0.972466960352423
+          ],
+          "per_group_fnr_mean": [
+            0.972834067547724,
+            0.9232745961820852,
+            0.8939060205580031,
+            0.9122613803230543
+          ],
+          "mean_diff_vs_stage1_worst_fnr": 0.0,
+          "per_seed_diff_vs_stage1_worst_fnr": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "paired_vs_stage1_deployable": {
+            "point_a": 0.9812775330396476,
+            "point_b": 0.9812775330396476,
+            "diff_point": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "se_boot": 0.0,
+            "p_value": 1.0
+          },
+          "paired_seed": 1
+        },
+        "alpha=0.05": {
+          "worst_fpr_mean": 0.04038179148311307,
+          "worst_fpr_std": 0.005204642760190097,
+          "worst_fpr_per_seed": [
+            0.03854625550660793,
+            0.03634361233480176,
+            0.046255506607929514
+          ],
+          "worst_fnr_mean": 0.9078560939794419,
+          "worst_fnr_std": 0.01889443352783812,
+          "worst_fnr_per_seed": [
+            0.9251101321585903,
+            0.9107929515418502,
+            0.8876651982378855
+          ],
+          "worst_p_plus_q_mean": 0.948237885462555,
+          "worst_p_plus_q_std": 0.014898402267035971,
+          "worst_p_plus_q_per_seed": [
+            0.9636563876651982,
+            0.947136563876652,
+            0.933920704845815
+          ],
+          "per_group_fnr_mean": [
+            0.9078560939794419,
+            0.7533039647577092,
+            0.7419236417033774,
+            0.8149779735682819
+          ],
+          "mean_diff_vs_stage1_worst_fnr": 0.0,
+          "per_seed_diff_vs_stage1_worst_fnr": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "paired_vs_stage1_deployable": {
+            "point_a": 0.9107929515418502,
+            "point_b": 0.9107929515418502,
+            "diff_point": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "se_boot": 0.0,
+            "p_value": 1.0
+          },
+          "paired_seed": 1
+        },
+        "alpha=0.1": {
+          "worst_fpr_mean": 0.08627019089574156,
+          "worst_fpr_std": 0.008411482553149488,
+          "worst_fpr_per_seed": [
+            0.07709251101321586,
+            0.09361233480176212,
+            0.0881057268722467
+          ],
+          "worst_fnr_mean": 0.8201174743024963,
+          "worst_fnr_std": 0.0179056510987624,
+          "worst_fnr_per_seed": [
+            0.8403083700440529,
+            0.8138766519823789,
+            0.8061674008810573
+          ],
+          "worst_p_plus_q_mean": 0.906387665198238,
+          "worst_p_plus_q_std": 0.01160314289961756,
+          "worst_p_plus_q_per_seed": [
+            0.9174008810572688,
+            0.907488986784141,
+            0.894273127753304
+          ],
+          "per_group_fnr_mean": [
+            0.8201174743024963,
+            0.5991189427312774,
+            0.5928781204111601,
+            0.7147577092511014
+          ],
+          "mean_diff_vs_stage1_worst_fnr": 0.0,
+          "per_seed_diff_vs_stage1_worst_fnr": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "paired_vs_stage1_deployable": {
+            "point_a": 0.8138766519823789,
+            "point_b": 0.8138766519823789,
+            "diff_point": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "se_boot": 0.0,
+            "p_value": 1.0
+          },
+          "paired_seed": 1
+        }
+      },
+      "ranking_and_oracle": {
+        "accuracy_mean": 0.6941997063142438,
+        "accuracy_std": 0.005945691753577675,
+        "accuracy_per_seed": [
+          0.688601321585903,
+          0.7004405286343612,
+          0.6935572687224669
+        ],
+        "g0_auc_mean": 0.6276109892811167,
+        "g0_auc_std": 0.009434545261810458,
+        "g0_auc_per_seed": [
+          0.6167461526519047,
+          0.6337341594053834,
+          0.6323526557860621
+        ],
+        "worst_auc_mean": 0.6276109892811167,
+        "worst_auc_std": 0.009434545261810458,
+        "worst_auc_per_seed": [
+          0.6167461526519047,
+          0.6337341594053834,
+          0.6323526557860621
+        ],
+        "g0_pauc_low_fpr_mean": 0.1076473118696915,
+        "g0_pauc_low_fpr_std": 0.0056939211598174295,
+        "g0_pauc_low_fpr_per_seed": [
+          0.10111053969609346,
+          0.11030439170176018,
+          0.11152700421122086
+        ],
+        "worst_pauc_low_fpr_mean": 0.1076473118696915,
+        "worst_pauc_low_fpr_std": 0.0056939211598174295,
+        "worst_pauc_low_fpr_per_seed": [
+          0.10111053969609346,
+          0.11030439170176018,
+          0.11152700421122086
+        ],
+        "oracle_p_mean": 0.04955947136563876,
+        "oracle_p_std": 0.0,
+        "oracle_p_per_seed": [
+          0.04955947136563876,
+          0.04955947136563876,
+          0.04955947136563876
+        ],
+        "oracle_fnr_mean": 0.8902349486049926,
+        "oracle_fnr_std": 0.006358483140854959,
+        "oracle_fnr_per_seed": [
+          0.8975770925110133,
+          0.8865638766519823,
+          0.8865638766519823
+        ],
+        "mean_diff_vs_stage1_oracle_fnr": 0.0,
+        "mean_diff_vs_stage1_g0_pauc": 0.0
+      },
+      "paired_vs_stage1_oracle_and_pauc": {
+        "oracle_equal_p_fnr": {
+          "diff_point": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "p_value": 1.0,
+          "se_boot": 0.0,
+          "n_boot": 1000
+        },
+        "g0_pauc_low_fpr": {
+          "diff_point": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "p_value": 1.0,
+          "se_boot": 0.0,
+          "n_boot": 1000
+        },
+        "g0_full_auc": {
+          "diff_point": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "p_value": 1.0,
+          "se_boot": 0.0,
+          "n_boot": 1000
+        }
+      }
+    },
+    "tail_r8_f15_max_anc0.2": {
+      "name": "tail_r8_f15_max_anc0.2",
+      "selection": {
+        "selected_lr": 0.001,
+        "best_lr_mean_val_metric": 0.8921791951404708,
+        "lr_mean_val_metric": [
+          {
+            "lr": 0.001,
+            "mean_val_metric": 0.8921791951404708
+          },
+          {
+            "lr": 0.0003,
+            "mean_val_metric": 0.8921791951404708
+          },
+          {
+            "lr": 0.0001,
+            "mean_val_metric": 0.8921791951404708
+          }
+        ],
+        "improved_seeds_count": 0,
+        "best_epoch_per_seed": [
+          0,
+          0,
+          0
+        ],
+        "epochs_per_seed": [
+          8,
+          8,
+          8
+        ],
+        "delta_matrix_move_fro_per_seed": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "sample_curve_seed0": [
+          {
+            "epoch": 1,
+            "train_loss": 1.5079837143421173,
+            "val_metric": 0.9236902050113895
+          },
+          {
+            "epoch": 2,
+            "train_loss": 1.4201308190822601,
+            "val_metric": 0.9373576309794989
+          },
+          {
+            "epoch": 3,
+            "train_loss": 1.3727301210165024,
+            "val_metric": 0.9453302961275627
+          },
+          {
+            "epoch": 4,
+            "train_loss": 1.3464333415031433,
+            "val_metric": 0.9396355353075171
+          },
+          {
+            "epoch": 5,
+            "train_loss": 1.3208810240030289,
+            "val_metric": 0.9464692482915718
+          },
+          {
+            "epoch": 6,
+            "train_loss": 1.3056776374578476,
+            "val_metric": 0.9533029612756264
+          },
+          {
+            "epoch": 7,
+            "train_loss": 1.296584889292717,
+            "val_metric": 0.9533029612756264
+          },
+          {
+            "epoch": 8,
+            "train_loss": 1.285692185163498,
+            "val_metric": 0.9544419134396356
+          }
+        ]
+      },
+      "representative_seed": 1,
+      "alphas": {
+        "alpha=0.02": {
+          "worst_fpr_mean": 0.011380323054331865,
+          "worst_fpr_std": 0.0054326903770002734,
+          "worst_fpr_per_seed": [
+            0.007709251101321586,
+            0.00881057268722467,
+            0.01762114537444934
+          ],
+          "worst_fnr_mean": 0.972834067547724,
+          "worst_fnr_std": 0.015588013029047072,
+          "worst_fnr_per_seed": [
+            0.9823788546255506,
+            0.9812775330396476,
+            0.9548458149779736
+          ],
+          "worst_p_plus_q_mean": 0.9842143906020558,
+          "worst_p_plus_q_std": 0.010173573025367805,
+          "worst_p_plus_q_per_seed": [
+            0.9900881057268722,
+            0.9900881057268722,
+            0.972466960352423
+          ],
+          "per_group_fnr_mean": [
+            0.972834067547724,
+            0.9232745961820852,
+            0.8939060205580031,
+            0.9122613803230543
+          ],
+          "mean_diff_vs_stage1_worst_fnr": 0.0,
+          "per_seed_diff_vs_stage1_worst_fnr": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "paired_vs_stage1_deployable": {
+            "point_a": 0.9812775330396476,
+            "point_b": 0.9812775330396476,
+            "diff_point": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "se_boot": 0.0,
+            "p_value": 1.0
+          },
+          "paired_seed": 1
+        },
+        "alpha=0.05": {
+          "worst_fpr_mean": 0.04038179148311307,
+          "worst_fpr_std": 0.005204642760190097,
+          "worst_fpr_per_seed": [
+            0.03854625550660793,
+            0.03634361233480176,
+            0.046255506607929514
+          ],
+          "worst_fnr_mean": 0.9078560939794419,
+          "worst_fnr_std": 0.01889443352783812,
+          "worst_fnr_per_seed": [
+            0.9251101321585903,
+            0.9107929515418502,
+            0.8876651982378855
+          ],
+          "worst_p_plus_q_mean": 0.948237885462555,
+          "worst_p_plus_q_std": 0.014898402267035971,
+          "worst_p_plus_q_per_seed": [
+            0.9636563876651982,
+            0.947136563876652,
+            0.933920704845815
+          ],
+          "per_group_fnr_mean": [
+            0.9078560939794419,
+            0.7533039647577092,
+            0.7419236417033774,
+            0.8149779735682819
+          ],
+          "mean_diff_vs_stage1_worst_fnr": 0.0,
+          "per_seed_diff_vs_stage1_worst_fnr": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "paired_vs_stage1_deployable": {
+            "point_a": 0.9107929515418502,
+            "point_b": 0.9107929515418502,
+            "diff_point": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "se_boot": 0.0,
+            "p_value": 1.0
+          },
+          "paired_seed": 1
+        },
+        "alpha=0.1": {
+          "worst_fpr_mean": 0.08627019089574156,
+          "worst_fpr_std": 0.008411482553149488,
+          "worst_fpr_per_seed": [
+            0.07709251101321586,
+            0.09361233480176212,
+            0.0881057268722467
+          ],
+          "worst_fnr_mean": 0.8201174743024963,
+          "worst_fnr_std": 0.0179056510987624,
+          "worst_fnr_per_seed": [
+            0.8403083700440529,
+            0.8138766519823789,
+            0.8061674008810573
+          ],
+          "worst_p_plus_q_mean": 0.906387665198238,
+          "worst_p_plus_q_std": 0.01160314289961756,
+          "worst_p_plus_q_per_seed": [
+            0.9174008810572688,
+            0.907488986784141,
+            0.894273127753304
+          ],
+          "per_group_fnr_mean": [
+            0.8201174743024963,
+            0.5991189427312774,
+            0.5928781204111601,
+            0.7147577092511014
+          ],
+          "mean_diff_vs_stage1_worst_fnr": 0.0,
+          "per_seed_diff_vs_stage1_worst_fnr": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "paired_vs_stage1_deployable": {
+            "point_a": 0.8138766519823789,
+            "point_b": 0.8138766519823789,
+            "diff_point": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "se_boot": 0.0,
+            "p_value": 1.0
+          },
+          "paired_seed": 1
+        }
+      },
+      "ranking_and_oracle": {
+        "accuracy_mean": 0.6941997063142438,
+        "accuracy_std": 0.005945691753577675,
+        "accuracy_per_seed": [
+          0.688601321585903,
+          0.7004405286343612,
+          0.6935572687224669
+        ],
+        "g0_auc_mean": 0.6276109892811167,
+        "g0_auc_std": 0.009434545261810458,
+        "g0_auc_per_seed": [
+          0.6167461526519047,
+          0.6337341594053834,
+          0.6323526557860621
+        ],
+        "worst_auc_mean": 0.6276109892811167,
+        "worst_auc_std": 0.009434545261810458,
+        "worst_auc_per_seed": [
+          0.6167461526519047,
+          0.6337341594053834,
+          0.6323526557860621
+        ],
+        "g0_pauc_low_fpr_mean": 0.1076473118696915,
+        "g0_pauc_low_fpr_std": 0.0056939211598174295,
+        "g0_pauc_low_fpr_per_seed": [
+          0.10111053969609346,
+          0.11030439170176018,
+          0.11152700421122086
+        ],
+        "worst_pauc_low_fpr_mean": 0.1076473118696915,
+        "worst_pauc_low_fpr_std": 0.0056939211598174295,
+        "worst_pauc_low_fpr_per_seed": [
+          0.10111053969609346,
+          0.11030439170176018,
+          0.11152700421122086
+        ],
+        "oracle_p_mean": 0.04955947136563876,
+        "oracle_p_std": 0.0,
+        "oracle_p_per_seed": [
+          0.04955947136563876,
+          0.04955947136563876,
+          0.04955947136563876
+        ],
+        "oracle_fnr_mean": 0.8902349486049926,
+        "oracle_fnr_std": 0.006358483140854959,
+        "oracle_fnr_per_seed": [
+          0.8975770925110133,
+          0.8865638766519823,
+          0.8865638766519823
+        ],
+        "mean_diff_vs_stage1_oracle_fnr": 0.0,
+        "mean_diff_vs_stage1_g0_pauc": 0.0
+      },
+      "paired_vs_stage1_oracle_and_pauc": {
+        "oracle_equal_p_fnr": {
+          "diff_point": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "p_value": 1.0,
+          "se_boot": 0.0,
+          "n_boot": 1000
+        },
+        "g0_pauc_low_fpr": {
+          "diff_point": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "p_value": 1.0,
+          "se_boot": 0.0,
+          "n_boot": 1000
+        },
+        "g0_full_auc": {
+          "diff_point": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "p_value": 1.0,
+          "se_boot": 0.0,
+          "n_boot": 1000
+        }
+      }
+    },
+    "tail_r8_f15_mean_anc0.0": {
+      "name": "tail_r8_f15_mean_anc0.0",
+      "selection": {
+        "selected_lr": 0.001,
+        "best_lr_mean_val_metric": 0.8921791951404708,
+        "lr_mean_val_metric": [
+          {
+            "lr": 0.001,
+            "mean_val_metric": 0.8921791951404708
+          },
+          {
+            "lr": 0.0003,
+            "mean_val_metric": 0.8921791951404708
+          },
+          {
+            "lr": 0.0001,
+            "mean_val_metric": 0.8921791951404708
+          }
+        ],
+        "improved_seeds_count": 0,
+        "best_epoch_per_seed": [
+          0,
+          0,
+          0
+        ],
+        "epochs_per_seed": [
+          8,
+          8,
+          8
+        ],
+        "delta_matrix_move_fro_per_seed": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "sample_curve_seed0": [
+          {
+            "epoch": 1,
+            "train_loss": 1.2246976345777512,
+            "val_metric": 0.9248291571753986
+          },
+          {
+            "epoch": 2,
+            "train_loss": 1.1561601758003235,
+            "val_metric": 0.9362186788154897
+          },
+          {
+            "epoch": 3,
+            "train_loss": 1.1173340827226639,
+            "val_metric": 0.9464692482915718
+          },
+          {
+            "epoch": 4,
+            "train_loss": 1.093228355050087,
+            "val_metric": 0.9510250569476082
+          },
+          {
+            "epoch": 5,
+            "train_loss": 1.077389419078827,
+            "val_metric": 0.958997722095672
+          },
+          {
+            "epoch": 6,
+            "train_loss": 1.0656762719154358,
+            "val_metric": 0.9646924829157175
+          },
+          {
+            "epoch": 7,
+            "train_loss": 1.0574779361486435,
+            "val_metric": 0.9646924829157175
+          },
+          {
+            "epoch": 8,
+            "train_loss": 1.0509245097637177,
+            "val_metric": 0.9658314350797267
+          }
+        ]
+      },
+      "representative_seed": 1,
+      "alphas": {
+        "alpha=0.02": {
+          "worst_fpr_mean": 0.011380323054331865,
+          "worst_fpr_std": 0.0054326903770002734,
+          "worst_fpr_per_seed": [
+            0.007709251101321586,
+            0.00881057268722467,
+            0.01762114537444934
+          ],
+          "worst_fnr_mean": 0.972834067547724,
+          "worst_fnr_std": 0.015588013029047072,
+          "worst_fnr_per_seed": [
+            0.9823788546255506,
+            0.9812775330396476,
+            0.9548458149779736
+          ],
+          "worst_p_plus_q_mean": 0.9842143906020558,
+          "worst_p_plus_q_std": 0.010173573025367805,
+          "worst_p_plus_q_per_seed": [
+            0.9900881057268722,
+            0.9900881057268722,
+            0.972466960352423
+          ],
+          "per_group_fnr_mean": [
+            0.972834067547724,
+            0.9232745961820852,
+            0.8939060205580031,
+            0.9122613803230543
+          ],
+          "mean_diff_vs_stage1_worst_fnr": 0.0,
+          "per_seed_diff_vs_stage1_worst_fnr": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "paired_vs_stage1_deployable": {
+            "point_a": 0.9812775330396476,
+            "point_b": 0.9812775330396476,
+            "diff_point": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "se_boot": 0.0,
+            "p_value": 1.0
+          },
+          "paired_seed": 1
+        },
+        "alpha=0.05": {
+          "worst_fpr_mean": 0.04038179148311307,
+          "worst_fpr_std": 0.005204642760190097,
+          "worst_fpr_per_seed": [
+            0.03854625550660793,
+            0.03634361233480176,
+            0.046255506607929514
+          ],
+          "worst_fnr_mean": 0.9078560939794419,
+          "worst_fnr_std": 0.01889443352783812,
+          "worst_fnr_per_seed": [
+            0.9251101321585903,
+            0.9107929515418502,
+            0.8876651982378855
+          ],
+          "worst_p_plus_q_mean": 0.948237885462555,
+          "worst_p_plus_q_std": 0.014898402267035971,
+          "worst_p_plus_q_per_seed": [
+            0.9636563876651982,
+            0.947136563876652,
+            0.933920704845815
+          ],
+          "per_group_fnr_mean": [
+            0.9078560939794419,
+            0.7533039647577092,
+            0.7419236417033774,
+            0.8149779735682819
+          ],
+          "mean_diff_vs_stage1_worst_fnr": 0.0,
+          "per_seed_diff_vs_stage1_worst_fnr": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "paired_vs_stage1_deployable": {
+            "point_a": 0.9107929515418502,
+            "point_b": 0.9107929515418502,
+            "diff_point": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "se_boot": 0.0,
+            "p_value": 1.0
+          },
+          "paired_seed": 1
+        },
+        "alpha=0.1": {
+          "worst_fpr_mean": 0.08627019089574156,
+          "worst_fpr_std": 0.008411482553149488,
+          "worst_fpr_per_seed": [
+            0.07709251101321586,
+            0.09361233480176212,
+            0.0881057268722467
+          ],
+          "worst_fnr_mean": 0.8201174743024963,
+          "worst_fnr_std": 0.0179056510987624,
+          "worst_fnr_per_seed": [
+            0.8403083700440529,
+            0.8138766519823789,
+            0.8061674008810573
+          ],
+          "worst_p_plus_q_mean": 0.906387665198238,
+          "worst_p_plus_q_std": 0.01160314289961756,
+          "worst_p_plus_q_per_seed": [
+            0.9174008810572688,
+            0.907488986784141,
+            0.894273127753304
+          ],
+          "per_group_fnr_mean": [
+            0.8201174743024963,
+            0.5991189427312774,
+            0.5928781204111601,
+            0.7147577092511014
+          ],
+          "mean_diff_vs_stage1_worst_fnr": 0.0,
+          "per_seed_diff_vs_stage1_worst_fnr": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "paired_vs_stage1_deployable": {
+            "point_a": 0.8138766519823789,
+            "point_b": 0.8138766519823789,
+            "diff_point": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "se_boot": 0.0,
+            "p_value": 1.0
+          },
+          "paired_seed": 1
+        }
+      },
+      "ranking_and_oracle": {
+        "accuracy_mean": 0.6941997063142438,
+        "accuracy_std": 0.005945691753577675,
+        "accuracy_per_seed": [
+          0.688601321585903,
+          0.7004405286343612,
+          0.6935572687224669
+        ],
+        "g0_auc_mean": 0.6276109892811167,
+        "g0_auc_std": 0.009434545261810458,
+        "g0_auc_per_seed": [
+          0.6167461526519047,
+          0.6337341594053834,
+          0.6323526557860621
+        ],
+        "worst_auc_mean": 0.6276109892811167,
+        "worst_auc_std": 0.009434545261810458,
+        "worst_auc_per_seed": [
+          0.6167461526519047,
+          0.6337341594053834,
+          0.6323526557860621
+        ],
+        "g0_pauc_low_fpr_mean": 0.1076473118696915,
+        "g0_pauc_low_fpr_std": 0.0056939211598174295,
+        "g0_pauc_low_fpr_per_seed": [
+          0.10111053969609346,
+          0.11030439170176018,
+          0.11152700421122086
+        ],
+        "worst_pauc_low_fpr_mean": 0.1076473118696915,
+        "worst_pauc_low_fpr_std": 0.0056939211598174295,
+        "worst_pauc_low_fpr_per_seed": [
+          0.10111053969609346,
+          0.11030439170176018,
+          0.11152700421122086
+        ],
+        "oracle_p_mean": 0.04955947136563876,
+        "oracle_p_std": 0.0,
+        "oracle_p_per_seed": [
+          0.04955947136563876,
+          0.04955947136563876,
+          0.04955947136563876
+        ],
+        "oracle_fnr_mean": 0.8902349486049926,
+        "oracle_fnr_std": 0.006358483140854959,
+        "oracle_fnr_per_seed": [
+          0.8975770925110133,
+          0.8865638766519823,
+          0.8865638766519823
+        ],
+        "mean_diff_vs_stage1_oracle_fnr": 0.0,
+        "mean_diff_vs_stage1_g0_pauc": 0.0
+      },
+      "paired_vs_stage1_oracle_and_pauc": {
+        "oracle_equal_p_fnr": {
+          "diff_point": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "p_value": 1.0,
+          "se_boot": 0.0,
+          "n_boot": 1000
+        },
+        "g0_pauc_low_fpr": {
+          "diff_point": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "p_value": 1.0,
+          "se_boot": 0.0,
+          "n_boot": 1000
+        },
+        "g0_full_auc": {
+          "diff_point": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "p_value": 1.0,
+          "se_boot": 0.0,
+          "n_boot": 1000
+        }
+      }
+    },
+    "tail_r32_f15_mean_anc0.2": {
+      "name": "tail_r32_f15_mean_anc0.2",
+      "selection": {
+        "selected_lr": 0.001,
+        "best_lr_mean_val_metric": 0.8705391040242977,
+        "lr_mean_val_metric": [
+          {
+            "lr": 0.001,
+            "mean_val_metric": 0.8705391040242977
+          },
+          {
+            "lr": 0.0003,
+            "mean_val_metric": 0.8705391040242977
+          },
+          {
+            "lr": 0.0001,
+            "mean_val_metric": 0.8705391040242977
+          }
+        ],
+        "improved_seeds_count": 0,
+        "best_epoch_per_seed": [
+          0,
+          0,
+          0
+        ],
+        "epochs_per_seed": [
+          8,
+          8,
+          8
+        ],
+        "delta_matrix_move_fro_per_seed": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "sample_curve_seed0": [
+          {
+            "epoch": 1,
+            "train_loss": 1.369209885597229,
+            "val_metric": 0.8883826879271071
+          },
+          {
+            "epoch": 2,
+            "train_loss": 1.2865727841854095,
+            "val_metric": 0.8963553530751709
+          },
+          {
+            "epoch": 3,
+            "train_loss": 1.2362702190876007,
+            "val_metric": 0.9009111617312073
+          },
+          {
+            "epoch": 4,
+            "train_loss": 1.1996919363737106,
+            "val_metric": 0.9043280182232346
+          },
+          {
+            "epoch": 5,
+            "train_loss": 1.1717865616083145,
+            "val_metric": 0.9134396355353075
+          },
+          {
+            "epoch": 6,
+            "train_loss": 1.1499121189117432,
+            "val_metric": 0.9157175398633257
+          },
+          {
+            "epoch": 7,
+            "train_loss": 1.1326283812522888,
+            "val_metric": 0.9168564920273349
+          },
+          {
+            "epoch": 8,
+            "train_loss": 1.1183904111385345,
+            "val_metric": 0.9248291571753986
+          }
+        ]
+      },
+      "representative_seed": 0,
+      "alphas": {
+        "alpha=0.02": {
+          "worst_fpr_mean": 0.010279001468428783,
+          "worst_fpr_std": 0.0012716966281709817,
+          "worst_fpr_per_seed": [
+            0.011013215859030838,
+            0.00881057268722467,
+            0.011013215859030838
+          ],
+          "worst_fnr_mean": 0.9709985315712188,
+          "worst_fnr_std": 0.0006358483140854639,
+          "worst_fnr_per_seed": [
+            0.9702643171806168,
+            0.9713656387665198,
+            0.9713656387665198
+          ],
+          "worst_p_plus_q_mean": 0.9812775330396475,
+          "worst_p_plus_q_std": 0.0011013215859030923,
+          "worst_p_plus_q_per_seed": [
+            0.9812775330396476,
+            0.9801762114537445,
+            0.9823788546255506
+          ],
+          "per_group_fnr_mean": [
+            0.9709985315712188,
+            0.9243759177679882,
+            0.9045521292217327,
+            0.9027165932452276
+          ],
+          "mean_diff_vs_stage1_worst_fnr": 0.0,
+          "per_seed_diff_vs_stage1_worst_fnr": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "paired_vs_stage1_deployable": {
+            "point_a": 0.9702643171806168,
+            "point_b": 0.9702643171806168,
+            "diff_point": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "se_boot": 0.0,
+            "p_value": 1.0
+          },
+          "paired_seed": 0
+        },
+        "alpha=0.05": {
+          "worst_fpr_mean": 0.03450807635829662,
+          "worst_fpr_std": 0.006358483140854908,
+          "worst_fpr_per_seed": [
+            0.030837004405286344,
+            0.030837004405286344,
+            0.04185022026431718
+          ],
+          "worst_fnr_mean": 0.8961086637298091,
+          "worst_fnr_std": 0.009932268178024017,
+          "worst_fnr_per_seed": [
+            0.8953744493392071,
+            0.9063876651982379,
+            0.8865638766519823
+          ],
+          "worst_p_plus_q_mean": 0.9306167400881057,
+          "worst_p_plus_q_std": 0.005827646059613639,
+          "worst_p_plus_q_per_seed": [
+            0.9262114537444934,
+            0.9372246696035242,
+            0.9284140969162995
+          ],
+          "per_group_fnr_mean": [
+            0.8961086637298091,
+            0.7654185022026431,
+            0.7393538913362702,
+            0.788546255506608
+          ],
+          "mean_diff_vs_stage1_worst_fnr": 0.0,
+          "per_seed_diff_vs_stage1_worst_fnr": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "paired_vs_stage1_deployable": {
+            "point_a": 0.8953744493392071,
+            "point_b": 0.8953744493392071,
+            "diff_point": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "se_boot": 0.0,
+            "p_value": 1.0
+          },
+          "paired_seed": 0
+        },
+        "alpha=0.1": {
+          "worst_fpr_mean": 0.07929515418502202,
+          "worst_fpr_std": 0.009014705695894768,
+          "worst_fpr_per_seed": [
+            0.08700440528634361,
+            0.06938325991189427,
+            0.08149779735682819
+          ],
+          "worst_fnr_mean": 0.801762114537445,
+          "worst_fnr_std": 0.009537724711282343,
+          "worst_fnr_per_seed": [
+            0.7907488986784141,
+            0.8072687224669604,
+            0.8072687224669604
+          ],
+          "worst_p_plus_q_mean": 0.881057268722467,
+          "worst_p_plus_q_std": 0.006699077676539859,
+          "worst_p_plus_q_per_seed": [
+            0.8777533039647577,
+            0.8766519823788547,
+            0.8887665198237885
+          ],
+          "per_group_fnr_mean": [
+            0.801762114537445,
+            0.604258443465492,
+            0.5855359765051396,
+            0.6886930983847285
+          ],
+          "mean_diff_vs_stage1_worst_fnr": 0.0,
+          "per_seed_diff_vs_stage1_worst_fnr": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "paired_vs_stage1_deployable": {
+            "point_a": 0.7907488986784141,
+            "point_b": 0.7907488986784141,
+            "diff_point": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "se_boot": 0.0,
+            "p_value": 1.0
+          },
+          "paired_seed": 0
+        }
+      },
+      "ranking_and_oracle": {
+        "accuracy_mean": 0.6969071218795889,
+        "accuracy_std": 0.001406163128308058,
+        "accuracy_per_seed": [
+          0.695897577092511,
+          0.6963105726872246,
+          0.6985132158590308
+        ],
+        "g0_auc_mean": 0.6523992153285852,
+        "g0_auc_std": 0.0018658842882589967,
+        "g0_auc_per_seed": [
+          0.6506142172368958,
+          0.6522467930679812,
+          0.6543366356808787
+        ],
+        "worst_auc_mean": 0.6523992153285852,
+        "worst_auc_std": 0.0018658842882589967,
+        "worst_auc_per_seed": [
+          0.6506142172368958,
+          0.6522467930679812,
+          0.6543366356808787
+        ],
+        "g0_pauc_low_fpr_mean": 0.13284994857264842,
+        "g0_pauc_low_fpr_std": 0.005169099276487217,
+        "g0_pauc_low_fpr_per_seed": [
+          0.13350491955985952,
+          0.13766034660094315,
+          0.12738457955714258
+        ],
+        "worst_pauc_low_fpr_mean": 0.13284994857264842,
+        "worst_pauc_low_fpr_std": 0.005169099276487217,
+        "worst_pauc_low_fpr_per_seed": [
+          0.13350491955985952,
+          0.13766034660094315,
+          0.12738457955714258
+        ],
+        "oracle_p_mean": 0.04955947136563876,
+        "oracle_p_std": 0.0,
+        "oracle_p_per_seed": [
+          0.04955947136563876,
+          0.04955947136563876,
+          0.04955947136563876
+        ],
+        "oracle_fnr_mean": 0.8590308370044054,
+        "oracle_fnr_std": 0.0022026431718061845,
+        "oracle_fnr_per_seed": [
+          0.8612334801762115,
+          0.8568281938325991,
+          0.8590308370044053
+        ],
+        "mean_diff_vs_stage1_oracle_fnr": 0.0,
+        "mean_diff_vs_stage1_g0_pauc": 0.0
+      },
+      "paired_vs_stage1_oracle_and_pauc": {
+        "oracle_equal_p_fnr": {
+          "diff_point": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "p_value": 1.0,
+          "se_boot": 0.0,
+          "n_boot": 1000
+        },
+        "g0_pauc_low_fpr": {
+          "diff_point": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "p_value": 1.0,
+          "se_boot": 0.0,
+          "n_boot": 1000
+        },
+        "g0_full_auc": {
+          "diff_point": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "p_value": 1.0,
+          "se_boot": 0.0,
+          "n_boot": 1000
+        }
+      }
+    },
+    "tail_r32_f15_max_anc0.2": {
+      "name": "tail_r32_f15_max_anc0.2",
+      "selection": {
+        "selected_lr": 0.001,
+        "best_lr_mean_val_metric": 0.8705391040242977,
+        "lr_mean_val_metric": [
+          {
+            "lr": 0.001,
+            "mean_val_metric": 0.8705391040242977
+          },
+          {
+            "lr": 0.0003,
+            "mean_val_metric": 0.8705391040242977
+          },
+          {
+            "lr": 0.0001,
+            "mean_val_metric": 0.8705391040242977
+          }
+        ],
+        "improved_seeds_count": 0,
+        "best_epoch_per_seed": [
+          0,
+          0,
+          0
+        ],
+        "epochs_per_seed": [
+          8,
+          8,
+          8
+        ],
+        "delta_matrix_move_fro_per_seed": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "sample_curve_seed0": [
+          {
+            "epoch": 1,
+            "train_loss": 1.5491627007722855,
+            "val_metric": 0.8838268792710706
+          },
+          {
+            "epoch": 2,
+            "train_loss": 1.455390825867653,
+            "val_metric": 0.8929384965831435
+          },
+          {
+            "epoch": 3,
+            "train_loss": 1.3963700830936432,
+            "val_metric": 0.8952164009111617
+          },
+          {
+            "epoch": 4,
+            "train_loss": 1.3589442074298859,
+            "val_metric": 0.8906605922551253
+          },
+          {
+            "epoch": 5,
+            "train_loss": 1.320753589272499,
+            "val_metric": 0.8952164009111617
+          },
+          {
+            "epoch": 6,
+            "train_loss": 1.2988850623369217,
+            "val_metric": 0.8963553530751709
+          },
+          {
+            "epoch": 7,
+            "train_loss": 1.2851369827985764,
+            "val_metric": 0.8997722095671982
+          },
+          {
+            "epoch": 8,
+            "train_loss": 1.263044685125351,
+            "val_metric": 0.9134396355353075
+          }
+        ]
+      },
+      "representative_seed": 0,
+      "alphas": {
+        "alpha=0.02": {
+          "worst_fpr_mean": 0.010279001468428783,
+          "worst_fpr_std": 0.0012716966281709817,
+          "worst_fpr_per_seed": [
+            0.011013215859030838,
+            0.00881057268722467,
+            0.011013215859030838
+          ],
+          "worst_fnr_mean": 0.9709985315712188,
+          "worst_fnr_std": 0.0006358483140854639,
+          "worst_fnr_per_seed": [
+            0.9702643171806168,
+            0.9713656387665198,
+            0.9713656387665198
+          ],
+          "worst_p_plus_q_mean": 0.9812775330396475,
+          "worst_p_plus_q_std": 0.0011013215859030923,
+          "worst_p_plus_q_per_seed": [
+            0.9812775330396476,
+            0.9801762114537445,
+            0.9823788546255506
+          ],
+          "per_group_fnr_mean": [
+            0.9709985315712188,
+            0.9243759177679882,
+            0.9045521292217327,
+            0.9027165932452276
+          ],
+          "mean_diff_vs_stage1_worst_fnr": 0.0,
+          "per_seed_diff_vs_stage1_worst_fnr": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "paired_vs_stage1_deployable": {
+            "point_a": 0.9702643171806168,
+            "point_b": 0.9702643171806168,
+            "diff_point": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "se_boot": 0.0,
+            "p_value": 1.0
+          },
+          "paired_seed": 0
+        },
+        "alpha=0.05": {
+          "worst_fpr_mean": 0.03450807635829662,
+          "worst_fpr_std": 0.006358483140854908,
+          "worst_fpr_per_seed": [
+            0.030837004405286344,
+            0.030837004405286344,
+            0.04185022026431718
+          ],
+          "worst_fnr_mean": 0.8961086637298091,
+          "worst_fnr_std": 0.009932268178024017,
+          "worst_fnr_per_seed": [
+            0.8953744493392071,
+            0.9063876651982379,
+            0.8865638766519823
+          ],
+          "worst_p_plus_q_mean": 0.9306167400881057,
+          "worst_p_plus_q_std": 0.005827646059613639,
+          "worst_p_plus_q_per_seed": [
+            0.9262114537444934,
+            0.9372246696035242,
+            0.9284140969162995
+          ],
+          "per_group_fnr_mean": [
+            0.8961086637298091,
+            0.7654185022026431,
+            0.7393538913362702,
+            0.788546255506608
+          ],
+          "mean_diff_vs_stage1_worst_fnr": 0.0,
+          "per_seed_diff_vs_stage1_worst_fnr": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "paired_vs_stage1_deployable": {
+            "point_a": 0.8953744493392071,
+            "point_b": 0.8953744493392071,
+            "diff_point": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "se_boot": 0.0,
+            "p_value": 1.0
+          },
+          "paired_seed": 0
+        },
+        "alpha=0.1": {
+          "worst_fpr_mean": 0.07929515418502202,
+          "worst_fpr_std": 0.009014705695894768,
+          "worst_fpr_per_seed": [
+            0.08700440528634361,
+            0.06938325991189427,
+            0.08149779735682819
+          ],
+          "worst_fnr_mean": 0.801762114537445,
+          "worst_fnr_std": 0.009537724711282343,
+          "worst_fnr_per_seed": [
+            0.7907488986784141,
+            0.8072687224669604,
+            0.8072687224669604
+          ],
+          "worst_p_plus_q_mean": 0.881057268722467,
+          "worst_p_plus_q_std": 0.006699077676539859,
+          "worst_p_plus_q_per_seed": [
+            0.8777533039647577,
+            0.8766519823788547,
+            0.8887665198237885
+          ],
+          "per_group_fnr_mean": [
+            0.801762114537445,
+            0.604258443465492,
+            0.5855359765051396,
+            0.6886930983847285
+          ],
+          "mean_diff_vs_stage1_worst_fnr": 0.0,
+          "per_seed_diff_vs_stage1_worst_fnr": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "paired_vs_stage1_deployable": {
+            "point_a": 0.7907488986784141,
+            "point_b": 0.7907488986784141,
+            "diff_point": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "se_boot": 0.0,
+            "p_value": 1.0
+          },
+          "paired_seed": 0
+        }
+      },
+      "ranking_and_oracle": {
+        "accuracy_mean": 0.6969071218795889,
+        "accuracy_std": 0.001406163128308058,
+        "accuracy_per_seed": [
+          0.695897577092511,
+          0.6963105726872246,
+          0.6985132158590308
+        ],
+        "g0_auc_mean": 0.6523992153285852,
+        "g0_auc_std": 0.0018658842882589967,
+        "g0_auc_per_seed": [
+          0.6506142172368958,
+          0.6522467930679812,
+          0.6543366356808787
+        ],
+        "worst_auc_mean": 0.6523992153285852,
+        "worst_auc_std": 0.0018658842882589967,
+        "worst_auc_per_seed": [
+          0.6506142172368958,
+          0.6522467930679812,
+          0.6543366356808787
+        ],
+        "g0_pauc_low_fpr_mean": 0.13284994857264842,
+        "g0_pauc_low_fpr_std": 0.005169099276487217,
+        "g0_pauc_low_fpr_per_seed": [
+          0.13350491955985952,
+          0.13766034660094315,
+          0.12738457955714258
+        ],
+        "worst_pauc_low_fpr_mean": 0.13284994857264842,
+        "worst_pauc_low_fpr_std": 0.005169099276487217,
+        "worst_pauc_low_fpr_per_seed": [
+          0.13350491955985952,
+          0.13766034660094315,
+          0.12738457955714258
+        ],
+        "oracle_p_mean": 0.04955947136563876,
+        "oracle_p_std": 0.0,
+        "oracle_p_per_seed": [
+          0.04955947136563876,
+          0.04955947136563876,
+          0.04955947136563876
+        ],
+        "oracle_fnr_mean": 0.8590308370044054,
+        "oracle_fnr_std": 0.0022026431718061845,
+        "oracle_fnr_per_seed": [
+          0.8612334801762115,
+          0.8568281938325991,
+          0.8590308370044053
+        ],
+        "mean_diff_vs_stage1_oracle_fnr": 0.0,
+        "mean_diff_vs_stage1_g0_pauc": 0.0
+      },
+      "paired_vs_stage1_oracle_and_pauc": {
+        "oracle_equal_p_fnr": {
+          "diff_point": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "p_value": 1.0,
+          "se_boot": 0.0,
+          "n_boot": 1000
+        },
+        "g0_pauc_low_fpr": {
+          "diff_point": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "p_value": 1.0,
+          "se_boot": 0.0,
+          "n_boot": 1000
+        },
+        "g0_full_auc": {
+          "diff_point": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "p_value": 1.0,
+          "se_boot": 0.0,
+          "n_boot": 1000
+        }
+      }
+    }
+  },
+  "from_scratch_models": {
+    "scratch_tail_r8_f15_mean_anc0.2": {
+      "name": "scratch_tail_r8_f15_mean_anc0.2",
+      "selection": {
+        "selected_lr": 0.01,
+        "best_lr_mean_val_metric": 0.9684889901290813,
+        "lr_mean_val_metric": [
+          {
+            "lr": 0.01,
+            "mean_val_metric": 0.9684889901290813
+          },
+          {
+            "lr": 0.003,
+            "mean_val_metric": 0.9741837509491269
+          },
+          {
+            "lr": 0.001,
+            "mean_val_metric": 0.9791192103264996
+          }
+        ],
+        "best_epoch_per_seed": [
+          17,
+          5,
+          3
+        ],
+        "epochs_per_seed": [
+          25,
+          13,
+          11
+        ]
+      },
+      "representative_seed": 1,
+      "alphas": {
+        "alpha=0.02": {
+          "worst_fpr_mean": 0.010646108663729809,
+          "worst_fpr_std": 0.0012716966281709817,
+          "worst_fpr_per_seed": [
+            0.009911894273127754,
+            0.012114537444933921,
+            0.009911894273127754
+          ],
+          "worst_fnr_mean": 0.9981644640234949,
+          "worst_fnr_std": 0.001682296510629886,
+          "worst_fnr_per_seed": [
+            0.9966960352422908,
+            0.9977973568281938,
+            1.0
+          ],
+          "worst_p_plus_q_mean": 1.0088105726872247,
+          "worst_p_plus_q_std": 0.0019075449422565197,
+          "worst_p_plus_q_per_seed": [
+            1.0066079295154184,
+            1.0099118942731278,
+            1.0099118942731278
+          ],
+          "per_group_fnr_mean": [
+            0.9981644640234949,
+            0.8748164464023495,
+            0.8146108663729809,
+            0.9030837004405287
+          ],
+          "mean_diff_vs_stage1_worst_fnr": 0.025330396475770955,
+          "per_seed_diff_vs_stage1_worst_fnr": [
+            0.014317180616740144,
+            0.016519823788546217,
+            0.045154185022026394
+          ],
+          "paired_vs_stage1_deployable": {
+            "point_a": 0.9977973568281938,
+            "point_b": 0.9812775330396476,
+            "diff_point": 0.016519823788546217,
+            "ci95": [
+              0.0010671224440495786,
+              0.03846371882086165
+            ],
+            "se_boot": 0.01047707642771928,
+            "p_value": 0.048
+          },
+          "paired_seed": 1
+        },
+        "alpha=0.05": {
+          "worst_fpr_mean": 0.03267254038179148,
+          "worst_fpr_std": 0.008117967836819376,
+          "worst_fpr_per_seed": [
+            0.04185022026431718,
+            0.02973568281938326,
+            0.02643171806167401
+          ],
+          "worst_fnr_mean": 0.987518355359765,
+          "worst_fnr_std": 0.009622131000059576,
+          "worst_fnr_per_seed": [
+            0.9768722466960352,
+            0.9900881057268722,
+            0.9955947136563876
+          ],
+          "worst_p_plus_q_mean": 1.0201908957415566,
+          "worst_p_plus_q_std": 0.0016822965106298253,
+          "worst_p_plus_q_per_seed": [
+            1.0187224669603525,
+            1.0198237885462555,
+            1.0220264317180616
+          ],
+          "per_group_fnr_mean": [
+            0.987518355359765,
+            0.6361967694566814,
+            0.6549192364170339,
+            0.8219530102790015
+          ],
+          "mean_diff_vs_stage1_worst_fnr": 0.07966226138032306,
+          "per_seed_diff_vs_stage1_worst_fnr": [
+            0.05176211453744495,
+            0.07929515418502198,
+            0.10792951541850215
+          ],
+          "paired_vs_stage1_deployable": {
+            "point_a": 0.9900881057268722,
+            "point_b": 0.9107929515418502,
+            "diff_point": 0.07929515418502198,
+            "ci95": [
+              0.048368108121823114,
+              0.10079387943784754
+            ],
+            "se_boot": 0.013682723343019513,
+            "p_value": 0.0
+          },
+          "paired_seed": 1
+        },
+        "alpha=0.1": {
+          "worst_fpr_mean": 0.06791483113069018,
+          "worst_fpr_std": 0.008339072460793353,
+          "worst_fpr_per_seed": [
+            0.07378854625550661,
+            0.07158590308370044,
+            0.05837004405286344
+          ],
+          "worst_fnr_mean": 0.9621879588839941,
+          "worst_fnr_std": 0.02478177508331523,
+          "worst_fnr_per_seed": [
+            0.9372246696035242,
+            0.9625550660792952,
+            0.986784140969163
+          ],
+          "worst_p_plus_q_mean": 1.0301027900146842,
+          "worst_p_plus_q_std": 0.017425028320566603,
+          "worst_p_plus_q_per_seed": [
+            1.0110132158590308,
+            1.0341409691629957,
+            1.0451541850220265
+          ],
+          "per_group_fnr_mean": [
+            0.9621879588839941,
+            0.48164464023494863,
+            0.553230543318649,
+            0.7591776798825256
+          ],
+          "mean_diff_vs_stage1_worst_fnr": 0.14207048458149785,
+          "per_seed_diff_vs_stage1_worst_fnr": [
+            0.09691629955947134,
+            0.1486784140969163,
+            0.1806167400881057
+          ],
+          "paired_vs_stage1_deployable": {
+            "point_a": 0.9625550660792952,
+            "point_b": 0.8138766519823789,
+            "diff_point": 0.1486784140969163,
+            "ci95": [
+              0.11047933930516649,
+              0.18283546163980938
+            ],
+            "se_boot": 0.018786292935474236,
+            "p_value": 0.0
+          },
+          "paired_seed": 1
+        }
+      },
+      "ranking_and_oracle": {
+        "accuracy_mean": 0.6803414096916299,
+        "accuracy_std": 0.004501041498973557,
+        "accuracy_per_seed": [
+          0.6819933920704846,
+          0.6837830396475771,
+          0.6752477973568282
+        ],
+        "g0_auc_mean": 0.5296962632692269,
+        "g0_auc_std": 0.0217317052074602,
+        "g0_auc_per_seed": [
+          0.5522151361369325,
+          0.528025480797221,
+          0.5088481728735275
+        ],
+        "worst_auc_mean": 0.5296962632692269,
+        "worst_auc_std": 0.0217317052074602,
+        "worst_auc_per_seed": [
+          0.5522151361369325,
+          0.528025480797221,
+          0.5088481728735275
+        ],
+        "g0_pauc_low_fpr_mean": 0.028728159547698067,
+        "g0_pauc_low_fpr_std": 0.012102626264221912,
+        "g0_pauc_low_fpr_per_seed": [
+          0.04234508723243224,
+          0.024641464029963714,
+          0.019197927380698247
+        ],
+        "worst_pauc_low_fpr_mean": 0.028728159547698067,
+        "worst_pauc_low_fpr_std": 0.012102626264221912,
+        "worst_pauc_low_fpr_per_seed": [
+          0.04234508723243224,
+          0.024641464029963714,
+          0.019197927380698247
+        ],
+        "oracle_p_mean": 0.04955947136563876,
+        "oracle_p_std": 0.0,
+        "oracle_p_per_seed": [
+          0.04955947136563876,
+          0.04955947136563876,
+          0.04955947136563876
+        ],
+        "oracle_fnr_mean": 0.9798091042584435,
+        "oracle_fnr_std": 0.01040928552038017,
+        "oracle_fnr_per_seed": [
+          0.9680616740088106,
+          0.9834801762114538,
+          0.987885462555066
+        ],
+        "mean_diff_vs_stage1_oracle_fnr": 0.08957415565345084,
+        "mean_diff_vs_stage1_g0_pauc": -0.07891915232199342
+      },
+      "paired_vs_stage1_oracle_and_pauc": {
+        "oracle_equal_p_fnr": {
+          "diff_point": 0.09691629955947145,
+          "ci95": [
+            0.06354083967683179,
+            0.12583785640137993
+          ],
+          "p_value": 0.0,
+          "se_boot": 0.015762674142234222,
+          "n_boot": 1000
+        },
+        "g0_pauc_low_fpr": {
+          "diff_point": -0.08566292767179647,
+          "ci95": [
+            -0.11183013892202963,
+            -0.06419580918767501
+          ],
+          "p_value": 0.0,
+          "se_boot": 0.012302092671685121,
+          "n_boot": 1000
+        },
+        "g0_full_auc": {
+          "diff_point": -0.10570867860816235,
+          "ci95": [
+            -0.12710990401955477,
+            -0.08603727472814794
+          ],
+          "p_value": 0.0,
+          "se_boot": 0.010357261234956014,
+          "n_boot": 1000
+        }
+      }
+    },
+    "scratch_tail_r8_f25_mean_anc0.2": {
+      "name": "scratch_tail_r8_f25_mean_anc0.2",
+      "selection": {
+        "selected_lr": 0.01,
+        "best_lr_mean_val_metric": 0.9601366742596812,
+        "lr_mean_val_metric": [
+          {
+            "lr": 0.01,
+            "mean_val_metric": 0.9601366742596812
+          },
+          {
+            "lr": 0.003,
+            "mean_val_metric": 0.9662110858010631
+          },
+          {
+            "lr": 0.001,
+            "mean_val_metric": 0.9825360668185269
+          }
+        ],
+        "best_epoch_per_seed": [
+          25,
+          11,
+          10
+        ],
+        "epochs_per_seed": [
+          33,
+          19,
+          18
+        ]
+      },
+      "representative_seed": 2,
+      "alphas": {
+        "alpha=0.02": {
+          "worst_fpr_mean": 0.009911894273127754,
+          "worst_fpr_std": 0.005046889531889692,
+          "worst_fpr_per_seed": [
+            0.005506607929515419,
+            0.015418502202643172,
+            0.00881057268722467
+          ],
+          "worst_fnr_mean": 0.9952276064610865,
+          "worst_fnr_std": 0.0006358483140854639,
+          "worst_fnr_per_seed": [
+            0.9955947136563876,
+            0.9944933920704846,
+            0.9955947136563876
+          ],
+          "worst_p_plus_q_mean": 1.0051395007342145,
+          "worst_p_plus_q_std": 0.0044509381985984664,
+          "worst_p_plus_q_per_seed": [
+            1.001101321585903,
+            1.0099118942731278,
+            1.0044052863436124
+          ],
+          "per_group_fnr_mean": [
+            0.9952276064610865,
+            0.8608663729809104,
+            0.814610866372981,
+            0.9001468428781205
+          ],
+          "mean_diff_vs_stage1_worst_fnr": 0.0223935389133626,
+          "per_seed_diff_vs_stage1_worst_fnr": [
+            0.013215859030836996,
+            0.013215859030836996,
+            0.040748898678414025
+          ],
+          "paired_vs_stage1_deployable": {
+            "point_a": 0.9955947136563876,
+            "point_b": 0.9548458149779736,
+            "diff_point": 0.040748898678414025,
+            "ci95": [
+              0.003358624482610531,
+              0.051056730054057343
+            ],
+            "se_boot": 0.013907530524290312,
+            "p_value": 0.014
+          },
+          "paired_seed": 2
+        },
+        "alpha=0.05": {
+          "worst_fpr_mean": 0.032305433186490456,
+          "worst_fpr_std": 0.003867714299872517,
+          "worst_fpr_per_seed": [
+            0.03634361233480176,
+            0.028634361233480177,
+            0.031938325991189426
+          ],
+          "worst_fnr_mean": 0.9750367107195301,
+          "worst_fnr_std": 0.011031555948103348,
+          "worst_fnr_per_seed": [
+            0.9636563876651982,
+            0.98568281938326,
+            0.9757709251101322
+          ],
+          "worst_p_plus_q_mean": 1.0073421439060206,
+          "worst_p_plus_q_std": 0.007165646584413809,
+          "worst_p_plus_q_per_seed": [
+            1.0,
+            1.0143171806167401,
+            1.0077092511013217
+          ],
+          "per_group_fnr_mean": [
+            0.9750367107195301,
+            0.6303230543318649,
+            0.6637298091042584,
+            0.8245227606461087
+          ],
+          "mean_diff_vs_stage1_worst_fnr": 0.06718061674008824,
+          "per_seed_diff_vs_stage1_worst_fnr": [
+            0.03854625550660795,
+            0.07488986784140972,
+            0.08810572687224671
+          ],
+          "paired_vs_stage1_deployable": {
+            "point_a": 0.9757709251101322,
+            "point_b": 0.8876651982378855,
+            "diff_point": 0.08810572687224671,
+            "ci95": [
+              0.0566814671924848,
+              0.10994361417825495
+            ],
+            "se_boot": 0.013257443367427605,
+            "p_value": 0.0
+          },
+          "paired_seed": 2
+        },
+        "alpha=0.1": {
+          "worst_fpr_mean": 0.07745961820851689,
+          "worst_fpr_std": 0.00554319708903873,
+          "worst_fpr_per_seed": [
+            0.08259911894273128,
+            0.07819383259911894,
+            0.07158590308370044
+          ],
+          "worst_fnr_mean": 0.9243759177679882,
+          "worst_fnr_std": 0.009871020308185537,
+          "worst_fnr_per_seed": [
+            0.9129955947136564,
+            0.9306167400881057,
+            0.9295154185022027
+          ],
+          "worst_p_plus_q_mean": 1.0018355359765052,
+          "worst_p_plus_q_std": 0.006638451292226554,
+          "worst_p_plus_q_per_seed": [
+            0.9955947136563877,
+            1.0088105726872247,
+            1.001101321585903
+          ],
+          "per_group_fnr_mean": [
+            0.9243759177679882,
+            0.4680616740088106,
+            0.5466226138032305,
+            0.7408223201174744
+          ],
+          "mean_diff_vs_stage1_worst_fnr": 0.10425844346549196,
+          "per_seed_diff_vs_stage1_worst_fnr": [
+            0.07268722466960353,
+            0.11674008810572678,
+            0.12334801762114533
+          ],
+          "paired_vs_stage1_deployable": {
+            "point_a": 0.9295154185022027,
+            "point_b": 0.8061674008810573,
+            "diff_point": 0.12334801762114533,
+            "ci95": [
+              0.08830016204029872,
+              0.155252021604007
+            ],
+            "se_boot": 0.016733900112949836,
+            "p_value": 0.0
+          },
+          "paired_seed": 2
+        }
+      },
+      "ranking_and_oracle": {
+        "accuracy_mean": 0.6906204111600588,
+        "accuracy_std": 0.0023294860768166494,
+        "accuracy_per_seed": [
+          0.6925936123348018,
+          0.6912169603524229,
+          0.6880506607929515
+        ],
+        "g0_auc_mean": 0.5661732956199422,
+        "g0_auc_std": 0.006600142231741188,
+        "g0_auc_per_seed": [
+          0.5733276407459877,
+          0.5648706311009335,
+          0.5603216150129053
+        ],
+        "worst_auc_mean": 0.5661732956199422,
+        "worst_auc_std": 0.006600142231741188,
+        "worst_auc_per_seed": [
+          0.5733276407459877,
+          0.5648706311009335,
+          0.5603216150129053
+        ],
+        "g0_pauc_low_fpr_mean": 0.05111037797486206,
+        "g0_pauc_low_fpr_std": 0.006224505238611944,
+        "g0_pauc_low_fpr_per_seed": [
+          0.05827301131401735,
+          0.04804576063963982,
+          0.047012361970929
+        ],
+        "worst_pauc_low_fpr_mean": 0.05111037797486206,
+        "worst_pauc_low_fpr_std": 0.006224505238611944,
+        "worst_pauc_low_fpr_per_seed": [
+          0.05827301131401735,
+          0.04804576063963982,
+          0.047012361970929
+        ],
+        "oracle_p_mean": 0.04955947136563876,
+        "oracle_p_std": 0.0,
+        "oracle_p_per_seed": [
+          0.04955947136563876,
+          0.04955947136563876,
+          0.04955947136563876
+        ],
+        "oracle_fnr_mean": 0.9555800293685758,
+        "oracle_fnr_std": 0.00565154343551418,
+        "oracle_fnr_per_seed": [
+          0.9493392070484582,
+          0.960352422907489,
+          0.9570484581497798
+        ],
+        "mean_diff_vs_stage1_oracle_fnr": 0.06534508076358314,
+        "mean_diff_vs_stage1_g0_pauc": -0.05653693389482944
+      },
+      "paired_vs_stage1_oracle_and_pauc": {
+        "oracle_equal_p_fnr": {
+          "diff_point": 0.07048458149779746,
+          "ci95": [
+            0.0438864598801078,
+            0.10277679320126794
+          ],
+          "p_value": 0.0,
+          "se_boot": 0.01436918005013847,
+          "n_boot": 1000
+        },
+        "g0_pauc_low_fpr": {
+          "diff_point": -0.06451464224029185,
+          "ci95": [
+            -0.08861313140512993,
+            -0.04135341225781673
+          ],
+          "p_value": 0.0,
+          "se_boot": 0.01237876113997879,
+          "n_boot": 1000
+        },
+        "g0_full_auc": {
+          "diff_point": -0.07203104077315681,
+          "ci95": [
+            -0.09260708262957658,
+            -0.053040039382007506
+          ],
+          "p_value": 0.0,
+          "se_boot": 0.009705070818656951,
+          "n_boot": 1000
+        }
+      }
+    },
+    "scratch_tail_r8_f15_max_anc0.2": {
+      "name": "scratch_tail_r8_f15_max_anc0.2",
+      "selection": {
+        "selected_lr": 0.01,
+        "best_lr_mean_val_metric": 0.968109339407745,
+        "lr_mean_val_metric": [
+          {
+            "lr": 0.01,
+            "mean_val_metric": 0.968109339407745
+          },
+          {
+            "lr": 0.003,
+            "mean_val_metric": 0.9768413059984814
+          },
+          {
+            "lr": 0.001,
+            "mean_val_metric": 0.9817767653758542
+          }
+        ],
+        "best_epoch_per_seed": [
+          18,
+          10,
+          4
+        ],
+        "epochs_per_seed": [
+          26,
+          18,
+          12
+        ]
+      },
+      "representative_seed": 1,
+      "alphas": {
+        "alpha=0.02": {
+          "worst_fpr_mean": 0.012114537444933923,
+          "worst_fpr_std": 0.002913823029806818,
+          "worst_fpr_per_seed": [
+            0.00881057268722467,
+            0.013215859030837005,
+            0.014317180616740088
+          ],
+          "worst_fnr_mean": 0.9977973568281939,
+          "worst_fnr_std": 0.0011013215859030923,
+          "worst_fnr_per_seed": [
+            0.998898678414097,
+            0.9977973568281938,
+            0.9966960352422908
+          ],
+          "worst_p_plus_q_mean": 1.0099118942731278,
+          "worst_p_plus_q_std": 0.0019075449422563914,
+          "worst_p_plus_q_per_seed": [
+            1.0077092511013217,
+            1.0110132158590308,
+            1.0110132158590308
+          ],
+          "per_group_fnr_mean": [
+            0.9977973568281939,
+            0.8322320117474303,
+            0.8043318649045522,
+            0.8883994126284875
+          ],
+          "mean_diff_vs_stage1_worst_fnr": 0.02496328928046998,
+          "per_seed_diff_vs_stage1_worst_fnr": [
+            0.01651982378854633,
+            0.016519823788546217,
+            0.04185022026431717
+          ],
+          "paired_vs_stage1_deployable": {
+            "point_a": 0.9977973568281938,
+            "point_b": 0.9812775330396476,
+            "diff_point": 0.016519823788546217,
+            "ci95": [
+              0.0010952902519167917,
+              0.03909374599757
+            ],
+            "se_boot": 0.010524803546663712,
+            "p_value": 0.03
+          },
+          "paired_seed": 1
+        },
+        "alpha=0.05": {
+          "worst_fpr_mean": 0.03340675477239354,
+          "worst_fpr_std": 0.0012716966281709837,
+          "worst_fpr_per_seed": [
+            0.034140969162995596,
+            0.034140969162995596,
+            0.031938325991189426
+          ],
+          "worst_fnr_mean": 0.9801762114537445,
+          "worst_fnr_std": 0.006607929515418498,
+          "worst_fnr_per_seed": [
+            0.973568281938326,
+            0.9801762114537445,
+            0.986784140969163
+          ],
+          "worst_p_plus_q_mean": 1.013582966226138,
+          "worst_p_plus_q_std": 0.005543197089038714,
+          "worst_p_plus_q_per_seed": [
+            1.0077092511013217,
+            1.0143171806167401,
+            1.0187224669603525
+          ],
+          "per_group_fnr_mean": [
+            0.9801762114537445,
+            0.619676945668135,
+            0.6703377386196769,
+            0.8124082232011748
+          ],
+          "mean_diff_vs_stage1_worst_fnr": 0.07232011747430256,
+          "per_seed_diff_vs_stage1_worst_fnr": [
+            0.048458149779735726,
+            0.0693832599118942,
+            0.09911894273127753
+          ],
+          "paired_vs_stage1_deployable": {
+            "point_a": 0.9801762114537445,
+            "point_b": 0.9107929515418502,
+            "diff_point": 0.0693832599118942,
+            "ci95": [
+              0.03621971008284512,
+              0.09307730833989791
+            ],
+            "se_boot": 0.014170378864184917,
+            "p_value": 0.0
+          },
+          "paired_seed": 1
+        },
+        "alpha=0.1": {
+          "worst_fpr_mean": 0.07525697503671071,
+          "worst_fpr_std": 0.006262379628939786,
+          "worst_fpr_per_seed": [
+            0.08039647577092511,
+            0.06828193832599119,
+            0.07709251101321586
+          ],
+          "worst_fnr_mean": 0.9519089574155654,
+          "worst_fnr_std": 0.01433129316882756,
+          "worst_fnr_per_seed": [
+            0.9372246696035242,
+            0.9526431718061674,
+            0.9658590308370044
+          ],
+          "worst_p_plus_q_mean": 1.0271659324522762,
+          "worst_p_plus_q_std": 0.013770190406395778,
+          "worst_p_plus_q_per_seed": [
+            1.0176211453744493,
+            1.0209251101321586,
+            1.0429515418502202
+          ],
+          "per_group_fnr_mean": [
+            0.9519089574155654,
+            0.47723935389133626,
+            0.5712187958883995,
+            0.7393538913362702
+          ],
+          "mean_diff_vs_stage1_worst_fnr": 0.1317914831130691,
+          "per_seed_diff_vs_stage1_worst_fnr": [
+            0.09691629955947134,
+            0.13876651982378851,
+            0.1596916299559471
+          ],
+          "paired_vs_stage1_deployable": {
+            "point_a": 0.9526431718061674,
+            "point_b": 0.8138766519823789,
+            "diff_point": 0.13876651982378851,
+            "ci95": [
+              0.09573706595067809,
+              0.17641230384434745
+            ],
+            "se_boot": 0.02016417159898035,
+            "p_value": 0.0
+          },
+          "paired_seed": 1
+        }
+      },
+      "ranking_and_oracle": {
+        "accuracy_mean": 0.6751101321585903,
+        "accuracy_std": 0.0071652057707450745,
+        "accuracy_per_seed": [
+          0.6829570484581498,
+          0.6734581497797357,
+          0.6689151982378855
+        ],
+        "g0_auc_mean": 0.5279595793954214,
+        "g0_auc_std": 0.022694212609166316,
+        "g0_auc_per_seed": [
+          0.5520568514816899,
+          0.5248282520522424,
+          0.5069936346523317
+        ],
+        "worst_auc_mean": 0.5279595793954214,
+        "worst_auc_std": 0.022694212609166316,
+        "worst_auc_per_seed": [
+          0.5520568514816899,
+          0.5248282520522424,
+          0.5069936346523317
+        ],
+        "g0_pauc_low_fpr_mean": 0.0313464262842283,
+        "g0_pauc_low_fpr_std": 0.007743598234170682,
+        "g0_pauc_low_fpr_per_seed": [
+          0.036125288672398066,
+          0.035501853325311965,
+          0.022412136854974868
+        ],
+        "worst_pauc_low_fpr_mean": 0.0313464262842283,
+        "worst_pauc_low_fpr_std": 0.007743598234170682,
+        "worst_pauc_low_fpr_per_seed": [
+          0.036125288672398066,
+          0.035501853325311965,
+          0.022412136854974868
+        ],
+        "oracle_p_mean": 0.04955947136563876,
+        "oracle_p_std": 0.0,
+        "oracle_p_per_seed": [
+          0.04955947136563876,
+          0.04955947136563876,
+          0.04955947136563876
+        ],
+        "oracle_fnr_mean": 0.9717327459618209,
+        "oracle_fnr_std": 0.008266028083111415,
+        "oracle_fnr_per_seed": [
+          0.9669603524229075,
+          0.9669603524229075,
+          0.9812775330396476
+        ],
+        "mean_diff_vs_stage1_oracle_fnr": 0.08149779735682827,
+        "mean_diff_vs_stage1_g0_pauc": -0.07630088558546319
+      },
+      "paired_vs_stage1_oracle_and_pauc": {
+        "oracle_equal_p_fnr": {
+          "diff_point": 0.08039647577092512,
+          "ci95": [
+            0.051848184818481816,
+            0.11712877926470161
+          ],
+          "p_value": 0.0,
+          "se_boot": 0.016533904852475193,
+          "n_boot": 1000
+        },
+        "g0_pauc_low_fpr": {
+          "diff_point": -0.07480253837644821,
+          "ci95": [
+            -0.101243006014091,
+            -0.05213186029617102
+          ],
+          "p_value": 0.0,
+          "se_boot": 0.01281745924212353,
+          "n_boot": 1000
+        },
+        "g0_full_auc": {
+          "diff_point": -0.10890590735314098,
+          "ci95": [
+            -0.12980446079556998,
+            -0.08806113453432922
+          ],
+          "p_value": 0.0,
+          "se_boot": 0.010720824126566175,
+          "n_boot": 1000
+        }
+      }
+    },
+    "scratch_tail_r8_f15_mean_anc0.0": {
+      "name": "scratch_tail_r8_f15_mean_anc0.0",
+      "selection": {
+        "selected_lr": 0.01,
+        "best_lr_mean_val_metric": 0.9703872437357631,
+        "lr_mean_val_metric": [
+          {
+            "lr": 0.01,
+            "mean_val_metric": 0.9703872437357631
+          },
+          {
+            "lr": 0.003,
+            "mean_val_metric": 0.9760820045558086
+          },
+          {
+            "lr": 0.001,
+            "mean_val_metric": 0.9810174639331816
+          }
+        ],
+        "best_epoch_per_seed": [
+          17,
+          4,
+          8
+        ],
+        "epochs_per_seed": [
+          25,
+          12,
+          16
+        ]
+      },
+      "representative_seed": 2,
+      "alphas": {
+        "alpha=0.02": {
+          "worst_fpr_mean": 0.011380323054331865,
+          "worst_fpr_std": 0.0035402535833307467,
+          "worst_fpr_per_seed": [
+            0.00881057268722467,
+            0.015418502202643172,
+            0.009911894273127754
+          ],
+          "worst_fnr_mean": 0.9974302496328927,
+          "worst_fnr_std": 0.0006358483140854639,
+          "worst_fnr_per_seed": [
+            0.9966960352422908,
+            0.9977973568281938,
+            0.9977973568281938
+          ],
+          "worst_p_plus_q_mean": 1.0088105726872245,
+          "worst_p_plus_q_std": 0.003970871448748841,
+          "worst_p_plus_q_per_seed": [
+            1.0055066079295154,
+            1.0132158590308369,
+            1.0077092511013215
+          ],
+          "per_group_fnr_mean": [
+            0.9974302496328927,
+            0.8546255506607929,
+            0.7977239353891337,
+            0.8983113069016153
+          ],
+          "mean_diff_vs_stage1_worst_fnr": 0.024596182085168783,
+          "per_seed_diff_vs_stage1_worst_fnr": [
+            0.014317180616740144,
+            0.016519823788546217,
+            0.04295154185022021
+          ],
+          "paired_vs_stage1_deployable": {
+            "point_a": 0.9977973568281938,
+            "point_b": 0.9548458149779736,
+            "diff_point": 0.04295154185022021,
+            "ci95": [
+              0.0045298832138483845,
+              0.053255276469562234
+            ],
+            "se_boot": 0.014055904784368717,
+            "p_value": 0.006
+          },
+          "paired_seed": 2
+        },
+        "alpha=0.05": {
+          "worst_fpr_mean": 0.03267254038179149,
+          "worst_fpr_std": 0.007496541063385514,
+          "worst_fpr_per_seed": [
+            0.03854625550660793,
+            0.024229074889867842,
+            0.03524229074889868
+          ],
+          "worst_fnr_mean": 0.987151248164464,
+          "worst_fnr_std": 0.007332960482906799,
+          "worst_fnr_per_seed": [
+            0.9823788546255506,
+            0.9955947136563876,
+            0.9834801762114538
+          ],
+          "worst_p_plus_q_mean": 1.0198237885462555,
+          "worst_p_plus_q_std": 0.0011013215859030367,
+          "worst_p_plus_q_per_seed": [
+            1.0209251101321586,
+            1.0198237885462555,
+            1.0187224669603525
+          ],
+          "per_group_fnr_mean": [
+            0.987151248164464,
+            0.6428046989720998,
+            0.6516152716593244,
+            0.8201174743024963
+          ],
+          "mean_diff_vs_stage1_worst_fnr": 0.07929515418502209,
+          "per_seed_diff_vs_stage1_worst_fnr": [
+            0.05726872246696035,
+            0.08480176211453738,
+            0.0958149779735683
+          ],
+          "paired_vs_stage1_deployable": {
+            "point_a": 0.9834801762114538,
+            "point_b": 0.8876651982378855,
+            "diff_point": 0.0958149779735683,
+            "ci95": [
+              0.06589057711950971,
+              0.11670926327676906
+            ],
+            "se_boot": 0.013032975466587727,
+            "p_value": 0.0
+          },
+          "paired_seed": 2
+        },
+        "alpha=0.1": {
+          "worst_fpr_mean": 0.06754772393538915,
+          "worst_fpr_std": 0.008411482553149484,
+          "worst_fpr_per_seed": [
+            0.07488986784140969,
+            0.05837004405286344,
+            0.06938325991189427
+          ],
+          "worst_fnr_mean": 0.9588839941262849,
+          "worst_fnr_std": 0.017563691209846813,
+          "worst_fnr_per_seed": [
+            0.9504405286343612,
+            0.9790748898678414,
+            0.947136563876652
+          ],
+          "worst_p_plus_q_mean": 1.026431718061674,
+          "worst_p_plus_q_std": 0.010505938341596313,
+          "worst_p_plus_q_per_seed": [
+            1.025330396475771,
+            1.0374449339207048,
+            1.0165198237885462
+          ],
+          "per_group_fnr_mean": [
+            0.9588839941262849,
+            0.4853157121879588,
+            0.5591042584434655,
+            0.762848751835536
+          ],
+          "mean_diff_vs_stage1_worst_fnr": 0.13876651982378863,
+          "per_seed_diff_vs_stage1_worst_fnr": [
+            0.11013215859030834,
+            0.1651982378854625,
+            0.1409691629955947
+          ],
+          "paired_vs_stage1_deployable": {
+            "point_a": 0.947136563876652,
+            "point_b": 0.8061674008810573,
+            "diff_point": 0.1409691629955947,
+            "ci95": [
+              0.1067175266195337,
+              0.17196350336410576
+            ],
+            "se_boot": 0.01697887132754886,
+            "p_value": 0.0
+          },
+          "paired_seed": 2
+        }
+      },
+      "ranking_and_oracle": {
+        "accuracy_mean": 0.6811674008810572,
+        "accuracy_std": 0.003650075325870843,
+        "accuracy_per_seed": [
+          0.6771751101321586,
+          0.6819933920704846,
+          0.6843337004405287
+        ],
+        "g0_auc_mean": 0.5333548018268031,
+        "g0_auc_std": 0.009362296725628532,
+        "g0_auc_per_seed": [
+          0.5396130091792971,
+          0.5225916474218402,
+          0.5378597488792718
+        ],
+        "worst_auc_mean": 0.5333548018268031,
+        "worst_auc_std": 0.009362296725628532,
+        "worst_auc_per_seed": [
+          0.5396130091792971,
+          0.5225916474218402,
+          0.5378597488792718
+        ],
+        "g0_pauc_low_fpr_mean": 0.030895224048594003,
+        "g0_pauc_low_fpr_std": 0.010627956728914605,
+        "g0_pauc_low_fpr_per_seed": [
+          0.039351627239030455,
+          0.018965048807467647,
+          0.034368996099283906
+        ],
+        "worst_pauc_low_fpr_mean": 0.030895224048594003,
+        "worst_pauc_low_fpr_std": 0.010627956728914605,
+        "worst_pauc_low_fpr_per_seed": [
+          0.039351627239030455,
+          0.018965048807467647,
+          0.034368996099283906
+        ],
+        "oracle_p_mean": 0.04955947136563876,
+        "oracle_p_std": 0.0,
+        "oracle_p_per_seed": [
+          0.04955947136563876,
+          0.04955947136563876,
+          0.04955947136563876
+        ],
+        "oracle_fnr_mean": 0.9765051395007341,
+        "oracle_fnr_std": 0.0069943314549404225,
+        "oracle_fnr_per_seed": [
+          0.9724669603524229,
+          0.9845814977973568,
+          0.9724669603524229
+        ],
+        "mean_diff_vs_stage1_oracle_fnr": 0.0862701908957415,
+        "mean_diff_vs_stage1_g0_pauc": -0.07675208782109749
+      },
+      "paired_vs_stage1_oracle_and_pauc": {
+        "oracle_equal_p_fnr": {
+          "diff_point": 0.08590308370044053,
+          "ci95": [
+            0.05983739182431822,
+            0.11407704791757059
+          ],
+          "p_value": 0.0,
+          "se_boot": 0.014094735182925647,
+          "n_boot": 1000
+        },
+        "g0_pauc_low_fpr": {
+          "diff_point": -0.07715800811193696,
+          "ci95": [
+            -0.10270862700283352,
+            -0.05381123508922677
+          ],
+          "p_value": 0.0,
+          "se_boot": 0.01308588394687151,
+          "n_boot": 1000
+        },
+        "g0_full_auc": {
+          "diff_point": -0.09449290690679035,
+          "ci95": [
+            -0.1173271968950142,
+            -0.07334900690566064
+          ],
+          "p_value": 0.0,
+          "se_boot": 0.010818665840497076,
+          "n_boot": 1000
+        }
+      }
+    },
+    "scratch_tail_r32_f15_mean_anc0.2": {
+      "name": "scratch_tail_r32_f15_mean_anc0.2",
+      "selection": {
+        "selected_lr": 0.01,
+        "best_lr_mean_val_metric": 0.9301442672741077,
+        "lr_mean_val_metric": [
+          {
+            "lr": 0.01,
+            "mean_val_metric": 0.9301442672741077
+          },
+          {
+            "lr": 0.003,
+            "mean_val_metric": 0.9506454062262718
+          },
+          {
+            "lr": 0.001,
+            "mean_val_metric": 0.9715261958997722
+          }
+        ],
+        "best_epoch_per_seed": [
+          33,
+          33,
+          21
+        ],
+        "epochs_per_seed": [
+          41,
+          41,
+          29
+        ]
+      },
+      "representative_seed": 2,
+      "alphas": {
+        "alpha=0.02": {
+          "worst_fpr_mean": 0.012848751835535977,
+          "worst_fpr_std": 0.003364593021259794,
+          "worst_fpr_per_seed": [
+            0.012114537444933921,
+            0.016519823788546256,
+            0.009911894273127754
+          ],
+          "worst_fnr_mean": 0.9845814977973569,
+          "worst_fnr_std": 0.0011013215859030923,
+          "worst_fnr_per_seed": [
+            0.98568281938326,
+            0.9834801762114538,
+            0.9845814977973568
+          ],
+          "worst_p_plus_q_mean": 0.997430249632893,
+          "worst_p_plus_q_std": 0.002771598544519364,
+          "worst_p_plus_q_per_seed": [
+            0.9977973568281939,
+            1.0,
+            0.9944933920704846
+          ],
+          "per_group_fnr_mean": [
+            0.9845814977973569,
+            0.8869309838472835,
+            0.868942731277533,
+            0.9280469897209986
+          ],
+          "mean_diff_vs_stage1_worst_fnr": 0.013582966226138082,
+          "per_seed_diff_vs_stage1_worst_fnr": [
+            0.01541850220264318,
+            0.01211453744493396,
+            0.013215859030836996
+          ],
+          "paired_vs_stage1_deployable": {
+            "point_a": 0.9845814977973568,
+            "point_b": 0.9713656387665198,
+            "diff_point": 0.013215859030836996,
+            "ci95": [
+              -0.009989178690344066,
+              0.03584144682678885
+            ],
+            "se_boot": 0.012331716214482617,
+            "p_value": 0.424
+          },
+          "paired_seed": 2
+        },
+        "alpha=0.05": {
+          "worst_fpr_mean": 0.03487518355359765,
+          "worst_fpr_std": 0.005543197089038728,
+          "worst_fpr_per_seed": [
+            0.02973568281938326,
+            0.040748898678414094,
+            0.034140969162995596
+          ],
+          "worst_fnr_mean": 0.9515418502202643,
+          "worst_fnr_std": 0.0116552921192273,
+          "worst_fnr_per_seed": [
+            0.960352422907489,
+            0.9383259911894273,
+            0.9559471365638766
+          ],
+          "worst_p_plus_q_mean": 0.9864170337738619,
+          "worst_p_plus_q_std": 0.006358483140854894,
+          "worst_p_plus_q_per_seed": [
+            0.9900881057268722,
+            0.9790748898678414,
+            0.9900881057268722
+          ],
+          "per_group_fnr_mean": [
+            0.9515418502202643,
+            0.7492657856093979,
+            0.7657856093979442,
+            0.8616005873715125
+          ],
+          "mean_diff_vs_stage1_worst_fnr": 0.055433186490455144,
+          "per_seed_diff_vs_stage1_worst_fnr": [
+            0.06497797356828194,
+            0.0319383259911894,
+            0.06938325991189431
+          ],
+          "paired_vs_stage1_deployable": {
+            "point_a": 0.9559471365638766,
+            "point_b": 0.8865638766519823,
+            "diff_point": 0.06938325991189431,
+            "ci95": [
+              0.02931596091205213,
+              0.09284551040047372
+            ],
+            "se_boot": 0.01570448367964818,
+            "p_value": 0.0
+          },
+          "paired_seed": 2
+        },
+        "alpha=0.1": {
+          "worst_fpr_mean": 0.07745961820851689,
+          "worst_fpr_std": 0.00543269037700027,
+          "worst_fpr_per_seed": [
+            0.07378854625550661,
+            0.08370044052863436,
+            0.07488986784140969
+          ],
+          "worst_fnr_mean": 0.8898678414096916,
+          "worst_fnr_std": 0.015260359538051773,
+          "worst_fnr_per_seed": [
+            0.9074889867841409,
+            0.8810572687224669,
+            0.8810572687224669
+          ],
+          "worst_p_plus_q_mean": 0.9673274596182084,
+          "worst_p_plus_q_std": 0.012859236334902305,
+          "worst_p_plus_q_per_seed": [
+            0.9812775330396475,
+            0.9647577092511013,
+            0.9559471365638766
+          ],
+          "per_group_fnr_mean": [
+            0.8898678414096916,
+            0.5818649045521292,
+            0.6244493392070485,
+            0.774596182085169
+          ],
+          "mean_diff_vs_stage1_worst_fnr": 0.0881057268722466,
+          "per_seed_diff_vs_stage1_worst_fnr": [
+            0.11674008810572678,
+            0.07378854625550657,
+            0.07378854625550657
+          ],
+          "paired_vs_stage1_deployable": {
+            "point_a": 0.8810572687224669,
+            "point_b": 0.8072687224669604,
+            "diff_point": 0.07378854625550657,
+            "ci95": [
+              0.03088027243490626,
+              0.1064306916529576
+            ],
+            "se_boot": 0.019666289819214734,
+            "p_value": 0.0
+          },
+          "paired_seed": 2
+        }
+      },
+      "ranking_and_oracle": {
+        "accuracy_mean": 0.6680433186490454,
+        "accuracy_std": 0.009148609429325917,
+        "accuracy_per_seed": [
+          0.6651982378854625,
+          0.6606552863436124,
+          0.6782764317180616
+        ],
+        "g0_auc_mean": 0.5763944817481418,
+        "g0_auc_std": 0.003953808263821186,
+        "g0_auc_per_seed": [
+          0.5718600205709407,
+          0.5791217081643346,
+          0.5782017165091502
+        ],
+        "worst_auc_mean": 0.5763944817481418,
+        "worst_auc_std": 0.003953808263821186,
+        "worst_auc_per_seed": [
+          0.5718600205709407,
+          0.5791217081643346,
+          0.5782017165091502
+        ],
+        "g0_pauc_low_fpr_mean": 0.07368989630434643,
+        "g0_pauc_low_fpr_std": 0.010262617157244398,
+        "g0_pauc_low_fpr_per_seed": [
+          0.06859729472724098,
+          0.06696957053309788,
+          0.08550282365270043
+        ],
+        "worst_pauc_low_fpr_mean": 0.07368989630434643,
+        "worst_pauc_low_fpr_std": 0.010262617157244398,
+        "worst_pauc_low_fpr_per_seed": [
+          0.06859729472724098,
+          0.06696957053309788,
+          0.08550282365270043
+        ],
+        "oracle_p_mean": 0.04955947136563876,
+        "oracle_p_std": 0.0,
+        "oracle_p_per_seed": [
+          0.04955947136563876,
+          0.04955947136563876,
+          0.04955947136563876
+        ],
+        "oracle_fnr_mean": 0.9331864904552128,
+        "oracle_fnr_std": 0.001682296510629886,
+        "oracle_fnr_per_seed": [
+          0.9328193832599119,
+          0.9350220264317181,
+          0.9317180616740088
+        ],
+        "mean_diff_vs_stage1_oracle_fnr": 0.07415565345080743,
+        "mean_diff_vs_stage1_g0_pauc": -0.059160052268301996
+      },
+      "paired_vs_stage1_oracle_and_pauc": {
+        "oracle_equal_p_fnr": {
+          "diff_point": 0.07268722466960353,
+          "ci95": [
+            0.01554793028322439,
+            0.10448708444532312
+          ],
+          "p_value": 0.004,
+          "se_boot": 0.023343034998742414,
+          "n_boot": 1000
+        },
+        "g0_pauc_low_fpr": {
+          "diff_point": -0.04188175590444215,
+          "ci95": [
+            -0.06911093395448589,
+            -0.014055714635061568
+          ],
+          "p_value": 0.006,
+          "se_boot": 0.013722666872989673,
+          "n_boot": 1000
+        },
+        "g0_full_auc": {
+          "diff_point": -0.07613491917172854,
+          "ci95": [
+            -0.09793027915515687,
+            -0.05388083358356611
+          ],
+          "p_value": 0.0,
+          "se_boot": 0.011076353534002199,
+          "n_boot": 1000
+        }
+      }
+    },
+    "scratch_tail_r32_f15_max_anc0.2": {
+      "name": "scratch_tail_r32_f15_max_anc0.2",
+      "selection": {
+        "selected_lr": 0.01,
+        "best_lr_mean_val_metric": 0.9384965831435079,
+        "lr_mean_val_metric": [
+          {
+            "lr": 0.01,
+            "mean_val_metric": 0.9384965831435079
+          },
+          {
+            "lr": 0.003,
+            "mean_val_metric": 0.9665907365223995
+          },
+          {
+            "lr": 0.001,
+            "mean_val_metric": 0.9776006074411541
+          }
+        ],
+        "best_epoch_per_seed": [
+          27,
+          22,
+          24
+        ],
+        "epochs_per_seed": [
+          35,
+          30,
+          32
+        ]
+      },
+      "representative_seed": 2,
+      "alphas": {
+        "alpha=0.02": {
+          "worst_fpr_mean": 0.007709251101321586,
+          "worst_fpr_std": 0.001101321585903084,
+          "worst_fpr_per_seed": [
+            0.007709251101321586,
+            0.006607929515418502,
+            0.00881057268722467
+          ],
+          "worst_fnr_mean": 0.9937591776798825,
+          "worst_fnr_std": 0.0012716966281709917,
+          "worst_fnr_per_seed": [
+            0.9944933920704846,
+            0.9944933920704846,
+            0.9922907488986784
+          ],
+          "worst_p_plus_q_mean": 1.0014684287812041,
+          "worst_p_plus_q_std": 0.0006358483140854639,
+          "worst_p_plus_q_per_seed": [
+            1.002202643171806,
+            1.001101321585903,
+            1.001101321585903
+          ],
+          "per_group_fnr_mean": [
+            0.9937591776798825,
+            0.8733480176211454,
+            0.855726872246696,
+            0.9067547723935389
+          ],
+          "mean_diff_vs_stage1_worst_fnr": 0.022760646108663685,
+          "per_seed_diff_vs_stage1_worst_fnr": [
+            0.024229074889867808,
+            0.02312775330396477,
+            0.020925110132158586
+          ],
+          "paired_vs_stage1_deployable": {
+            "point_a": 0.9922907488986784,
+            "point_b": 0.9713656387665198,
+            "diff_point": 0.020925110132158586,
+            "ci95": [
+              0.0,
+              0.041261308092461785
+            ],
+            "se_boot": 0.011216923286549793,
+            "p_value": 0.062
+          },
+          "paired_seed": 2
+        },
+        "alpha=0.05": {
+          "worst_fpr_mean": 0.03230543318649045,
+          "worst_fpr_std": 0.002771598544519367,
+          "worst_fpr_per_seed": [
+            0.031938325991189426,
+            0.03524229074889868,
+            0.02973568281938326
+          ],
+          "worst_fnr_mean": 0.9607195301027901,
+          "worst_fnr_std": 0.0016822965106299344,
+          "worst_fnr_per_seed": [
+            0.9625550660792952,
+            0.9592511013215859,
+            0.960352422907489
+          ],
+          "worst_p_plus_q_mean": 0.9930249632892805,
+          "worst_p_plus_q_std": 0.0025433932563419834,
+          "worst_p_plus_q_per_seed": [
+            0.9944933920704846,
+            0.9944933920704846,
+            0.9900881057268722
+          ],
+          "per_group_fnr_mean": [
+            0.9607195301027901,
+            0.6883259911894273,
+            0.7184287812041116,
+            0.828928046989721
+          ],
+          "mean_diff_vs_stage1_worst_fnr": 0.06461086637298097,
+          "per_seed_diff_vs_stage1_worst_fnr": [
+            0.06718061674008813,
+            0.052863436123347984,
+            0.07378854625550668
+          ],
+          "paired_vs_stage1_deployable": {
+            "point_a": 0.960352422907489,
+            "point_b": 0.8865638766519823,
+            "diff_point": 0.07378854625550668,
+            "ci95": [
+              0.03601664156774741,
+              0.09865237234134158
+            ],
+            "se_boot": 0.016037879336249766,
+            "p_value": 0.0
+          },
+          "paired_seed": 2
+        },
+        "alpha=0.1": {
+          "worst_fpr_mean": 0.07745961820851689,
+          "worst_fpr_std": 0.0033645930212597916,
+          "worst_fpr_per_seed": [
+            0.08039647577092511,
+            0.07378854625550661,
+            0.07819383259911894
+          ],
+          "worst_fnr_mean": 0.9115271659324522,
+          "worst_fnr_std": 0.021308035038078446,
+          "worst_fnr_per_seed": [
+            0.8986784140969163,
+            0.9361233480176211,
+            0.8997797356828194
+          ],
+          "worst_p_plus_q_mean": 0.9889867841409692,
+          "worst_p_plus_q_std": 0.018130041446205204,
+          "worst_p_plus_q_per_seed": [
+            0.9790748898678414,
+            1.0099118942731278,
+            0.9779735682819384
+          ],
+          "per_group_fnr_mean": [
+            0.9115271659324522,
+            0.5293685756240822,
+            0.6009544787077826,
+            0.7422907488986784
+          ],
+          "mean_diff_vs_stage1_worst_fnr": 0.10976505139500725,
+          "per_seed_diff_vs_stage1_worst_fnr": [
+            0.10792951541850215,
+            0.12885462555066074,
+            0.09251101321585908
+          ],
+          "paired_vs_stage1_deployable": {
+            "point_a": 0.8997797356828194,
+            "point_b": 0.8072687224669604,
+            "diff_point": 0.09251101321585908,
+            "ci95": [
+              0.05817554490922135,
+              0.13257327934560711
+            ],
+            "se_boot": 0.019358046757591573,
+            "p_value": 0.0
+          },
+          "paired_seed": 2
+        }
+      },
+      "ranking_and_oracle": {
+        "accuracy_mean": 0.6712555066079297,
+        "accuracy_std": 0.005449525168747095,
+        "accuracy_per_seed": [
+          0.6716685022026432,
+          0.6764867841409692,
+          0.6656112334801763
+        ],
+        "g0_auc_mean": 0.5555649892940545,
+        "g0_auc_std": 0.007670385509815198,
+        "g0_auc_per_seed": [
+          0.5556973985522715,
+          0.5631683129888024,
+          0.5478292563410895
+        ],
+        "worst_auc_mean": 0.5555649892940545,
+        "worst_auc_std": 0.007670385509815198,
+        "worst_auc_per_seed": [
+          0.5556973985522715,
+          0.5631683129888024,
+          0.5478292563410895
+        ],
+        "g0_pauc_low_fpr_mean": 0.05884712168552336,
+        "g0_pauc_low_fpr_std": 0.01091744564076747,
+        "g0_pauc_low_fpr_per_seed": [
+          0.0662685089949349,
+          0.04631130043276602,
+          0.06396155562886918
+        ],
+        "worst_pauc_low_fpr_mean": 0.05884712168552336,
+        "worst_pauc_low_fpr_std": 0.01091744564076747,
+        "worst_pauc_low_fpr_per_seed": [
+          0.0662685089949349,
+          0.04631130043276602,
+          0.06396155562886918
+        ],
+        "oracle_p_mean": 0.04955947136563876,
+        "oracle_p_std": 0.0,
+        "oracle_p_per_seed": [
+          0.04955947136563876,
+          0.04955947136563876,
+          0.04955947136563876
+        ],
+        "oracle_fnr_mean": 0.9401615271659325,
+        "oracle_fnr_std": 0.011303086871028406,
+        "oracle_fnr_per_seed": [
+          0.9306167400881057,
+          0.9526431718061674,
+          0.9372246696035242
+        ],
+        "mean_diff_vs_stage1_oracle_fnr": 0.08113069016152707,
+        "mean_diff_vs_stage1_g0_pauc": -0.07400282688712506
+      },
+      "paired_vs_stage1_oracle_and_pauc": {
+        "oracle_equal_p_fnr": {
+          "diff_point": 0.07819383259911894,
+          "ci95": [
+            0.032822757111597434,
+            0.10901414528208528
+          ],
+          "p_value": 0.0,
+          "se_boot": 0.019822175055672825,
+          "n_boot": 1000
+        },
+        "g0_pauc_low_fpr": {
+          "diff_point": -0.0634230239282734,
+          "ci95": [
+            -0.09055781492454629,
+            -0.03816220623153439
+          ],
+          "p_value": 0.0,
+          "se_boot": 0.013755575253441102,
+          "n_boot": 1000
+        },
+        "g0_full_auc": {
+          "diff_point": -0.10650737933978927,
+          "ci95": [
+            -0.12830034648878086,
+            -0.08378954766674586
+          ],
+          "p_value": 0.0,
+          "se_boot": 0.011594166345558599,
+          "n_boot": 1000
+        }
+      }
+    }
+  },
+  "stage2_overfit_diagnostic": [
+    {
+      "lr": 0.001,
+      "init_val_metric": 0.908883826879271,
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 1.3451130986213684,
+          "val_metric": 0.9214123006833713
+        },
+        {
+          "epoch": 2,
+          "train_loss": 1.2771496027708054,
+          "val_metric": 0.9362186788154897
+        },
+        {
+          "epoch": 3,
+          "train_loss": 1.2388315796852112,
+          "val_metric": 0.9464692482915718
+        },
+        {
+          "epoch": 4,
+          "train_loss": 1.2151036858558655,
+          "val_metric": 0.94874715261959
+        },
+        {
+          "epoch": 5,
+          "train_loss": 1.199483409523964,
+          "val_metric": 0.9567198177676538
+        },
+        {
+          "epoch": 6,
+          "train_loss": 1.1879248023033142,
+          "val_metric": 0.9646924829157175
+        },
+        {
+          "epoch": 7,
+          "train_loss": 1.1798006445169449,
+          "val_metric": 0.9646924829157175
+        },
+        {
+          "epoch": 8,
+          "train_loss": 1.1732190251350403,
+          "val_metric": 0.9646924829157175
+        },
+        {
+          "epoch": 9,
+          "train_loss": 1.1679483950138092,
+          "val_metric": 0.9681093394077449
+        },
+        {
+          "epoch": 10,
+          "train_loss": 1.1635653227567673,
+          "val_metric": 0.9669703872437357
+        },
+        {
+          "epoch": 11,
+          "train_loss": 1.1590108126401901,
+          "val_metric": 0.9681093394077449
+        },
+        {
+          "epoch": 12,
+          "train_loss": 1.1559503823518753,
+          "val_metric": 0.9669703872437357
+        },
+        {
+          "epoch": 13,
+          "train_loss": 1.1520663648843765,
+          "val_metric": 0.9715261958997722
+        },
+        {
+          "epoch": 14,
+          "train_loss": 1.1496858298778534,
+          "val_metric": 0.9726651480637813
+        },
+        {
+          "epoch": 15,
+          "train_loss": 1.1465533077716827,
+          "val_metric": 0.9715261958997722
+        }
+      ]
+    },
+    {
+      "lr": 0.0003,
+      "init_val_metric": 0.908883826879271,
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 1.3703695833683014,
+          "val_metric": 0.9111617312072893
+        },
+        {
+          "epoch": 2,
+          "train_loss": 1.3396776914596558,
+          "val_metric": 0.9123006833712984
+        },
+        {
+          "epoch": 3,
+          "train_loss": 1.317383587360382,
+          "val_metric": 0.9236902050113895
+        },
+        {
+          "epoch": 4,
+          "train_loss": 1.299041509628296,
+          "val_metric": 0.929384965831435
+        },
+        {
+          "epoch": 5,
+          "train_loss": 1.2834018170833588,
+          "val_metric": 0.9305239179954442
+        },
+        {
+          "epoch": 6,
+          "train_loss": 1.269259512424469,
+          "val_metric": 0.9328018223234624
+        },
+        {
+          "epoch": 7,
+          "train_loss": 1.2579134106636047,
+          "val_metric": 0.9373576309794989
+        },
+        {
+          "epoch": 8,
+          "train_loss": 1.2473403066396713,
+          "val_metric": 0.9396355353075171
+        },
+        {
+          "epoch": 9,
+          "train_loss": 1.2386695742607117,
+          "val_metric": 0.9384965831435079
+        },
+        {
+          "epoch": 10,
+          "train_loss": 1.2311094850301743,
+          "val_metric": 0.9419134396355353
+        },
+        {
+          "epoch": 11,
+          "train_loss": 1.2237701117992401,
+          "val_metric": 0.9430523917995444
+        },
+        {
+          "epoch": 12,
+          "train_loss": 1.2183392196893692,
+          "val_metric": 0.9476082004555809
+        },
+        {
+          "epoch": 13,
+          "train_loss": 1.212404191493988,
+          "val_metric": 0.9464692482915718
+        },
+        {
+          "epoch": 14,
+          "train_loss": 1.2084623724222183,
+          "val_metric": 0.9498861047835991
+        },
+        {
+          "epoch": 15,
+          "train_loss": 1.2036497592926025,
+          "val_metric": 0.9510250569476082
+        }
+      ]
+    },
+    {
+      "lr": 0.0001,
+      "init_val_metric": 0.908883826879271,
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 1.3794755935668945,
+          "val_metric": 0.9134396355353075
+        },
+        {
+          "epoch": 2,
+          "train_loss": 1.3665087968111038,
+          "val_metric": 0.9134396355353075
+        },
+        {
+          "epoch": 3,
+          "train_loss": 1.3571986705064774,
+          "val_metric": 0.9123006833712984
+        },
+        {
+          "epoch": 4,
+          "train_loss": 1.3484810292720795,
+          "val_metric": 0.9123006833712984
+        },
+        {
+          "epoch": 5,
+          "train_loss": 1.3405390083789825,
+          "val_metric": 0.9134396355353075
+        },
+        {
+          "epoch": 6,
+          "train_loss": 1.3320043236017227,
+          "val_metric": 0.9134396355353075
+        },
+        {
+          "epoch": 7,
+          "train_loss": 1.3251938074827194,
+          "val_metric": 0.9145785876993167
+        },
+        {
+          "epoch": 8,
+          "train_loss": 1.3178563863039017,
+          "val_metric": 0.9157175398633257
+        },
+        {
+          "epoch": 9,
+          "train_loss": 1.3114932775497437,
+          "val_metric": 0.9157175398633257
+        },
+        {
+          "epoch": 10,
+          "train_loss": 1.3056776225566864,
+          "val_metric": 0.9191343963553531
+        },
+        {
+          "epoch": 11,
+          "train_loss": 1.2991992384195328,
+          "val_metric": 0.9225512528473804
+        },
+        {
+          "epoch": 12,
+          "train_loss": 1.2949023246765137,
+          "val_metric": 0.928246013667426
+        },
+        {
+          "epoch": 13,
+          "train_loss": 1.2890101671218872,
+          "val_metric": 0.928246013667426
+        },
+        {
+          "epoch": 14,
+          "train_loss": 1.285124123096466,
+          "val_metric": 0.929384965831435
+        },
+        {
+          "epoch": 15,
+          "train_loss": 1.280053973197937,
+          "val_metric": 0.9328018223234624
+        }
+      ]
+    }
+  ],
+  "total_seconds": 268.6372137069702
+}
