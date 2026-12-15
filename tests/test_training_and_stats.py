@@ -20,7 +20,11 @@ from src.stats import (
     mcnemar_clustered,
     worst_group_fpr,
 )
-from src.training import train_lowrank_bilinear, train_lowrank_group_dro
+from src.training import (
+    mine_batch_hard_negatives,
+    train_lowrank_bilinear,
+    train_lowrank_group_dro,
+)
 
 DIM = 16
 N_GROUPS = 4
@@ -313,6 +317,113 @@ class StatsTests(unittest.TestCase):
         self.assertLess(diff_crc["diff_point"], -0.2)
         self.assertTrue(math.isfinite(diff_crc["p_value"]))
         self.assertGreater(diff_crc["se_boot"], 0.0)
+
+
+class HardNegativeMiningTests(unittest.TestCase):
+    def test_mine_excludes_self_same_id_and_near_duplicate(self):
+        # 4 个真配对:
+        # 0: e0; 1: 与 0 几乎重复 (cos=0.9999); 2: 同 image_id=10; 3: 唯一合法高相似负样本 (cos=0.6)
+        fi = torch.tensor(
+            [
+                [1.0, 0.0, 0.0],
+                [0.9999, 0.0141, 0.0],
+                [0.9, 0.4359, 0.0],
+                [0.6, 0.8, 0.0],
+            ],
+            dtype=torch.float32,
+        )
+        fi = fi / fi.norm(dim=-1, keepdim=True)
+        ft = fi.clone()
+        cap_ids = torch.tensor([100, 101, 102, 103], dtype=torch.int64)
+        img_ids = torch.tensor([10, 11, 10, 13], dtype=torch.int64)
+
+        hn_fi, hn_ft = mine_batch_hard_negatives(
+            fi,
+            ft,
+            mode="cosine",
+            topk=1,
+            caption_ids_pos=cap_ids,
+            image_ids_pos=img_ids,
+            exclude_dup_sim=0.995,
+        )
+        self.assertEqual(hn_fi.shape, (4, 3))
+        self.assertEqual(hn_ft.shape, (4, 3))
+        # 对第 0 行: 0(自身)、1(近重复图)、2(同 image_id=10) 全部被屏蔽, 只能选第 3 行图像。
+        self.assertTrue(torch.allclose(hn_fi[0], fi[3], atol=1e-6))
+        self.assertTrue(torch.allclose(hn_ft[0], ft[0], atol=1e-6))
+
+    def test_mine_model_mode_uses_scorer_scores(self):
+        fi = torch.eye(3, dtype=torch.float32)
+        ft = torch.tensor(
+            [
+                [0.9, 0.4, 0.1],
+                [0.1, 0.9, 0.4],
+                [0.4, 0.1, 0.9],
+            ],
+            dtype=torch.float32,
+        )
+        ft = ft / ft.norm(dim=-1, keepdim=True)
+        # 纯余弦下第 0 行最难负样本是图像 1 (cos 0.4 > 0.1)
+        hn_cos, _ = mine_batch_hard_negatives(fi, ft, mode="cosine", topk=1)
+        self.assertTrue(torch.allclose(hn_cos[0], fi[1], atol=1e-6))
+
+        # 人为设置低秩项使 (图像 2, 文本 0) 分数远高于 (图像 1, 文本 0)
+        scorer = LowRankBilinearScorer(dim=3, rank=1)
+        with torch.no_grad():
+            scorer.U.copy_(torch.tensor([[0.0], [0.0], [5.0]]))
+            scorer.V.copy_(torch.tensor([[5.0], [0.0], [0.0]]))
+        hn_mod, _ = mine_batch_hard_negatives(fi, ft, scorer=scorer, mode="model", topk=1)
+        self.assertTrue(torch.allclose(hn_mod[0], fi[2], atol=1e-6))
+
+    def test_mine_topk_handles_sparse_valid_candidates(self):
+        fi = torch.tensor(
+            [
+                [1.0, 0.0],
+                [1.0, 0.0],
+                [0.0, 1.0],
+            ],
+            dtype=torch.float32,
+        )
+        ft = fi.clone()
+        # 第 0、1 行图像完全相同, 各自只剩第 2 行 1 个合法候选, topk=5 不得崩溃也不得选到近重复图。
+        hn_fi, hn_ft = mine_batch_hard_negatives(fi, ft, mode="cosine", topk=5, exclude_dup_sim=0.995)
+        self.assertEqual(hn_fi.shape, (3, 2))
+        self.assertTrue(torch.allclose(hn_fi[0], fi[2], atol=1e-6))
+        self.assertTrue(torch.allclose(hn_fi[1], fi[2], atol=1e-6))
+        self.assertTrue(torch.isfinite(hn_fi).all())
+        self.assertTrue(torch.isfinite(hn_ft).all())
+
+    def test_train_with_hard_negatives_and_zero_weight_equivalence(self):
+        train_clip = make_clip(30, seed=101, prefix="hn-tr")
+        val_clip = make_clip(20, seed=102, prefix="hn-val")
+        # 补上 image_ids 测试编码路径
+        train_clip["image_ids"] = np.array([f"img-{i}" for i in range(len(train_clip["labels"]))])
+        val_clip["image_ids"] = np.array([f"vimg-{i}" for i in range(len(val_clip["labels"]))])
+
+        base_a, val_a = train_lowrank_bilinear(
+            train_clip, val_clip, rank=4, lr=0.01, seed=7, device=DEVICE,
+            batch_size=64, max_epochs=8, patience=4, select_metric="worst_group_fnr",
+        )
+        base_b, val_b = train_lowrank_bilinear(
+            train_clip, val_clip, rank=4, lr=0.01, seed=7, device=DEVICE,
+            batch_size=64, max_epochs=8, patience=4, select_metric="worst_group_fnr",
+            hard_neg_weight=0.0,
+        )
+        self.assertEqual(val_a, val_b)
+        self.assertTrue(torch.equal(base_a.U, base_b.U))
+        self.assertTrue(torch.equal(base_a.V, base_b.V))
+
+        for mode, topk in (("cosine", 1), ("cosine", 3), ("model", 3)):
+            scorer, best_val, history = train_lowrank_bilinear(
+                train_clip, val_clip, rank=4, lr=0.01, seed=7, device=DEVICE,
+                batch_size=64, max_epochs=8, patience=4, select_metric="worst_group_fnr",
+                hard_neg_weight=0.5, hard_neg_mode=mode, hard_neg_topk=topk,
+                return_history=True,
+            )
+            self.assertTrue(math.isfinite(best_val))
+            self.assertGreaterEqual(len(history), 1)
+            self.assertTrue(torch.isfinite(scorer.U).all())
+            self.assertTrue(torch.isfinite(scorer.V).all())
 
 
 if __name__ == "__main__":
