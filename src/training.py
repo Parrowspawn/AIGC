@@ -1,0 +1,295 @@
+"""低秩双线性训练 (S1/S2/S3 共用)。select 集只用于早停/选模, 不参与校准。
+
+S3 增量 (默认参数保持旧调用方式可运行):
+- 正则四臂: none / frobenius (真正矩阵 L2 ||ΔM||_F^2) / factor_l2 (保留 "l2" 兼容别名) / nuclear。
+- select_metric: bce / accuracy / worst_group_auc / worst_group_fnr, 按验证集选模。
+- LogitCalibrationHead (标量缩放 + 偏置): 只进训练损失, 绝不进矩阵正则项。
+- Epoch 0 保底: 训练前先评估初始 U=0 模型, best_state 永不为 None。
+- 非有限 loss (NaN/Inf) 提前中止并回退 best_state。
+- train_lowrank_group_dro: 标准 Group DRO (Sagawa et al., ICLR 2020), q <- q * exp(eta * loss_g)。
+"""
+
+import math
+
+import numpy as np
+import torch
+from sklearn.metrics import roc_auc_score
+
+from src.calibration import calibrate_stratified
+from src.evaluation import best_accuracy_threshold
+from src.lowrank_scorer import LogitCalibrationHead, LowRankBilinearScorer
+
+_IMPROVE_EPS = 1e-5
+_MAXIMIZE_METRICS = frozenset({"accuracy", "worst_group_auc"})
+_SELECT_METRICS = frozenset({"bce", "accuracy", "worst_group_auc", "worst_group_fnr"})
+
+
+def _selection_maximize(select_metric):
+    """该选模指标是否越大越好 (accuracy / worst_group_auc); bce / worst_group_fnr 越小越好。"""
+    if select_metric not in _SELECT_METRICS:
+        raise ValueError(f"未知 select_metric: {select_metric}")
+    return select_metric in _MAXIMIZE_METRICS
+
+
+def _regularization(scorer, reg_type):
+    """矩阵正则项, 全部作用在 ΔM = U V^T 上 (不含 logit head 标量)。
+
+    - "frobenius": 真正的矩阵 L2 ||ΔM||_F^2 = Tr((U^T U)(V^T V));
+    - "factor_l2" (兼容别名 "l2"): ||U||_F^2 + ||V||_F^2。按 Srebro (2005) 变分恒等式
+      inf_{UV^T=M} 1/2 (||U||_F^2 + ||V||_F^2) = ||M||_*, 该因子 L2 在最优值上等价于
+      2 * ||ΔM||_* (即 2 倍核范数), 因此它不是矩阵 Frobenius 范数;
+    - "nuclear": ||ΔM||_*。
+    """
+    if reg_type == "none" or scorer.rank == 0:
+        return scorer.U.sum() * 0.0
+    if reg_type == "frobenius":
+        return scorer.frobenius_norm_sq()
+    if reg_type in ("factor_l2", "l2"):
+        return (scorer.U ** 2).sum() + (scorer.V ** 2).sum()
+    if reg_type == "nuclear":
+        return scorer.nuclear_norm()
+    raise ValueError(f"未知 reg_type: {reg_type}")
+
+
+def _worst_group_fnr_np(scores, threshold, labels, groups, n_groups):
+    """最坏组漏放率: 假配对 (labels=False) 被判真比例的最大值。"""
+    pred = scores > threshold
+    fnrs = []
+    for gid in range(n_groups):
+        mask = (groups == gid) & (~labels)
+        if mask.any():
+            fnrs.append(float(pred[mask].mean()))
+    return max(fnrs) if fnrs else float("nan")
+
+
+def _eval_selection_metric(val_scores_t, val_logits_t, vy, vy_np, val_groups,
+                           select_metric, select_alpha=0.05, n_groups=4):
+    """计算选模指标 (标量); 方向见 _selection_maximize。
+
+    worst_group_fnr 的阈值只用 select 集自身按 level="alpha" 校准, 仅用于早停选模;
+    最终阈值仍由独立 calib 集确定 (见 scripts/run_s3_reg_arms.py), 因此不构成校准泄漏。
+    """
+    maximize = _selection_maximize(select_metric)
+    if select_metric == "bce":
+        value = float(torch.nn.functional.binary_cross_entropy_with_logits(val_logits_t, vy))
+        return value if math.isfinite(value) else float("inf")
+    scores_np = val_scores_t.detach().cpu().numpy().astype(np.float64)
+    if not np.isfinite(scores_np).all():
+        # 发散模型直接判为最差, 保证不会把 NaN/Inf 选成 best_state。
+        return float("-inf") if maximize else float("inf")
+    if select_metric == "accuracy":
+        return float(best_accuracy_threshold(scores_np, vy_np)[1])
+    if val_groups is None:
+        raise ValueError(f"select_metric={select_metric} 需要 select_clip['groups']")
+    groups_np = np.asarray(val_groups).astype(np.int64)
+    if select_metric == "worst_group_auc":
+        aucs = []
+        for gid in range(n_groups):
+            mask = groups_np == gid
+            if not mask.any() or len(np.unique(vy_np[mask])) < 2:
+                continue
+            aucs.append(float(roc_auc_score(vy_np[mask], scores_np[mask])))
+        return min(aucs) if aucs else 0.0
+    threshold, _ = calibrate_stratified(scores_np, vy_np, groups_np, select_alpha, n_groups, level="alpha")
+    fnr = _worst_group_fnr_np(scores_np, threshold, vy_np, groups_np, n_groups)
+    return fnr if math.isfinite(fnr) else float("inf")
+
+
+def _snapshot(module):
+    return {key: value.detach().clone() for key, value in module.state_dict().items()}
+
+
+def _train_lowrank_core(train_clip, select_clip, rank, lr, seed, device,
+                        batch_size=8192, max_epochs=80, patience=8,
+                        reg_type="none", reg_weight=0.0, select_metric="bce",
+                        use_logit_head=True, init_scale=10.0, init_bias=0.30,
+                        select_alpha=0.05, n_groups=4, return_history=False,
+                        dro_step_size=None, group_adjust_c=0.0):
+    """ERM (dro_step_size=None) 与 Group DRO 共用的训练核心。"""
+    torch.manual_seed(seed)
+    np.random.seed(seed)
+
+    fi = torch.from_numpy(np.asarray(train_clip["image_features"], dtype=np.float32)).to(device)
+    ft = torch.from_numpy(np.asarray(train_clip["text_features"], dtype=np.float32)).to(device)
+    y = torch.from_numpy(np.asarray(train_clip["labels"]).astype(np.float32)).to(device)
+    vfi = torch.from_numpy(np.asarray(select_clip["image_features"], dtype=np.float32)).to(device)
+    vft = torch.from_numpy(np.asarray(select_clip["text_features"], dtype=np.float32)).to(device)
+    vy = torch.from_numpy(np.asarray(select_clip["labels"]).astype(np.float32)).to(device)
+    vy_np = np.asarray(select_clip["labels"]).astype(bool)
+    val_groups = select_clip["groups"] if "groups" in select_clip else None
+
+    n = fi.shape[0]
+    use_dro = dro_step_size is not None
+    if use_dro:
+        if "groups" not in train_clip:
+            raise ValueError("Group DRO 需要 train_clip['groups']")
+        train_groups_np = np.asarray(train_clip["groups"]).astype(np.int64)
+        train_groups = torch.from_numpy(train_groups_np).to(device)
+        group_sizes = np.bincount(train_groups_np, minlength=n_groups).astype(np.float64)
+        q_weights = np.full(n_groups, 1.0 / n_groups, dtype=np.float64)
+        loss_fn = torch.nn.BCEWithLogitsLoss(reduction="none")
+    else:
+        q_weights = None
+        loss_fn = torch.nn.BCEWithLogitsLoss()
+
+    scorer = LowRankBilinearScorer(dim=fi.shape[1], rank=rank).to(device)
+    head = None
+    if use_logit_head:
+        head = LogitCalibrationHead(init_scale=init_scale, init_bias=init_bias).to(device)
+    parameters = list(scorer.parameters())
+    if head is not None:
+        parameters += list(head.parameters())
+    optimizer = torch.optim.Adam(parameters, lr=lr)
+    history = []
+
+    def evaluate():
+        scorer.eval()
+        if head is not None:
+            head.eval()
+        with torch.no_grad():
+            scores = scorer(vfi, vft)
+            logits = head(scores) if head is not None else scores
+        return scores, logits
+
+    # Epoch 0 保底: 初始 U=0 (零样本余弦) 也参与选模, 防止第 1 轮过拟合/NaN 后 best_state 为空。
+    maximize = _selection_maximize(select_metric)
+    val_scores_t, val_logits_t = evaluate()
+    best_val = _eval_selection_metric(
+        val_scores_t, val_logits_t, vy, vy_np, val_groups, select_metric, select_alpha, n_groups
+    )
+    best_state = _snapshot(scorer)
+    best_head_state = _snapshot(head) if head is not None else None
+    bad = 0
+
+    for epoch in range(1, max_epochs + 1):
+        scorer.train()
+        if head is not None:
+            head.train()
+        perm = torch.randperm(n, device=device)
+        train_loss_sum = 0.0
+        n_batches = 0
+        aborted = False
+        for start in range(0, n, batch_size):
+            idx = perm[start:start + batch_size]
+            optimizer.zero_grad()
+            scores = scorer(fi[idx], ft[idx])
+            logits = head(scores) if head is not None else scores
+            group_losses = None
+            if use_dro:
+                per_sample = loss_fn(logits, y[idx])
+                batch_groups = train_groups[idx]
+                group_losses = np.full(n_groups, np.nan, dtype=np.float64)
+                objective = torch.zeros((), device=device)
+                for gid in range(n_groups):
+                    mask = batch_groups == gid
+                    if not bool(mask.any()):
+                        continue
+                    group_loss = per_sample[mask].mean()
+                    if group_adjust_c > 0.0:
+                        group_loss = group_loss + group_adjust_c / math.sqrt(float(group_sizes[gid]))
+                    objective = objective + float(q_weights[gid]) * group_loss
+                    group_losses[gid] = float(group_loss.detach())
+                loss = objective
+            else:
+                loss = loss_fn(logits, y[idx])
+            if reg_weight > 0.0:
+                loss = loss + reg_weight * _regularization(scorer, reg_type)
+            if not torch.isfinite(loss):
+                aborted = True
+                break
+            loss.backward()
+            optimizer.step()
+            if use_dro:
+                # q_g <- q_g * exp(eta * group_loss_g), 再归一化; batch 中缺席的组保持原权重。
+                updated = np.where(
+                    np.isnan(group_losses),
+                    q_weights,
+                    q_weights * np.exp(np.clip(dro_step_size * np.nan_to_num(group_losses), -50.0, 50.0)),
+                )
+                q_weights = updated / updated.sum()
+            train_loss_sum += float(loss.detach())
+            n_batches += 1
+        if aborted:
+            break
+
+        val_scores_t, val_logits_t = evaluate()
+        metric = _eval_selection_metric(
+            val_scores_t, val_logits_t, vy, vy_np, val_groups, select_metric, select_alpha, n_groups
+        )
+        with torch.no_grad():
+            delta_fro = float(scorer.frobenius_norm_sq())
+            delta_nuc = float(scorer.nuclear_norm())
+        entry = {
+            "epoch": epoch,
+            "train_loss": train_loss_sum / max(n_batches, 1),
+            "val_metric": float(metric),
+            "delta_fro": delta_fro,
+            "delta_nuc": delta_nuc,
+        }
+        if use_dro:
+            entry["group_weights"] = [float(w) for w in q_weights]
+        if return_history:
+            history.append(entry)
+
+        improved = metric > best_val + _IMPROVE_EPS if maximize else metric < best_val - _IMPROVE_EPS
+        if improved:
+            best_val = metric
+            best_state = _snapshot(scorer)
+            best_head_state = _snapshot(head) if head is not None else None
+            bad = 0
+        else:
+            bad += 1
+            if bad >= patience:
+                break
+
+    scorer.load_state_dict(best_state)
+    if head is not None and best_head_state is not None:
+        head.load_state_dict(best_head_state)
+    scorer.eval()
+    if return_history:
+        return scorer, best_val, history
+    return scorer, best_val
+
+
+def train_lowrank_bilinear(train_clip, select_clip, rank, lr, seed, device,
+                           batch_size=8192, max_epochs=80, patience=8,
+                           reg_type="none", reg_weight=0.0, select_metric="bce",
+                           use_logit_head=True, init_scale=10.0, init_bias=0.30,
+                           select_alpha=0.05, n_groups=4, return_history=False):
+    """ERM 训练低秩双线性打分器。返回 (scorer, best_val) 或 (scorer, best_val, history)。"""
+    return _train_lowrank_core(
+        train_clip, select_clip, rank, lr, seed, device,
+        batch_size=batch_size, max_epochs=max_epochs, patience=patience,
+        reg_type=reg_type, reg_weight=reg_weight, select_metric=select_metric,
+        use_logit_head=use_logit_head, init_scale=init_scale, init_bias=init_bias,
+        select_alpha=select_alpha, n_groups=n_groups, return_history=return_history,
+    )
+
+
+def train_lowrank_group_dro(train_clip, select_clip, rank, lr, seed, device,
+                            batch_size=8192, max_epochs=80, patience=8,
+                            reg_type="none", reg_weight=0.0, select_metric="bce",
+                            use_logit_head=True, init_scale=10.0, init_bias=0.30,
+                            select_alpha=0.05, n_groups=4,
+                            dro_step_size=0.01, group_adjust_c=0.0,
+                            return_history=False):
+    """Group DRO (Sagawa et al., ICLR 2020): 每组平均损失加权 q, 按 exp(eta * loss_g) 更新 q。
+
+    group_adjust_c > 0 时加组调整项 group_adjust_c / sqrt(n_g) (n_g 为该组在 train_clip 的总样本数)。
+    返回 (scorer, best_val) 或 (scorer, best_val, history), history 额外记录 group_weights。
+    """
+    return _train_lowrank_core(
+        train_clip, select_clip, rank, lr, seed, device,
+        batch_size=batch_size, max_epochs=max_epochs, patience=patience,
+        reg_type=reg_type, reg_weight=reg_weight, select_metric=select_metric,
+        use_logit_head=use_logit_head, init_scale=init_scale, init_bias=init_bias,
+        select_alpha=select_alpha, n_groups=n_groups, return_history=return_history,
+        dro_step_size=dro_step_size, group_adjust_c=group_adjust_c,
+    )
+
+
+def score_clip(scorer, clip, device):
+    fi = torch.from_numpy(np.asarray(clip["image_features"], dtype=np.float32)).to(device)
+    ft = torch.from_numpy(np.asarray(clip["text_features"], dtype=np.float32)).to(device)
+    with torch.no_grad():
+        return scorer(fi, ft).cpu().numpy()
