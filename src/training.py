@@ -22,6 +22,89 @@ from src.lowrank_scorer import LogitCalibrationHead, LowRankBilinearScorer
 _IMPROVE_EPS = 1e-5
 _MAXIMIZE_METRICS = frozenset({"accuracy", "worst_group_auc"})
 _SELECT_METRICS = frozenset({"bce", "accuracy", "worst_group_auc", "worst_group_fnr"})
+_HARD_NEG_MODES = frozenset({"cosine", "model"})
+
+
+def _encode_id_tensor(values, device):
+    """将任意类型的配文或图像标识符映射为连续整数张量，供批内去重屏蔽使用。"""
+    _, inverse = np.unique(np.asarray(values), return_inverse=True)
+    return torch.from_numpy(inverse.astype(np.int64)).to(device)
+
+
+def mine_batch_hard_negatives(
+    fi_pos,
+    ft_pos,
+    scorer=None,
+    mode="cosine",
+    topk=1,
+    caption_ids_pos=None,
+    image_ids_pos=None,
+    exclude_dup_sim=0.995,
+    max_pool_size=4096,
+):
+    """在当前训练批次的真配对内部在线挖掘高相似度错误图文对（零外部泄漏）。
+
+    仅在传入的真配对集合 ``(fi_pos, ft_pos)`` 内部匹配每条配文与非自身的最高分图片:
+    - ``mode="cosine"``: 按冻结特征余弦相似度排序，模拟高语义相似检索伪造；
+    - ``mode="model"``: 按当前低秩打分器分数排序，进行动态难负样本挖掘；
+    - 自动屏蔽自身配对、相同配文编号、相同图像编号以及图像余弦相似度 >= ``exclude_dup_sim`` 的近重复图；
+    - ``topk=1`` 取最难负样本，``topk>1`` 在前 ``topk`` 个合法候选中均匀随机抽样以缓解同事件噪声。
+
+    返回 ``(fi_hard, ft_hard)``，形状均为 ``(K, d)``；若无合法候选则返回空张量。
+    """
+    if mode not in _HARD_NEG_MODES:
+        raise ValueError(f"未知 hard_neg_mode: {mode}")
+    if topk < 1:
+        raise ValueError(f"hard_neg_topk 必须 >= 1, 收到 {topk}")
+
+    m = int(fi_pos.shape[0])
+    if m < 2:
+        return fi_pos[:0], ft_pos[:0]
+
+    if max_pool_size is not None and m > max_pool_size:
+        keep = torch.randperm(m, device=fi_pos.device)[:max_pool_size]
+        fi_pos = fi_pos[keep]
+        ft_pos = ft_pos[keep]
+        if caption_ids_pos is not None:
+            caption_ids_pos = caption_ids_pos[keep]
+        if image_ids_pos is not None:
+            image_ids_pos = image_ids_pos[keep]
+        m = int(fi_pos.shape[0])
+
+    with torch.no_grad():
+        sim = ft_pos @ fi_pos.T
+        if mode == "model":
+            if scorer is None:
+                raise ValueError("hard_neg_mode='model' 需要传入 scorer")
+            if scorer.rank > 0:
+                sim = sim + (ft_pos @ scorer.V) @ (fi_pos @ scorer.U).T
+
+        invalid = torch.eye(m, dtype=torch.bool, device=fi_pos.device)
+        if caption_ids_pos is not None:
+            invalid = invalid | (caption_ids_pos[:, None] == caption_ids_pos[None, :])
+        if image_ids_pos is not None:
+            invalid = invalid | (image_ids_pos[:, None] == image_ids_pos[None, :])
+        if exclude_dup_sim is not None and exclude_dup_sim < 1.0:
+            img_sim = fi_pos @ fi_pos.T
+            invalid = invalid | (img_sim >= float(exclude_dup_sim))
+
+        sim = sim.masked_fill(invalid, float("-inf"))
+        valid_rows = torch.isfinite(sim).any(dim=1)
+        if not bool(valid_rows.any()):
+            return fi_pos[:0], ft_pos[:0]
+
+        sim_valid = sim[valid_rows]
+        k = min(int(topk), m - 1)
+        top_vals, top_idx = torch.topk(sim_valid, k=k, dim=1)
+        if k == 1:
+            chosen = top_idx[:, 0]
+        else:
+            n_valid = torch.isfinite(top_vals).sum(dim=1)
+            slot = (torch.rand(n_valid.shape, device=fi_pos.device) * n_valid.float()).long()
+            slot = torch.minimum(slot, n_valid - 1)
+            chosen = top_idx.gather(1, slot.unsqueeze(1)).squeeze(1)
+
+    return fi_pos[chosen], ft_pos[valid_rows]
 
 
 def _selection_maximize(select_metric):
@@ -104,8 +187,16 @@ def _train_lowrank_core(train_clip, select_clip, rank, lr, seed, device,
                         reg_type="none", reg_weight=0.0, select_metric="bce",
                         use_logit_head=True, init_scale=10.0, init_bias=0.30,
                         select_alpha=0.05, n_groups=4, return_history=False,
-                        dro_step_size=None, group_adjust_c=0.0):
+                        dro_step_size=None, group_adjust_c=0.0,
+                        hard_neg_weight=0.0, hard_neg_mode="cosine",
+                        hard_neg_topk=1, hard_neg_exclude_dup_sim=0.995,
+                        hard_neg_pool_size=4096):
     """ERM (dro_step_size=None) 与 Group DRO 共用的训练核心。"""
+    if hard_neg_weight < 0.0:
+        raise ValueError(f"hard_neg_weight 必须 >= 0, 收到 {hard_neg_weight}")
+    if hard_neg_weight > 0.0 and hard_neg_mode not in _HARD_NEG_MODES:
+        raise ValueError(f"未知 hard_neg_mode: {hard_neg_mode}")
+
     torch.manual_seed(seed)
     np.random.seed(seed)
 
@@ -117,6 +208,15 @@ def _train_lowrank_core(train_clip, select_clip, rank, lr, seed, device,
     vy = torch.from_numpy(np.asarray(select_clip["labels"]).astype(np.float32)).to(device)
     vy_np = np.asarray(select_clip["labels"]).astype(bool)
     val_groups = select_clip["groups"] if "groups" in select_clip else None
+
+    use_hard_neg = float(hard_neg_weight) > 0.0
+    train_cap_ids = None
+    train_img_ids = None
+    if use_hard_neg:
+        if "ids" in train_clip:
+            train_cap_ids = _encode_id_tensor(train_clip["ids"], device)
+        if "image_ids" in train_clip:
+            train_img_ids = _encode_id_tensor(train_clip["image_ids"], device)
 
     n = fi.shape[0]
     use_dro = dro_step_size is not None
@@ -192,6 +292,28 @@ def _train_lowrank_core(train_clip, select_clip, rank, lr, seed, device,
                 loss = objective
             else:
                 loss = loss_fn(logits, y[idx])
+            if use_hard_neg:
+                pos_mask = y[idx] > 0.5
+                pos_idx = idx[pos_mask]
+                if pos_idx.numel() >= 2:
+                    hn_fi, hn_ft = mine_batch_hard_negatives(
+                        fi[pos_idx],
+                        ft[pos_idx],
+                        scorer=scorer,
+                        mode=hard_neg_mode,
+                        topk=hard_neg_topk,
+                        caption_ids_pos=train_cap_ids[pos_idx] if train_cap_ids is not None else None,
+                        image_ids_pos=train_img_ids[pos_idx] if train_img_ids is not None else None,
+                        exclude_dup_sim=hard_neg_exclude_dup_sim,
+                        max_pool_size=hard_neg_pool_size,
+                    )
+                    if hn_fi.shape[0] > 0:
+                        hn_scores = scorer(hn_fi, hn_ft)
+                        hn_logits = head(hn_scores) if head is not None else hn_scores
+                        hn_loss = torch.nn.functional.binary_cross_entropy_with_logits(
+                            hn_logits, torch.zeros_like(hn_logits)
+                        )
+                        loss = loss + float(hard_neg_weight) * hn_loss
             if reg_weight > 0.0:
                 loss = loss + reg_weight * _regularization(scorer, reg_type)
             if not torch.isfinite(loss):
@@ -255,7 +377,10 @@ def train_lowrank_bilinear(train_clip, select_clip, rank, lr, seed, device,
                            batch_size=8192, max_epochs=80, patience=8,
                            reg_type="none", reg_weight=0.0, select_metric="bce",
                            use_logit_head=True, init_scale=10.0, init_bias=0.30,
-                           select_alpha=0.05, n_groups=4, return_history=False):
+                           select_alpha=0.05, n_groups=4, return_history=False,
+                           hard_neg_weight=0.0, hard_neg_mode="cosine",
+                           hard_neg_topk=1, hard_neg_exclude_dup_sim=0.995,
+                           hard_neg_pool_size=4096):
     """ERM 训练低秩双线性打分器。返回 (scorer, best_val) 或 (scorer, best_val, history)。"""
     return _train_lowrank_core(
         train_clip, select_clip, rank, lr, seed, device,
@@ -263,6 +388,9 @@ def train_lowrank_bilinear(train_clip, select_clip, rank, lr, seed, device,
         reg_type=reg_type, reg_weight=reg_weight, select_metric=select_metric,
         use_logit_head=use_logit_head, init_scale=init_scale, init_bias=init_bias,
         select_alpha=select_alpha, n_groups=n_groups, return_history=return_history,
+        hard_neg_weight=hard_neg_weight, hard_neg_mode=hard_neg_mode,
+        hard_neg_topk=hard_neg_topk, hard_neg_exclude_dup_sim=hard_neg_exclude_dup_sim,
+        hard_neg_pool_size=hard_neg_pool_size,
     )
 
 
@@ -272,7 +400,10 @@ def train_lowrank_group_dro(train_clip, select_clip, rank, lr, seed, device,
                             use_logit_head=True, init_scale=10.0, init_bias=0.30,
                             select_alpha=0.05, n_groups=4,
                             dro_step_size=0.01, group_adjust_c=0.0,
-                            return_history=False):
+                            return_history=False,
+                            hard_neg_weight=0.0, hard_neg_mode="cosine",
+                            hard_neg_topk=1, hard_neg_exclude_dup_sim=0.995,
+                            hard_neg_pool_size=4096):
     """Group DRO (Sagawa et al., ICLR 2020): 每组平均损失加权 q, 按 exp(eta * loss_g) 更新 q。
 
     group_adjust_c > 0 时加组调整项 group_adjust_c / sqrt(n_g) (n_g 为该组在 train_clip 的总样本数)。
@@ -285,6 +416,9 @@ def train_lowrank_group_dro(train_clip, select_clip, rank, lr, seed, device,
         use_logit_head=use_logit_head, init_scale=init_scale, init_bias=init_bias,
         select_alpha=select_alpha, n_groups=n_groups, return_history=return_history,
         dro_step_size=dro_step_size, group_adjust_c=group_adjust_c,
+        hard_neg_weight=hard_neg_weight, hard_neg_mode=hard_neg_mode,
+        hard_neg_topk=hard_neg_topk, hard_neg_exclude_dup_sim=hard_neg_exclude_dup_sim,
+        hard_neg_pool_size=hard_neg_pool_size,
     )
 
 
