@@ -1,0 +1,11 @@
+{
+  "model_name": "openai/clip-vit-base-patch32",
+  "expected_dim": 512,
+  "max_length": 77,
+  "batch_size": 256,
+  "device": "cuda",
+  "splits": ["train", "val", "test"],
+  "metadata_dir": "data/visualnews_metadata",
+  "annotation_dir": "data/newsclippings/merged_balanced",
+  "output_dir": "data/features/text"
+}
