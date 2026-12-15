@@ -100,3 +100,45 @@ def calibrate_constrained(scores, labels, groups, alpha, n_groups):
     """S1 兼容入口: 委托统一校准, 口径 alpha/G (保持 S1 旧行为)。新代码直接用 calibrate_stratified。"""
     threshold, _ = calibrate_stratified(scores, labels, groups, alpha, n_groups, level="alpha/G")
     return threshold
+
+
+def partial_auc_low_fpr(scores, labels, max_fpr=0.10):
+    """计算低误伤率左端区间 [0, max_fpr] 上的归一化局部曲线下面积 (值域 [0, 1])。
+
+    口径与本课题一致:
+    - 横轴为误伤率 FPR = P(score <= t | labels=True) (真配对被判假比例);
+    - 纵轴为假样本检出率 1 - FNR = P(score <= t | labels=False) (假配对被判假比例);
+    - 对横轴 [0, max_fpr] 做精确梯形积分再除以 max_fpr, 物理意义为该误伤率区间上的平均假样本检出率
+      (完美模型为 1.0, 随机猜测约 0.5 * max_fpr, 越大越好)。
+    """
+    if not (0.0 < max_fpr <= 1.0):
+        raise ValueError(f"max_fpr 必须在 (0, 1] 内, 收到 {max_fpr}")
+    scores = np.asarray(scores, dtype=np.float64).ravel()
+    labels = np.asarray(labels, dtype=bool).ravel()
+    if scores.size != labels.size or scores.size == 0:
+        return float("nan")
+    if not labels.any() or labels.all():
+        return float("nan")
+
+    from sklearn.metrics import roc_curve
+
+    # 令 y_true = (~labels) (假配对为正检出目标), y_score = -scores (得分越低越判假)
+    fpr, tpr, _ = roc_curve(~labels, -scores, drop_intermediate=False)
+    # 截断到 max_fpr 并在截断点做线性插值
+    if fpr[-1] <= max_fpr:
+        area = float(np.trapezoid(tpr, fpr) if hasattr(np, "trapezoid") else np.trapz(tpr, fpr))
+        return float(area / max_fpr)
+
+    stop = int(np.searchsorted(fpr, max_fpr, side="right"))
+    fpr_cut = list(fpr[:stop])
+    tpr_cut = list(tpr[:stop])
+    if fpr_cut[-1] < max_fpr and stop < len(fpr):
+        x0, x1 = fpr[stop - 1], fpr[stop]
+        y0, y1 = tpr[stop - 1], tpr[stop]
+        y_interp = y0 + (y1 - y0) * ((max_fpr - x0) / max(x1 - x0, 1e-15))
+        fpr_cut.append(float(max_fpr))
+        tpr_cut.append(float(y_interp))
+    fpr_arr = np.asarray(fpr_cut, dtype=np.float64)
+    tpr_arr = np.asarray(tpr_cut, dtype=np.float64)
+    area = float(np.trapezoid(tpr_arr, fpr_arr) if hasattr(np, "trapezoid") else np.trapz(tpr_arr, fpr_arr))
+    return float(area / max_fpr)
