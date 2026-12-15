@@ -11,6 +11,7 @@ import numpy as np
 import torch
 
 from src.constrained import merged_cost, train_constrained
+from src.evaluation import partial_auc_low_fpr
 from src.lowrank_scorer import LowRankBilinearScorer, LowRankLinearHybridScorer
 from src.stats import (
     bootstrap_accuracy,
@@ -22,8 +23,10 @@ from src.stats import (
 )
 from src.training import (
     apply_score_fusion,
+    finetune_tail_ranking,
     fit_score_fusion,
     mine_batch_hard_negatives,
+    partial_tail_ranking_loss,
     train_lowrank_bilinear,
     train_lowrank_group_dro,
     train_lowrank_linear_hybrid,
@@ -491,6 +494,74 @@ class LowRankLinearFusionTests(unittest.TestCase):
         fused = apply_score_fusion(s_a_scaled, s_b_scaled, params)
         self.assertEqual(fused.shape, s_a.shape)
         self.assertTrue(np.isfinite(fused).all())
+
+
+class TailRankingTests(unittest.TestCase):
+    def test_partial_auc_low_fpr_orientation_and_bounds(self):
+        labels = np.array([True] * 50 + [False] * 50)
+        # 完美分离: 真配对得分高, 假配对得分低 -> 任意低误伤率下检出率=1.0
+        perfect = np.array([1.0] * 50 + [-1.0] * 50)
+        self.assertAlmostEqual(partial_auc_low_fpr(perfect, labels, max_fpr=0.10), 1.0, places=6)
+        # 完全反序: 假配对得分全高于真配对 -> 低误伤率区检出率=0.0
+        inverted = np.array([-1.0] * 50 + [1.0] * 50)
+        self.assertAlmostEqual(partial_auc_low_fpr(inverted, labels, max_fpr=0.10), 0.0, places=6)
+        # 仅高分端出错、低误伤率左端(得分最低 10% 真配对之下)已检出 50% 假配对
+        left_good = np.concatenate([np.linspace(0.5, 1.0, 50), np.array([-1.0] * 25 + [0.8] * 25)])
+        self.assertAlmostEqual(partial_auc_low_fpr(left_good, labels, max_fpr=0.10), 0.5, places=6)
+
+    def test_partial_tail_ranking_loss_focuses_on_tails_and_worst_group(self):
+        # 组 0: 真低假高 (难组); 组 1: 真高假低 (易组)
+        scores = torch.tensor(
+            [0.2, 0.3, 0.9, 0.8, 0.9, 0.8, 0.1, 0.2],
+            dtype=torch.float32,
+            requires_grad=True,
+        )
+        labels = torch.tensor([1, 1, 0, 0, 1, 1, 0, 0], dtype=torch.float32)
+        groups = torch.tensor([0, 0, 0, 0, 1, 1, 1, 1], dtype=torch.int64)
+
+        loss_mean = partial_tail_ranking_loss(
+            scores, labels, groups, n_groups=2, pos_tail_frac=0.5, neg_tail_frac=0.5,
+            margin_scale=10.0, group_agg="mean",
+        )
+        loss_max = partial_tail_ranking_loss(
+            scores, labels, groups, n_groups=2, pos_tail_frac=0.5, neg_tail_frac=0.5,
+            margin_scale=10.0, group_agg="max",
+        )
+        # max 模式只聚焦难组 0, 损失必大于 mean
+        self.assertGreater(float(loss_max), float(loss_mean))
+        loss_max.backward()
+        # 梯度方向: 组 0 最低真配对(idx 0) 应被拉高(负梯度), 组 0 最高假配对(idx 2) 应被压低(正梯度)
+        self.assertLess(float(scores.grad[0]), 0.0)
+        self.assertGreater(float(scores.grad[2]), 0.0)
+        # 易组 1 在 max 模式下不产生梯度
+        self.assertAlmostEqual(float(scores.grad[4:].abs().sum()), 0.0, places=7)
+
+    def test_finetune_tail_ranking_preserves_stage1_and_never_worsens_val(self):
+        train_clip = make_clip(35, seed=301, prefix="tr-ft")
+        val_clip = make_clip(25, seed=302, prefix="val-ft")
+        s1_scorer, s1_val = train_lowrank_bilinear(
+            train_clip, val_clip, rank=4, lr=0.01, seed=0, device=DEVICE,
+            batch_size=64, max_epochs=8, patience=4, select_metric="worst_group_fnr",
+        )
+        u_before = s1_scorer.U.detach().clone()
+
+        for agg, anchor in (("mean", 0.2), ("max", 0.2), ("mean", 0.0)):
+            s2_scorer, s2_val, hist, meta = finetune_tail_ranking(
+                s1_scorer, train_clip, val_clip, lr=0.001, seed=0, device=DEVICE,
+                batch_size=64, max_epochs=8, patience=4,
+                pos_tail_frac=0.2, neg_tail_frac=0.2, group_agg=agg,
+                bce_anchor_weight=anchor, select_metric="worst_group_fnr",
+                return_history=True,
+            )
+            # 原第一阶段对象不可变
+            self.assertTrue(torch.equal(s1_scorer.U, u_before))
+            # Epoch 0 保底: 第二阶段验证集指标不得差于第一阶段
+            self.assertLessEqual(s2_val, s1_val + 1e-12)
+            self.assertTrue(math.isfinite(s2_val))
+            self.assertGreaterEqual(len(hist), 1)
+            self.assertTrue(torch.isfinite(s2_scorer.U).all())
+            self.assertTrue(torch.isfinite(s2_scorer.V).all())
+            self.assertIn("improved_over_stage1", meta)
 
 
 if __name__ == "__main__":
