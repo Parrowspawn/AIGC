@@ -1,0 +1,33 @@
+{
+  "splits": ["train", "val", "test"],
+  "n_groups": 4,
+  "calibration_level": "crc",
+  "calibration_delta": 0.05,
+  "alpha_grid": [0.005, 0.01, 0.02, 0.05, 0.10],
+  "use_s2_mask": true,
+  "calib_mask_path": "data/splits/s2_calib_mask.npy",
+  "calib_fraction": 0.10,
+  "calib_seed": 20261125,
+  "logistic": {
+    "C_grid": [0.01, 0.1, 1.0, 10.0],
+    "max_iter": 2000
+  },
+  "shortcut_deployable_numeric": ["caption_length", "image_has_person"],
+  "shortcut_deployable_categorical": ["source", "topic"],
+  "shortcut_leak_extra_numeric": ["date_diff_days", "entity_overlap"],
+  "lowrank_erm": {
+    "ranks": [4, 8, 16, 32],
+    "learning_rates": [0.01, 0.003, 0.001],
+    "seeds": [0, 1, 2],
+    "batch_size": 8192,
+    "max_epochs": 80,
+    "patience": 8,
+    "device": "cuda",
+    "select_metric": "worst_group_fnr",
+    "select_alpha": 0.05,
+    "use_logit_head": true
+  },
+  "n_boot_acc": 2000,
+  "bootstrap_alpha": 0.05,
+  "output": "data/results/s1_baselines.json"
+}
