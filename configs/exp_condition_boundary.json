@@ -1,0 +1,87 @@
+{
+  "output_json": "data/results/condition_boundary.json",
+  "output_png": "data/results/condition_boundary.png",
+  "n_groups": 4,
+  "strategy_names": {
+    "0": "semantics_clip_text_image",
+    "1": "semantics_clip_text_text",
+    "2": "scene_resnet_place",
+    "3": "person_sbert_text_text"
+  },
+  "source_map": {
+    "guardian": 0,
+    "usa_today": 1,
+    "washington_post": 2,
+    "bbc": 3
+  },
+  "source_names": {
+    "0": "guardian",
+    "1": "usa_today",
+    "2": "washington_post",
+    "3": "bbc"
+  },
+  "calibration_level": "crc",
+  "calibration_delta": 0.05,
+  "learning_rates": [0.01, 0.003, 0.001],
+  "seeds": [0, 1, 2],
+  "batch_size": 8192,
+  "max_epochs": 80,
+  "patience": 20,
+  "patience_note": "Group DRO 在新闻来源不等大轴上前 8 个 epoch 的 val worst_group_fnr 可能暂时高于 epoch 0 的初始余弦基线(U=0)，patience=8 会把 2/3 的 DRO 种子早停在未训练的 epoch 0 状态；改为 patience=20 让 ERM 与 DRO 都真正收敛后再比较。所有方法/子实验统一使用同一 patience。",
+  "use_logit_head": true,
+  "select_metric": "worst_group_fnr",
+  "select_alpha": 0.05,
+  "dro_step_size": 0.01,
+  "device": "cuda",
+  "n_boot_compare": 500,
+  "bootstrap_seed": 0,
+  "subexperiment_a": {
+    "name": "overparameterization_subsample_x_regularization_arm",
+    "rank": 32,
+    "trainable_params": 32768,
+    "subsample_fracs": [0.05, 0.10, 0.25, 1.00],
+    "subsample_seed": 20261215,
+    "methods": ["erm", "group_dro"],
+    "arms": [
+      {"name": "none", "reg_type": "none", "reg_weight": 0.0},
+      {"name": "nuclear_1e-4", "reg_type": "nuclear", "reg_weight": 0.0001},
+      {"name": "nuclear_1e-3", "reg_type": "nuclear", "reg_weight": 0.001},
+      {"name": "frobenius_1e-3", "reg_type": "frobenius", "reg_weight": 0.001},
+      {"name": "nuclear_1e-2", "reg_type": "nuclear", "reg_weight": 0.01}
+    ],
+    "s2_mask_path": "data/splits/s2_calib_mask.npy",
+    "alpha_grid": [0.05, 0.10],
+    "alpha_report": [0.05, 0.10],
+    "dro_step_size": 0.01,
+    "note": "子采样在造假策略轴(train_proper)按组内连通分量分层抽取; 1.00 直接用全量 train_proper; 每次子采样与 calib 均核验配文/图像零重叠."
+  },
+  "subexperiment_b": {
+    "name": "minority_group_source_axis_x_group_adjust",
+    "source_axis": "visualnews_metadata.source",
+    "source_map": {
+      "guardian": 0,
+      "usa_today": 1,
+      "washington_post": 2,
+      "bbc": 3
+    },
+    "ranks": [8, 32],
+    "arms": [
+      {"name": "none", "reg_type": "none", "reg_weight": 0.0},
+      {"name": "nuclear_1e-4", "reg_type": "nuclear", "reg_weight": 0.0001},
+      {"name": "nuclear_1e-3", "reg_type": "nuclear", "reg_weight": 0.001},
+      {"name": "frobenius_1e-3", "reg_type": "frobenius", "reg_weight": 0.001}
+    ],
+    "models_trained": [
+      {"name": "erm", "method": "erm", "group_adjust_c": null},
+      {"name": "group_dro_c0", "method": "group_dro", "group_adjust_c": 0.0},
+      {"name": "group_dro_c1", "method": "group_dro", "group_adjust_c": 1.0},
+      {"name": "group_dro_c2", "method": "group_dro", "group_adjust_c": 2.0}
+    ],
+    "calib_fraction": 0.10,
+    "calib_seed": 20261215,
+    "alpha_grid": [0.02, 0.05, 0.10],
+    "alpha_report": [0.02, 0.05, 0.10],
+    "dro_step_size": 0.01,
+    "note": "新闻来源轴用 stratified_calib_mask(train_src, 0.10, 20261215, 4) 新建零泄漏连通分量掩码; 断言配文与图像交集均为 0; CRC 口径 level=crc, delta=0.05."
+  }
+}
