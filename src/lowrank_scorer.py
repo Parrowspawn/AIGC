@@ -102,3 +102,44 @@ class LogitCalibrationHead(nn.Module):
 
     def forward(self, scores):
         return torch.exp(self.log_scale) * (scores - self.bias)
+
+
+class LowRankLinearHybridScorer(LowRankBilinearScorer):
+    """低秩双线性 + 极小残差线性分支打分器 (共 2*d*r + 3*d 个可训练参数)。
+
+    score = f_图^T (I + U V^T) f_文 + w_图 · f_图 + w_文 · f_文 + w_乘 · (f_图 * f_文)
+
+    约定:
+    - U 及三个线性向量 (w_img, w_txt, w_prod) 全部初始化为 0，训练起点仍严格等于零样本余弦；
+    - 推理期 w_prod 可直接并入双线性矩阵对角线 M_merged = I + diag(w_prod) + U V^T，
+      仅额外增加两次 d 维向量内积 (w_img · f_图 + w_文 · f_文)。
+    """
+
+    def __init__(self, dim: int = 512, rank: int = 8, init_std: float = 0.01):
+        super().__init__(dim=dim, rank=rank, init_std=init_std)
+        self.w_img = nn.Parameter(torch.zeros(dim))
+        self.w_txt = nn.Parameter(torch.zeros(dim))
+        self.w_prod = nn.Parameter(torch.zeros(dim))
+
+    def forward(self, image_features, text_features):
+        bilinear = super().forward(image_features, text_features)
+        linear = (
+            (image_features * self.w_img).sum(-1)
+            + (text_features * self.w_txt).sum(-1)
+            + ((image_features * text_features) * self.w_prod).sum(-1)
+        )
+        return bilinear + linear
+
+    def linear_l2_sq(self):
+        """残差线性分支的 L2 平方正则: ||w_img||_2^2 + ||w_txt||_2^2 + ||w_prod||_2^2。"""
+        return (self.w_img ** 2).sum() + (self.w_txt ** 2).sum() + (self.w_prod ** 2).sum()
+
+    def merged_parameters(self):
+        """返回推理期合并后的 (M_merged, w_img, w_txt)，满足
+        f_图^T M_merged f_文 + w_img · f_图 + w_txt · f_文 == forward(f_图, f_文)。
+        """
+        eye = torch.eye(self.dim, dtype=self.w_prod.dtype, device=self.w_prod.device)
+        m_merged = eye + torch.diag(self.w_prod)
+        if self.rank > 0:
+            m_merged = m_merged + self.delta_matrix()
+        return m_merged, self.w_img, self.w_txt
