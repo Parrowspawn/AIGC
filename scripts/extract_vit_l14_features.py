@@ -282,12 +282,13 @@ def _open_stream(url: str, start_offset: int, proxy: str | None, local_tar: Path
         return fh, None
 
     cmd = [
-        "curl.exe", "-sS", "-L", "--http1.1",
+        "curl.exe", "-sS", "-f", "-L", "--http1.1",
         "--connect-timeout", "30",
         "--speed-limit", str(speed_limit),
         "--speed-time", str(speed_time),
-        "-r", f"{start_offset}-",
     ]
+    if start_offset > 0:
+        cmd += ["-r", f"{start_offset}-"]
     if proxy:
         cmd += ["-x", proxy]
     cmd.append(url)
@@ -337,7 +338,7 @@ def stream_extract_images(
     members_scanned = int(state["members_scanned"])
     failed_ids: dict[int, str] = {int(k): str(v) for k, v in state.get("failed_ids", {}).items()}
 
-    if state.get("completed") and len(image_feats) + len(failed_ids) >= total_unique_ids:
+    if state.get("completed") and len(image_feats) > 0 and len(image_feats) + len(failed_ids) >= total_unique_ids:
         print(f"[图像特征] 已完成全部抽取 ({len(image_feats)}/{total_unique_ids} 张), 直接导出分片文件", flush=True)
         _finalize_split_pickles(image_feats, split_image_ids, failed_ids, out_dir)
         return
@@ -402,7 +403,14 @@ def stream_extract_images(
 
                     hdr = _read_exact(stream, 512)
                     if not hdr:
-                        # 正常到流尾
+                        # 只有本地文件或 curl 正常退出且偏移量确实抵达 97.92 GB 末尾附近才算正常结束
+                        if proc is not None:
+                            rc = proc.wait(timeout=10)
+                            err_txt = proc.stderr.read().decode("utf-8", errors="replace").strip() if proc.stderr else ""
+                            if rc != 0 or next_offset < total_tar_bytes - 1024 * 1024:
+                                raise RuntimeError(
+                                    f"下载流提前终止 (curl 退出码={rc}, 已读={next_offset / 1e9:.3f} GB): {err_txt or '代理未连通或连接被重置'}"
+                                )
                         stream_done = True
                         break
 
