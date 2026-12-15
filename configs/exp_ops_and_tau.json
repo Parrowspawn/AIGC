@@ -1,0 +1,132 @@
+{
+  "output_json_ops": "data/results/ops_metrics.json",
+  "output_json_tau": "data/results/tau_robustness_3seed.json",
+  "output_png": "data/results/ops_and_tau.png",
+  "n_groups": 4,
+  "calibration_level": "crc",
+  "calibration_delta": 0.05,
+  "device": "cuda",
+  "seed": 20261203,
+  "sources": {
+    "s1_baselines": "data/results/s1_baselines.json",
+    "fewshot_prompt": "data/results/fewshot_prompt.json",
+    "s3_reg_arms": "data/results/s3_reg_arms.json",
+    "s4_constrained": "data/results/s4_constrained.json",
+    "s2_calib_mask": "data/splits/s2_calib_mask.npy",
+    "s4_arrays": "data/results/s4_constrained_arrays.npz"
+  },
+  "ops": {
+    "platform_daily_total": 1000000,
+    "prevalences": [0.001, 0.01, 0.05, 0.1],
+    "alphas": [0.02, 0.05, 0.1],
+    "review_budgets": [10000, 50000],
+    "plot_alpha": 0.05,
+    "plot_models": [
+      "r0_cosine",
+      "linear_probe",
+      "lowrank_erm_r8",
+      "lowrank_erm_r32_nuclear_1e-4"
+    ],
+    "models": [
+      {
+        "name": "r0_cosine",
+        "display": "零样本余弦 r0",
+        "source": "s1_baselines",
+        "locator": "baselines[model=r0_cosine].constrained_protocol",
+        "aggregation": "single"
+      },
+      {
+        "name": "prompt_ensemble",
+        "display": "提示集成 (5 模板)",
+        "source": "fewshot_prompt",
+        "locator": "prompt_ensemble.constrained_protocol",
+        "aggregation": "single"
+      },
+      {
+        "name": "linear_probe",
+        "display": "线性探针",
+        "source": "s1_baselines",
+        "locator": "baselines[model=linear_probe].constrained_protocol",
+        "aggregation": "single"
+      },
+      {
+        "name": "lowrank_erm_r4",
+        "display": "低秩 ERM r4",
+        "source": "s1_baselines",
+        "locator": "baselines[model=lowrank_erm_r4].constrained_protocol",
+        "aggregation": "s1_three_seed_mean"
+      },
+      {
+        "name": "lowrank_erm_r8",
+        "display": "低秩 ERM r8",
+        "source": "s1_baselines",
+        "locator": "baselines[model=lowrank_erm_r8].constrained_protocol",
+        "aggregation": "s1_three_seed_mean"
+      },
+      {
+        "name": "lowrank_erm_r16",
+        "display": "低秩 ERM r16",
+        "source": "s1_baselines",
+        "locator": "baselines[model=lowrank_erm_r16].constrained_protocol",
+        "aggregation": "s1_three_seed_mean"
+      },
+      {
+        "name": "lowrank_erm_r32_nuclear_1e-4",
+        "display": "低秩 ERM r32 (核范数 1e-4)",
+        "source": "s3_reg_arms",
+        "locator": "arms[model=erm_r32_nuclear_0.0001].constrained",
+        "aggregation": "s3_three_seed_mean"
+      },
+      {
+        "name": "s4_constrained_r8",
+        "display": "约束训练 r8 (λ=1.5, 3 seed 均值)",
+        "source": "s4_constrained",
+        "locator": "main_runs[lambda=1.5].reports",
+        "aggregation": "s4_three_seed_mean",
+        "lambda": 1.5
+      }
+    ]
+  },
+  "tau": {
+    "tau_grid": [0.03, 0.05, 0.06, 0.07, 0.08, 0.1, 0.12],
+    "seeds": [0, 1, 2],
+    "representative_seed": 0,
+    "alpha_grid": [0.02, 0.05, 0.1],
+    "paired_alphas": [0.05, 0.1],
+    "oracle_target_p": 0.05,
+    "rank": 8,
+    "lam": 1.5,
+    "lr": 0.001,
+    "rho": 0.0,
+    "reg_type": "nuclear",
+    "surrogate": "hinge",
+    "aggregation": "hardmax_tieavg",
+    "beta_lse": 50.0,
+    "batch_size": 8192,
+    "max_epochs": 150,
+    "patience": 8,
+    "init_t": 0.3,
+    "baseline": {
+      "name": "lowrank_erm_r8_with_head",
+      "rank": 8,
+      "lr": 0.003,
+      "seeds": [0, 1, 2],
+      "reg_type": "none",
+      "reg_weight": 0.0,
+      "select_metric": "worst_group_fnr",
+      "select_alpha": 0.05,
+      "use_logit_head": true,
+      "batch_size": 8192,
+      "max_epochs": 150,
+      "patience": 8
+    },
+    "n_boot_paired": 500,
+    "n_boot_oracle": 500,
+    "paired_seed": 7101,
+    "oracle_seed": 8101
+  },
+  "plot": {
+    "dpi": 180,
+    "figsize": [14.5, 5.8]
+  }
+}
