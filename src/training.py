@@ -17,7 +17,11 @@ from sklearn.metrics import roc_auc_score
 
 from src.calibration import calibrate_stratified
 from src.evaluation import best_accuracy_threshold
-from src.lowrank_scorer import LogitCalibrationHead, LowRankBilinearScorer
+from src.lowrank_scorer import (
+    LogitCalibrationHead,
+    LowRankBilinearScorer,
+    LowRankLinearHybridScorer,
+)
 
 _IMPROVE_EPS = 1e-5
 _MAXIMIZE_METRICS = frozenset({"accuracy", "worst_group_auc"})
@@ -190,12 +194,15 @@ def _train_lowrank_core(train_clip, select_clip, rank, lr, seed, device,
                         dro_step_size=None, group_adjust_c=0.0,
                         hard_neg_weight=0.0, hard_neg_mode="cosine",
                         hard_neg_topk=1, hard_neg_exclude_dup_sim=0.995,
-                        hard_neg_pool_size=4096):
+                        hard_neg_pool_size=4096,
+                        use_linear_branch=False, linear_l2_weight=0.0):
     """ERM (dro_step_size=None) 与 Group DRO 共用的训练核心。"""
     if hard_neg_weight < 0.0:
         raise ValueError(f"hard_neg_weight 必须 >= 0, 收到 {hard_neg_weight}")
     if hard_neg_weight > 0.0 and hard_neg_mode not in _HARD_NEG_MODES:
         raise ValueError(f"未知 hard_neg_mode: {hard_neg_mode}")
+    if linear_l2_weight < 0.0:
+        raise ValueError(f"linear_l2_weight 必须 >= 0, 收到 {linear_l2_weight}")
 
     torch.manual_seed(seed)
     np.random.seed(seed)
@@ -232,7 +239,10 @@ def _train_lowrank_core(train_clip, select_clip, rank, lr, seed, device,
         q_weights = None
         loss_fn = torch.nn.BCEWithLogitsLoss()
 
-    scorer = LowRankBilinearScorer(dim=fi.shape[1], rank=rank).to(device)
+    if use_linear_branch:
+        scorer = LowRankLinearHybridScorer(dim=fi.shape[1], rank=rank).to(device)
+    else:
+        scorer = LowRankBilinearScorer(dim=fi.shape[1], rank=rank).to(device)
     head = None
     if use_logit_head:
         head = LogitCalibrationHead(init_scale=init_scale, init_bias=init_bias).to(device)
@@ -316,6 +326,8 @@ def _train_lowrank_core(train_clip, select_clip, rank, lr, seed, device,
                         loss = loss + float(hard_neg_weight) * hn_loss
             if reg_weight > 0.0:
                 loss = loss + reg_weight * _regularization(scorer, reg_type)
+            if use_linear_branch and linear_l2_weight > 0.0:
+                loss = loss + float(linear_l2_weight) * scorer.linear_l2_sq()
             if not torch.isfinite(loss):
                 aborted = True
                 break
@@ -420,6 +432,84 @@ def train_lowrank_group_dro(train_clip, select_clip, rank, lr, seed, device,
         hard_neg_topk=hard_neg_topk, hard_neg_exclude_dup_sim=hard_neg_exclude_dup_sim,
         hard_neg_pool_size=hard_neg_pool_size,
     )
+
+
+def train_lowrank_linear_hybrid(train_clip, select_clip, rank, lr, seed, device,
+                                batch_size=8192, max_epochs=80, patience=8,
+                                reg_type="none", reg_weight=0.0,
+                                linear_l2_weight=1e-3, select_metric="bce",
+                                use_logit_head=True, init_scale=10.0, init_bias=0.30,
+                                select_alpha=0.05, n_groups=4, return_history=False):
+    """联合训练低秩双线性 + 极小残差线性分支打分器 (新增 3*d = 1536 个参数)。"""
+    return _train_lowrank_core(
+        train_clip, select_clip, rank, lr, seed, device,
+        batch_size=batch_size, max_epochs=max_epochs, patience=patience,
+        reg_type=reg_type, reg_weight=reg_weight, select_metric=select_metric,
+        use_logit_head=use_logit_head, init_scale=init_scale, init_bias=init_bias,
+        select_alpha=select_alpha, n_groups=n_groups, return_history=return_history,
+        use_linear_branch=True, linear_l2_weight=linear_l2_weight,
+    )
+
+
+def apply_score_fusion(scores_lowrank, scores_linear, params, weight=None):
+    """按验证集拟合的标准化参数对低秩分数与线性探针分数做加权融合。
+
+    fused = w * z_lowrank + (1 - w) * z_linear; 仅使用传入的 params (严格来自 val), 零泄漏。
+    """
+    w = float(params["weight"] if weight is None else weight)
+    z_lr = (np.asarray(scores_lowrank, dtype=np.float64) - float(params["mu_lowrank"])) / float(params["sd_lowrank"])
+    z_lp = (np.asarray(scores_linear, dtype=np.float64) - float(params["mu_linear"])) / float(params["sd_linear"])
+    return w * z_lr + (1.0 - w) * z_lp
+
+
+def fit_score_fusion(val_scores_lowrank, val_scores_linear, val_labels, val_groups,
+                     n_groups, select_alpha=0.05, weight_grid=None):
+    """在验证集上标准化并扫描融合权重 w in [0, 1]，按最坏组漏放率最小（并列看最坏组 AUC 最大）选出最优 w。"""
+    if weight_grid is None:
+        weight_grid = [round(i * 0.1, 2) for i in range(11)]
+    s_lr = np.asarray(val_scores_lowrank, dtype=np.float64)
+    s_lp = np.asarray(val_scores_linear, dtype=np.float64)
+    labels = np.asarray(val_labels).astype(bool)
+    groups = np.asarray(val_groups, dtype=np.int64)
+
+    mu_lr = float(s_lr.mean())
+    sd_lr = float(max(s_lr.std(), 1e-12))
+    mu_lp = float(s_lp.mean())
+    sd_lp = float(max(s_lp.std(), 1e-12))
+    base_params = {
+        "mu_lowrank": mu_lr,
+        "sd_lowrank": sd_lr,
+        "mu_linear": mu_lp,
+        "sd_linear": sd_lp,
+    }
+
+    records = []
+    best = None
+    for w in weight_grid:
+        w = float(w)
+        fused = apply_score_fusion(s_lr, s_lp, base_params, weight=w)
+        thr, _ = calibrate_stratified(fused, labels, groups, select_alpha, n_groups, level="alpha")
+        wfnr = float(_worst_group_fnr_np(fused, thr, labels, groups, n_groups))
+        aucs = []
+        for gid in range(n_groups):
+            m = groups == gid
+            if m.any() and len(np.unique(labels[m])) == 2:
+                aucs.append(float(roc_auc_score(labels[m], fused[m])))
+        wauc = min(aucs) if aucs else 0.0
+        rec = {"weight": w, "val_worst_group_fnr": wfnr, "val_worst_group_auc": wauc}
+        records.append(rec)
+        if best is None or (wfnr < best["val_worst_group_fnr"] - 1e-12) or (
+            abs(wfnr - best["val_worst_group_fnr"]) <= 1e-12 and wauc > best["val_worst_group_auc"] + 1e-12
+        ):
+            best = rec
+
+    return {
+        **base_params,
+        "weight": float(best["weight"]),
+        "best_val_worst_group_fnr": float(best["val_worst_group_fnr"]),
+        "best_val_worst_group_auc": float(best["val_worst_group_auc"]),
+        "grid_records": records,
+    }
 
 
 def score_clip(scorer, clip, device):
