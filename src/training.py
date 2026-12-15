@@ -512,6 +512,215 @@ def fit_score_fusion(val_scores_lowrank, val_scores_linear, val_labels, val_grou
     }
 
 
+def partial_tail_ranking_loss(
+    scores,
+    labels,
+    groups,
+    n_groups,
+    pos_tail_frac=0.15,
+    neg_tail_frac=0.15,
+    margin_scale=10.0,
+    group_agg="mean",
+    max_tail_k=512,
+):
+    """分组低误伤率尾部成对排序损失（直接瞄准受试者工作特征曲线低误伤率左端）。
+
+    对每个分组 g 分别选取:
+    - 真配对 (labels > 0.5) 中得分最低的 pos_tail_frac 比例（决定低误伤率门槛的临界真配对）；
+    - 假配对 (labels <= 0.5) 中得分最高的 neg_tail_frac 比例（最容易越过门槛漏网的高分假配对）；
+    计算成对平滑对数排序损失 mean(softplus(margin_scale * (s_neg - s_pos)))。
+    组间汇总支持 ``group_agg="mean"``（均匀平均）与 ``group_agg="max"``（最坏组硬最大，并列平均）。
+    """
+    if group_agg not in ("mean", "max"):
+        raise ValueError(f"未知 group_agg: {group_agg}")
+    if not (0.0 < pos_tail_frac <= 1.0) or not (0.0 < neg_tail_frac <= 1.0):
+        raise ValueError("pos_tail_frac 与 neg_tail_frac 必须在 (0, 1] 内")
+    if margin_scale <= 0.0:
+        raise ValueError("margin_scale 必须 > 0")
+
+    group_losses = []
+    pos_all = labels > 0.5
+    neg_all = ~pos_all
+    for gid in range(n_groups):
+        g_mask = groups == gid
+        pos_s = scores[g_mask & pos_all]
+        neg_s = scores[g_mask & neg_all]
+        if pos_s.numel() == 0 or neg_s.numel() == 0:
+            continue
+        k_pos = max(1, min(int(math.ceil(pos_tail_frac * pos_s.numel())), int(pos_s.numel()), int(max_tail_k)))
+        k_neg = max(1, min(int(math.ceil(neg_tail_frac * neg_s.numel())), int(neg_s.numel()), int(max_tail_k)))
+        hard_pos = torch.topk(pos_s, k=k_pos, largest=False).values
+        hard_neg = torch.topk(neg_s, k=k_neg, largest=True).values
+        diff = hard_neg[:, None] - hard_pos[None, :]
+        g_loss = torch.nn.functional.softplus(float(margin_scale) * diff).mean()
+        group_losses.append(g_loss)
+
+    if not group_losses:
+        return scores.sum() * 0.0
+    stacked = torch.stack(group_losses)
+    if group_agg == "mean":
+        return stacked.mean()
+    # 硬 max + 并列平均次梯度
+    max_val = stacked.max()
+    is_max = stacked >= (max_val - 1e-12)
+    return stacked[is_max].mean()
+
+
+def finetune_tail_ranking(
+    init_scorer,
+    train_clip,
+    select_clip,
+    lr,
+    seed,
+    device,
+    batch_size=8192,
+    max_epochs=40,
+    patience=8,
+    pos_tail_frac=0.15,
+    neg_tail_frac=0.15,
+    margin_scale=10.0,
+    group_agg="mean",
+    bce_anchor_weight=0.2,
+    reg_type="none",
+    reg_weight=0.0,
+    select_metric="worst_group_fnr",
+    select_alpha=0.05,
+    n_groups=4,
+    return_history=False,
+):
+    """两阶段尾部排序优化的第二阶段微调器。
+
+    从第一阶段已训好的 ``init_scorer`` 深拷贝权重出发（绝不修改原对象），
+    以 Epoch 0 保底确保验证集选模指标不逊于第一阶段起点。
+    """
+    if bce_anchor_weight < 0.0:
+        raise ValueError(f"bce_anchor_weight 必须 >= 0, 收到 {bce_anchor_weight}")
+
+    torch.manual_seed(seed)
+    np.random.seed(seed)
+
+    fi = torch.from_numpy(np.asarray(train_clip["image_features"], dtype=np.float32)).to(device)
+    ft = torch.from_numpy(np.asarray(train_clip["text_features"], dtype=np.float32)).to(device)
+    y = torch.from_numpy(np.asarray(train_clip["labels"]).astype(np.float32)).to(device)
+    train_groups = torch.from_numpy(np.asarray(train_clip["groups"], dtype=np.int64)).to(device)
+    vfi = torch.from_numpy(np.asarray(select_clip["image_features"], dtype=np.float32)).to(device)
+    vft = torch.from_numpy(np.asarray(select_clip["text_features"], dtype=np.float32)).to(device)
+    vy = torch.from_numpy(np.asarray(select_clip["labels"]).astype(np.float32)).to(device)
+    vy_np = np.asarray(select_clip["labels"]).astype(bool)
+    val_groups = select_clip["groups"] if "groups" in select_clip else None
+
+    # 深拷贝第一阶段打分器, 保持原模型不可变
+    scorer = LowRankBilinearScorer(dim=init_scorer.dim, rank=init_scorer.rank).to(device)
+    scorer.load_state_dict({k: v.detach().clone().to(device) for k, v in init_scorer.state_dict().items()})
+
+    # 若启用交叉熵锚点, 按第一阶段训练集真/假分数中点初始化偏置, 避免首轮冲击
+    head = None
+    if bce_anchor_weight > 0.0:
+        with torch.no_grad():
+            init_s = scorer(fi, ft)
+            pos_mean = float(init_s[y > 0.5].mean()) if bool((y > 0.5).any()) else 0.3
+            neg_mean = float(init_s[y <= 0.5].mean()) if bool((y <= 0.5).any()) else 0.3
+            mid_bias = 0.5 * (pos_mean + neg_mean)
+        head = LogitCalibrationHead(init_scale=float(margin_scale), init_bias=mid_bias).to(device)
+
+    params = list(scorer.parameters())
+    if head is not None:
+        params += list(head.parameters())
+    optimizer = torch.optim.Adam(params, lr=lr)
+    bce_fn = torch.nn.BCEWithLogitsLoss()
+
+    def evaluate():
+        scorer.eval()
+        if head is not None:
+            head.eval()
+        with torch.no_grad():
+            scores = scorer(vfi, vft)
+            logits = head(scores) if head is not None else scores
+        return scores, logits
+
+    maximize = _selection_maximize(select_metric)
+    val_scores_t, val_logits_t = evaluate()
+    init_val = _eval_selection_metric(
+        val_scores_t, val_logits_t, vy, vy_np, val_groups, select_metric, select_alpha, n_groups
+    )
+    best_val = init_val
+    best_state = _snapshot(scorer)
+    best_epoch = 0
+    bad = 0
+    history = []
+    n = fi.shape[0]
+
+    for epoch in range(1, max_epochs + 1):
+        scorer.train()
+        if head is not None:
+            head.train()
+        perm = torch.randperm(n, device=device)
+        loss_sum = 0.0
+        n_batches = 0
+        aborted = False
+        for start in range(0, n, batch_size):
+            idx = perm[start:start + batch_size]
+            optimizer.zero_grad()
+            scores = scorer(fi[idx], ft[idx])
+            tail_loss = partial_tail_ranking_loss(
+                scores,
+                y[idx],
+                train_groups[idx],
+                n_groups,
+                pos_tail_frac=pos_tail_frac,
+                neg_tail_frac=neg_tail_frac,
+                margin_scale=margin_scale,
+                group_agg=group_agg,
+            )
+            loss = tail_loss
+            if head is not None and bce_anchor_weight > 0.0:
+                loss = loss + float(bce_anchor_weight) * bce_fn(head(scores), y[idx])
+            if reg_weight > 0.0:
+                loss = loss + float(reg_weight) * _regularization(scorer, reg_type)
+            if not torch.isfinite(loss):
+                aborted = True
+                break
+            loss.backward()
+            optimizer.step()
+            loss_sum += float(loss.detach())
+            n_batches += 1
+        if aborted:
+            break
+
+        val_scores_t, val_logits_t = evaluate()
+        metric = _eval_selection_metric(
+            val_scores_t, val_logits_t, vy, vy_np, val_groups, select_metric, select_alpha, n_groups
+        )
+        if return_history:
+            history.append({
+                "epoch": epoch,
+                "train_loss": loss_sum / max(n_batches, 1),
+                "val_metric": float(metric),
+            })
+
+        improved = metric > best_val + _IMPROVE_EPS if maximize else metric < best_val - _IMPROVE_EPS
+        if improved:
+            best_val = metric
+            best_state = _snapshot(scorer)
+            best_epoch = epoch
+            bad = 0
+        else:
+            bad += 1
+            if bad >= patience:
+                break
+
+    scorer.load_state_dict(best_state)
+    scorer.eval()
+    if return_history:
+        return scorer, best_val, history, {
+            "init_val_metric": float(init_val),
+            "best_val_metric": float(best_val),
+            "best_epoch": int(best_epoch),
+            "improved_over_stage1": bool(best_epoch > 0),
+        }
+    return scorer, best_val
+
+
 def score_clip(scorer, clip, device):
     fi = torch.from_numpy(np.asarray(clip["image_features"], dtype=np.float32)).to(device)
     ft = torch.from_numpy(np.asarray(clip["text_features"], dtype=np.float32)).to(device)
