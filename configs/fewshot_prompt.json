@@ -1,0 +1,33 @@
+{
+  "model_name": "openai/clip-vit-base-patch32",
+  "expected_dim": 512,
+  "max_length": 77,
+  "batch_size": 256,
+  "device": "cuda",
+  "splits": ["train", "val", "test"],
+  "prompt_templates": [
+    "{caption}",
+    "a news photo showing {caption}",
+    "photojournalism depicting {caption}",
+    "a press photograph of {caption}",
+    "a real news image matching the caption: {caption}"
+  ],
+  "k_per_group_class": [4, 16, 64],
+  "seeds": [0, 1, 2],
+  "fewshot_probe": {
+    "C": 0.1,
+    "max_iter": 2000,
+    "standard_scaler": true
+  },
+  "calibration_level": "crc",
+  "calibration_delta": 0.05,
+  "alpha_grid": [0.005, 0.01, 0.02, 0.05, 0.10],
+  "bootstrap_alpha": [0.05, 0.10],
+  "n_boot_acc": 2000,
+  "n_boot_fnr": 1000,
+  "use_s2_mask": true,
+  "calib_mask_path": "data/splits/s2_calib_mask.npy",
+  "calib_fraction": 0.10,
+  "calib_seed": 20261125,
+  "output": "data/results/fewshot_prompt.json"
+}
