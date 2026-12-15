@@ -1,0 +1,4442 @@
+{
+  "config": {
+    "splits": [
+      "train",
+      "val",
+      "test"
+    ],
+    "n_groups": 4,
+    "calibration_level": "crc",
+    "calibration_delta": 0.05,
+    "alpha_grid": [
+      0.005,
+      0.01,
+      0.02,
+      0.05,
+      0.1
+    ],
+    "use_s2_mask": true,
+    "calib_mask_path": "data/splits/s2_calib_mask.npy",
+    "calib_fraction": 0.1,
+    "calib_seed": 20261125,
+    "logistic": {
+      "C_grid": [
+        0.01,
+        0.1,
+        1.0,
+        10.0
+      ],
+      "max_iter": 2000
+    },
+    "shortcut_deployable_numeric": [
+      "caption_length",
+      "image_has_person"
+    ],
+    "shortcut_deployable_categorical": [
+      "source",
+      "topic"
+    ],
+    "shortcut_leak_extra_numeric": [
+      "date_diff_days",
+      "entity_overlap"
+    ],
+    "lowrank_erm": {
+      "ranks": [
+        4,
+        8,
+        16,
+        32
+      ],
+      "learning_rates": [
+        0.01,
+        0.003,
+        0.001
+      ],
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "batch_size": 8192,
+      "max_epochs": 80,
+      "patience": 8,
+      "device": "cuda",
+      "select_metric": "worst_group_fnr",
+      "select_alpha": 0.05,
+      "use_logit_head": true
+    },
+    "n_boot_acc": 2000,
+    "bootstrap_alpha": 0.05,
+    "output": "data/results/s1_baselines.json"
+  },
+  "protocol": {
+    "train": "train_proper (train 去掉 calib 连通分量)",
+    "select": "val (仅选超参/早停/best_lr)",
+    "calibration": "calib (只定单阈值, level=crc, delta=0.05)",
+    "test": "test (只报数)",
+    "primary_metric": "worst_group_fnr @ worst_group_fpr <= alpha",
+    "calibration_mask_source": "s2_calib_mask.npy (只读复用)"
+  },
+  "n_groups": 4,
+  "strategy_names": {
+    "0": "semantics_clip_text_image",
+    "1": "semantics_clip_text_text",
+    "2": "scene_resnet_place",
+    "3": "person_sbert_text_text"
+  },
+  "split_overlap": {
+    "caption_overlap": 0,
+    "image_overlap": 0,
+    "is_disjoint": true
+  },
+  "split_sizes": {
+    "train_proper": 63968,
+    "calib": 7104,
+    "select_val": 7024,
+    "test": 7264,
+    "calib_mask_sum": 7104
+  },
+  "feasibility_crc": {
+    "per_group_true_sizes": [
+      888,
+      888,
+      888,
+      888
+    ],
+    "min_group_size": 888,
+    "alpha_lower_bound": 0.004917035426349359,
+    "level": "crc",
+    "delta": 0.05
+  },
+  "baselines": [
+    {
+      "accuracy_protocol": {
+        "threshold": 0.305585041642189,
+        "val_accuracy": 0.6486332574031891,
+        "test": {
+          "threshold": 0.305585041642189,
+          "overall": {
+            "accuracy": 0.6525330396475771,
+            "fpr": 0.4611784140969163,
+            "fnr": 0.23375550660792951
+          },
+          "per_group": {
+            "semantics_clip_text_image": {
+              "accuracy": 0.5176211453744494,
+              "fpr": 0.5925110132158591,
+              "fnr": 0.3722466960352423
+            },
+            "semantics_clip_text_text": {
+              "accuracy": 0.8226872246696035,
+              "fpr": 0.2588105726872247,
+              "fnr": 0.09581497797356828
+            },
+            "scene_resnet_place": {
+              "accuracy": 0.6459251101321586,
+              "fpr": 0.5825991189427313,
+              "fnr": 0.12555066079295155
+            },
+            "person_sbert_text_text": {
+              "accuracy": 0.623898678414097,
+              "fpr": 0.4107929515418502,
+              "fnr": 0.34140969162995594
+            }
+          },
+          "worst_group_fnr": 0.3722466960352423,
+          "worst_group_fpr": 0.5925110132158591
+        },
+        "test_accuracy_ci95": [
+          0.643034140969163,
+          0.6627202643171806
+        ]
+      },
+      "constrained_protocol": {
+        "alpha=0.005": {
+          "threshold": 0.11361687630414963,
+          "per_group_k": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "worst_group_fpr": 0.0,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.0,
+          "beats_trivial": false,
+          "accuracy": 0.5009636563876652,
+          "per_group": {
+            "semantics_clip_text_image": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            },
+            "semantics_clip_text_text": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            },
+            "scene_resnet_place": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            },
+            "person_sbert_text_text": {
+              "accuracy": 0.5038546255506607,
+              "fpr": 0.0,
+              "fnr": 0.9922907488986784
+            }
+          },
+          "accuracy_ci95": [
+            0.5002753303964758,
+            0.5017896475770925
+          ]
+        },
+        "alpha=0.01": {
+          "threshold": 0.14928995072841644,
+          "per_group_k": [
+            3,
+            3,
+            3,
+            3
+          ],
+          "worst_group_fpr": 0.0011013215859030838,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.001101321585903,
+          "beats_trivial": false,
+          "accuracy": 0.5033039647577092,
+          "per_group": {
+            "semantics_clip_text_image": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            },
+            "semantics_clip_text_text": {
+              "accuracy": 0.4994493392070485,
+              "fpr": 0.0011013215859030838,
+              "fnr": 1.0
+            },
+            "scene_resnet_place": {
+              "accuracy": 0.5027533039647577,
+              "fpr": 0.0,
+              "fnr": 0.9944933920704846
+            },
+            "person_sbert_text_text": {
+              "accuracy": 0.5110132158590308,
+              "fpr": 0.0011013215859030838,
+              "fnr": 0.9768722466960352
+            }
+          },
+          "accuracy_ci95": [
+            0.5019273127753304,
+            0.504818281938326
+          ]
+        },
+        "alpha=0.02": {
+          "threshold": 0.19880294799804688,
+          "per_group_k": [
+            9,
+            9,
+            9,
+            9
+          ],
+          "worst_group_fpr": 0.00881057268722467,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.0088105726872247,
+          "beats_trivial": false,
+          "accuracy": 0.5257433920704846,
+          "per_group": {
+            "semantics_clip_text_image": {
+              "accuracy": 0.4972466960352423,
+              "fpr": 0.005506607929515419,
+              "fnr": 1.0
+            },
+            "semantics_clip_text_text": {
+              "accuracy": 0.5176211453744494,
+              "fpr": 0.0011013215859030838,
+              "fnr": 0.9636563876651982
+            },
+            "scene_resnet_place": {
+              "accuracy": 0.5578193832599119,
+              "fpr": 0.00881057268722467,
+              "fnr": 0.8755506607929515
+            },
+            "person_sbert_text_text": {
+              "accuracy": 0.5302863436123348,
+              "fpr": 0.005506607929515419,
+              "fnr": 0.933920704845815
+            }
+          },
+          "accuracy_ci95": [
+            0.5218887665198237,
+            0.5297356828193832
+          ]
+        },
+        "alpha=0.05": {
+          "threshold": 0.22387465834617615,
+          "per_group_k": [
+            30,
+            30,
+            30,
+            30
+          ],
+          "worst_group_fpr": 0.02973568281938326,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.0297356828193833,
+          "beats_trivial": false,
+          "accuracy": 0.554102422907489,
+          "per_group": {
+            "semantics_clip_text_image": {
+              "accuracy": 0.4851321585903084,
+              "fpr": 0.02973568281938326,
+              "fnr": 1.0
+            },
+            "semantics_clip_text_text": {
+              "accuracy": 0.5710352422907489,
+              "fpr": 0.009911894273127754,
+              "fnr": 0.8480176211453745
+            },
+            "scene_resnet_place": {
+              "accuracy": 0.6112334801762115,
+              "fpr": 0.028634361233480177,
+              "fnr": 0.748898678414097
+            },
+            "person_sbert_text_text": {
+              "accuracy": 0.5490088105726872,
+              "fpr": 0.018722466960352423,
+              "fnr": 0.8832599118942731
+            }
+          },
+          "accuracy_ci95": [
+            0.54818281938326,
+            0.5600220264317181
+          ]
+        },
+        "alpha=0.1": {
+          "threshold": 0.24161311984062195,
+          "per_group_k": [
+            69,
+            69,
+            69,
+            69
+          ],
+          "worst_group_fpr": 0.06277533039647577,
+          "worst_group_fnr": 0.9944933920704846,
+          "p_plus_q": 1.0572687224669604,
+          "beats_trivial": false,
+          "accuracy": 0.5857654185022027,
+          "per_group": {
+            "semantics_clip_text_image": {
+              "accuracy": 0.4713656387665198,
+              "fpr": 0.06277533039647577,
+              "fnr": 0.9944933920704846
+            },
+            "semantics_clip_text_text": {
+              "accuracy": 0.6481277533039648,
+              "fpr": 0.019823788546255508,
+              "fnr": 0.683920704845815
+            },
+            "scene_resnet_place": {
+              "accuracy": 0.6574889867841409,
+              "fpr": 0.05837004405286344,
+              "fnr": 0.6266519823788547
+            },
+            "person_sbert_text_text": {
+              "accuracy": 0.566079295154185,
+              "fpr": 0.04185022026431718,
+              "fnr": 0.8259911894273128
+            }
+          },
+          "accuracy_ci95": [
+            0.5783314977973568,
+            0.5930616740088106
+          ]
+        }
+      },
+      "model": "r0_cosine",
+      "feature_dim": 512,
+      "trainable_params": 0
+    },
+    {
+      "model": "trivial_all_true",
+      "trivial_operating_point": true,
+      "accuracy_protocol": {
+        "threshold": "-inf",
+        "prediction_rule": "pred_all_true",
+        "test": {
+          "threshold": "-inf",
+          "overall": {
+            "accuracy": 0.5,
+            "fpr": 0.0,
+            "fnr": 1.0
+          },
+          "per_group": {
+            "semantics_clip_text_image": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            },
+            "semantics_clip_text_text": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            },
+            "scene_resnet_place": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            },
+            "person_sbert_text_text": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            }
+          },
+          "worst_group_fnr": 1.0,
+          "worst_group_fpr": 0.0
+        },
+        "test_accuracy_ci95": [
+          0.5,
+          0.5
+        ]
+      },
+      "constrained_protocol": {
+        "alpha=0.005": {
+          "threshold": "-inf",
+          "prediction_rule": "pred_all_true",
+          "per_group_k": [],
+          "worst_group_fpr": 0.0,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.0,
+          "beats_trivial": false,
+          "accuracy": 0.5,
+          "accuracy_ci95": [
+            0.5,
+            0.5
+          ],
+          "per_group": {
+            "semantics_clip_text_image": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            },
+            "semantics_clip_text_text": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            },
+            "scene_resnet_place": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            },
+            "person_sbert_text_text": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            }
+          }
+        },
+        "alpha=0.01": {
+          "threshold": "-inf",
+          "prediction_rule": "pred_all_true",
+          "per_group_k": [],
+          "worst_group_fpr": 0.0,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.0,
+          "beats_trivial": false,
+          "accuracy": 0.5,
+          "accuracy_ci95": [
+            0.5,
+            0.5
+          ],
+          "per_group": {
+            "semantics_clip_text_image": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            },
+            "semantics_clip_text_text": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            },
+            "scene_resnet_place": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            },
+            "person_sbert_text_text": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            }
+          }
+        },
+        "alpha=0.02": {
+          "threshold": "-inf",
+          "prediction_rule": "pred_all_true",
+          "per_group_k": [],
+          "worst_group_fpr": 0.0,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.0,
+          "beats_trivial": false,
+          "accuracy": 0.5,
+          "accuracy_ci95": [
+            0.5,
+            0.5
+          ],
+          "per_group": {
+            "semantics_clip_text_image": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            },
+            "semantics_clip_text_text": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            },
+            "scene_resnet_place": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            },
+            "person_sbert_text_text": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            }
+          }
+        },
+        "alpha=0.05": {
+          "threshold": "-inf",
+          "prediction_rule": "pred_all_true",
+          "per_group_k": [],
+          "worst_group_fpr": 0.0,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.0,
+          "beats_trivial": false,
+          "accuracy": 0.5,
+          "accuracy_ci95": [
+            0.5,
+            0.5
+          ],
+          "per_group": {
+            "semantics_clip_text_image": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            },
+            "semantics_clip_text_text": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            },
+            "scene_resnet_place": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            },
+            "person_sbert_text_text": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            }
+          }
+        },
+        "alpha=0.1": {
+          "threshold": "-inf",
+          "prediction_rule": "pred_all_true",
+          "per_group_k": [],
+          "worst_group_fpr": 0.0,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.0,
+          "beats_trivial": false,
+          "accuracy": 0.5,
+          "accuracy_ci95": [
+            0.5,
+            0.5
+          ],
+          "per_group": {
+            "semantics_clip_text_image": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            },
+            "semantics_clip_text_text": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            },
+            "scene_resnet_place": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            },
+            "person_sbert_text_text": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            }
+          }
+        }
+      }
+    },
+    {
+      "model": "trivial_all_false",
+      "trivial_operating_point": true,
+      "accuracy_protocol": {
+        "threshold": "+inf",
+        "prediction_rule": "pred_all_false",
+        "test": {
+          "threshold": "+inf",
+          "overall": {
+            "accuracy": 0.5,
+            "fpr": 1.0,
+            "fnr": 0.0
+          },
+          "per_group": {
+            "semantics_clip_text_image": {
+              "accuracy": 0.5,
+              "fpr": 1.0,
+              "fnr": 0.0
+            },
+            "semantics_clip_text_text": {
+              "accuracy": 0.5,
+              "fpr": 1.0,
+              "fnr": 0.0
+            },
+            "scene_resnet_place": {
+              "accuracy": 0.5,
+              "fpr": 1.0,
+              "fnr": 0.0
+            },
+            "person_sbert_text_text": {
+              "accuracy": 0.5,
+              "fpr": 1.0,
+              "fnr": 0.0
+            }
+          },
+          "worst_group_fnr": 0.0,
+          "worst_group_fpr": 1.0
+        },
+        "test_accuracy_ci95": [
+          0.5,
+          0.5
+        ]
+      },
+      "constrained_protocol": {
+        "alpha=0.005": {
+          "threshold": "+inf",
+          "prediction_rule": "pred_all_false",
+          "per_group_k": [],
+          "worst_group_fpr": 1.0,
+          "worst_group_fnr": 0.0,
+          "p_plus_q": 1.0,
+          "beats_trivial": false,
+          "accuracy": 0.5,
+          "accuracy_ci95": [
+            0.5,
+            0.5
+          ],
+          "per_group": {
+            "semantics_clip_text_image": {
+              "accuracy": 0.5,
+              "fpr": 1.0,
+              "fnr": 0.0
+            },
+            "semantics_clip_text_text": {
+              "accuracy": 0.5,
+              "fpr": 1.0,
+              "fnr": 0.0
+            },
+            "scene_resnet_place": {
+              "accuracy": 0.5,
+              "fpr": 1.0,
+              "fnr": 0.0
+            },
+            "person_sbert_text_text": {
+              "accuracy": 0.5,
+              "fpr": 1.0,
+              "fnr": 0.0
+            }
+          }
+        },
+        "alpha=0.01": {
+          "threshold": "+inf",
+          "prediction_rule": "pred_all_false",
+          "per_group_k": [],
+          "worst_group_fpr": 1.0,
+          "worst_group_fnr": 0.0,
+          "p_plus_q": 1.0,
+          "beats_trivial": false,
+          "accuracy": 0.5,
+          "accuracy_ci95": [
+            0.5,
+            0.5
+          ],
+          "per_group": {
+            "semantics_clip_text_image": {
+              "accuracy": 0.5,
+              "fpr": 1.0,
+              "fnr": 0.0
+            },
+            "semantics_clip_text_text": {
+              "accuracy": 0.5,
+              "fpr": 1.0,
+              "fnr": 0.0
+            },
+            "scene_resnet_place": {
+              "accuracy": 0.5,
+              "fpr": 1.0,
+              "fnr": 0.0
+            },
+            "person_sbert_text_text": {
+              "accuracy": 0.5,
+              "fpr": 1.0,
+              "fnr": 0.0
+            }
+          }
+        },
+        "alpha=0.02": {
+          "threshold": "+inf",
+          "prediction_rule": "pred_all_false",
+          "per_group_k": [],
+          "worst_group_fpr": 1.0,
+          "worst_group_fnr": 0.0,
+          "p_plus_q": 1.0,
+          "beats_trivial": false,
+          "accuracy": 0.5,
+          "accuracy_ci95": [
+            0.5,
+            0.5
+          ],
+          "per_group": {
+            "semantics_clip_text_image": {
+              "accuracy": 0.5,
+              "fpr": 1.0,
+              "fnr": 0.0
+            },
+            "semantics_clip_text_text": {
+              "accuracy": 0.5,
+              "fpr": 1.0,
+              "fnr": 0.0
+            },
+            "scene_resnet_place": {
+              "accuracy": 0.5,
+              "fpr": 1.0,
+              "fnr": 0.0
+            },
+            "person_sbert_text_text": {
+              "accuracy": 0.5,
+              "fpr": 1.0,
+              "fnr": 0.0
+            }
+          }
+        },
+        "alpha=0.05": {
+          "threshold": "+inf",
+          "prediction_rule": "pred_all_false",
+          "per_group_k": [],
+          "worst_group_fpr": 1.0,
+          "worst_group_fnr": 0.0,
+          "p_plus_q": 1.0,
+          "beats_trivial": false,
+          "accuracy": 0.5,
+          "accuracy_ci95": [
+            0.5,
+            0.5
+          ],
+          "per_group": {
+            "semantics_clip_text_image": {
+              "accuracy": 0.5,
+              "fpr": 1.0,
+              "fnr": 0.0
+            },
+            "semantics_clip_text_text": {
+              "accuracy": 0.5,
+              "fpr": 1.0,
+              "fnr": 0.0
+            },
+            "scene_resnet_place": {
+              "accuracy": 0.5,
+              "fpr": 1.0,
+              "fnr": 0.0
+            },
+            "person_sbert_text_text": {
+              "accuracy": 0.5,
+              "fpr": 1.0,
+              "fnr": 0.0
+            }
+          }
+        },
+        "alpha=0.1": {
+          "threshold": "+inf",
+          "prediction_rule": "pred_all_false",
+          "per_group_k": [],
+          "worst_group_fpr": 1.0,
+          "worst_group_fnr": 0.0,
+          "p_plus_q": 1.0,
+          "beats_trivial": false,
+          "accuracy": 0.5,
+          "accuracy_ci95": [
+            0.5,
+            0.5
+          ],
+          "per_group": {
+            "semantics_clip_text_image": {
+              "accuracy": 0.5,
+              "fpr": 1.0,
+              "fnr": 0.0
+            },
+            "semantics_clip_text_text": {
+              "accuracy": 0.5,
+              "fpr": 1.0,
+              "fnr": 0.0
+            },
+            "scene_resnet_place": {
+              "accuracy": 0.5,
+              "fpr": 1.0,
+              "fnr": 0.0
+            },
+            "person_sbert_text_text": {
+              "accuracy": 0.5,
+              "fpr": 1.0,
+              "fnr": 0.0
+            }
+          }
+        }
+      }
+    },
+    {
+      "accuracy_protocol": {
+        "threshold": 0.06930024176836014,
+        "val_accuracy": 0.533883826879271,
+        "test": {
+          "threshold": 0.06930024176836014,
+          "overall": {
+            "accuracy": 0.5247797356828194,
+            "fpr": 0.5966409691629956,
+            "fnr": 0.35379955947136565
+          },
+          "per_group": {
+            "semantics_clip_text_image": {
+              "accuracy": 0.5335903083700441,
+              "fpr": 0.5947136563876652,
+              "fnr": 0.3381057268722467
+            },
+            "semantics_clip_text_text": {
+              "accuracy": 0.5308370044052864,
+              "fpr": 0.6343612334801763,
+              "fnr": 0.3039647577092511
+            },
+            "scene_resnet_place": {
+              "accuracy": 0.5346916299559471,
+              "fpr": 0.551762114537445,
+              "fnr": 0.3788546255506608
+            },
+            "person_sbert_text_text": {
+              "accuracy": 0.5,
+              "fpr": 0.6057268722466961,
+              "fnr": 0.394273127753304
+            }
+          },
+          "worst_group_fnr": 0.394273127753304,
+          "worst_group_fpr": 0.6343612334801763
+        },
+        "test_accuracy_ci95": [
+          0.5147301762114538,
+          0.5352422907488987
+        ]
+      },
+      "constrained_protocol": {
+        "alpha=0.005": {
+          "threshold": -0.8993337750434875,
+          "per_group_k": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "worst_group_fpr": 0.0022026431718061676,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.002202643171806,
+          "beats_trivial": false,
+          "accuracy": 0.4998623348017621,
+          "per_group": {
+            "semantics_clip_text_image": {
+              "accuracy": 0.5005506607929515,
+              "fpr": 0.0,
+              "fnr": 0.998898678414097
+            },
+            "semantics_clip_text_text": {
+              "accuracy": 0.4988986784140969,
+              "fpr": 0.0022026431718061676,
+              "fnr": 1.0
+            },
+            "scene_resnet_place": {
+              "accuracy": 0.5,
+              "fpr": 0.0011013215859030838,
+              "fnr": 0.998898678414097
+            },
+            "person_sbert_text_text": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            }
+          },
+          "accuracy_ci95": [
+            0.49931167400881055,
+            0.5005506607929515
+          ]
+        },
+        "alpha=0.01": {
+          "threshold": -0.6515858173370361,
+          "per_group_k": [
+            3,
+            3,
+            3,
+            3
+          ],
+          "worst_group_fpr": 0.003303964757709251,
+          "worst_group_fnr": 0.9977973568281938,
+          "p_plus_q": 1.001101321585903,
+          "beats_trivial": false,
+          "accuracy": 0.5012389867841409,
+          "per_group": {
+            "semantics_clip_text_image": {
+              "accuracy": 0.501101321585903,
+              "fpr": 0.0,
+              "fnr": 0.9977973568281938
+            },
+            "semantics_clip_text_text": {
+              "accuracy": 0.501101321585903,
+              "fpr": 0.003303964757709251,
+              "fnr": 0.9944933920704846
+            },
+            "scene_resnet_place": {
+              "accuracy": 0.5027533039647577,
+              "fpr": 0.0011013215859030838,
+              "fnr": 0.9933920704845814
+            },
+            "person_sbert_text_text": {
+              "accuracy": 0.5,
+              "fpr": 0.0022026431718061676,
+              "fnr": 0.9977973568281938
+            }
+          },
+          "accuracy_ci95": [
+            0.5,
+            0.5026156387665198
+          ]
+        },
+        "alpha=0.02": {
+          "threshold": -0.49731460213661194,
+          "per_group_k": [
+            9,
+            9,
+            9,
+            9
+          ],
+          "worst_group_fpr": 0.012114537444933921,
+          "worst_group_fnr": 0.9955947136563876,
+          "p_plus_q": 1.0077092511013215,
+          "beats_trivial": false,
+          "accuracy": 0.5016519823788547,
+          "per_group": {
+            "semantics_clip_text_image": {
+              "accuracy": 0.5022026431718062,
+              "fpr": 0.006607929515418502,
+              "fnr": 0.9889867841409692
+            },
+            "semantics_clip_text_text": {
+              "accuracy": 0.5027533039647577,
+              "fpr": 0.012114537444933921,
+              "fnr": 0.9823788546255506
+            },
+            "scene_resnet_place": {
+              "accuracy": 0.5016519823788547,
+              "fpr": 0.009911894273127754,
+              "fnr": 0.986784140969163
+            },
+            "person_sbert_text_text": {
+              "accuracy": 0.5,
+              "fpr": 0.004405286343612335,
+              "fnr": 0.9955947136563876
+            }
+          },
+          "accuracy_ci95": [
+            0.4994493392070485,
+            0.5039922907488987
+          ]
+        },
+        "alpha=0.05": {
+          "threshold": -0.38320693373680115,
+          "per_group_k": [
+            30,
+            30,
+            30,
+            30
+          ],
+          "worst_group_fpr": 0.042951541850220265,
+          "worst_group_fnr": 0.9790748898678414,
+          "p_plus_q": 1.0220264317180616,
+          "beats_trivial": false,
+          "accuracy": 0.5074339207048458,
+          "per_group": {
+            "semantics_clip_text_image": {
+              "accuracy": 0.5104625550660793,
+              "fpr": 0.024229074889867842,
+              "fnr": 0.9548458149779736
+            },
+            "semantics_clip_text_text": {
+              "accuracy": 0.5044052863436124,
+              "fpr": 0.042951541850220265,
+              "fnr": 0.948237885462555
+            },
+            "scene_resnet_place": {
+              "accuracy": 0.5148678414096917,
+              "fpr": 0.02643171806167401,
+              "fnr": 0.9438325991189427
+            },
+            "person_sbert_text_text": {
+              "accuracy": 0.5,
+              "fpr": 0.02092511013215859,
+              "fnr": 0.9790748898678414
+            }
+          },
+          "accuracy_ci95": [
+            0.5034381883259912,
+            0.5118392070484582
+          ]
+        },
+        "alpha=0.1": {
+          "threshold": -0.294920951128006,
+          "per_group_k": [
+            69,
+            69,
+            69,
+            69
+          ],
+          "worst_group_fpr": 0.07709251101321586,
+          "worst_group_fnr": 0.947136563876652,
+          "p_plus_q": 1.024229074889868,
+          "beats_trivial": false,
+          "accuracy": 0.5118392070484582,
+          "per_group": {
+            "semantics_clip_text_image": {
+              "accuracy": 0.513215859030837,
+              "fpr": 0.05616740088105727,
+              "fnr": 0.9174008810572687
+            },
+            "semantics_clip_text_text": {
+              "accuracy": 0.5165198237885462,
+              "fpr": 0.07709251101321586,
+              "fnr": 0.8898678414096917
+            },
+            "scene_resnet_place": {
+              "accuracy": 0.5176211453744494,
+              "fpr": 0.05726872246696035,
+              "fnr": 0.9074889867841409
+            },
+            "person_sbert_text_text": {
+              "accuracy": 0.5,
+              "fpr": 0.05286343612334802,
+              "fnr": 0.947136563876652
+            }
+          },
+          "accuracy_ci95": [
+            0.5061949339207048,
+            0.5177588105726872
+          ]
+        }
+      },
+      "model": "pure_image",
+      "feature_dim": 512,
+      "best_C": 0.01,
+      "val_selection_accuracy": 0.5296127562642369
+    },
+    {
+      "accuracy_protocol": {
+        "threshold": -5e-324,
+        "val_accuracy": 0.5,
+        "test": {
+          "threshold": -5e-324,
+          "overall": {
+            "accuracy": 0.5,
+            "fpr": 1.0,
+            "fnr": 0.0
+          },
+          "per_group": {
+            "semantics_clip_text_image": {
+              "accuracy": 0.5,
+              "fpr": 1.0,
+              "fnr": 0.0
+            },
+            "semantics_clip_text_text": {
+              "accuracy": 0.5,
+              "fpr": 1.0,
+              "fnr": 0.0
+            },
+            "scene_resnet_place": {
+              "accuracy": 0.5,
+              "fpr": 1.0,
+              "fnr": 0.0
+            },
+            "person_sbert_text_text": {
+              "accuracy": 0.5,
+              "fpr": 1.0,
+              "fnr": 0.0
+            }
+          },
+          "worst_group_fnr": 0.0,
+          "worst_group_fpr": 1.0
+        },
+        "test_accuracy_ci95": [
+          0.5,
+          0.5
+        ]
+      },
+      "constrained_protocol": {
+        "alpha=0.005": {
+          "threshold": "-inf",
+          "per_group_k": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "worst_group_fpr": 0.0,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.0,
+          "beats_trivial": false,
+          "accuracy": 0.5,
+          "per_group": {
+            "semantics_clip_text_image": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            },
+            "semantics_clip_text_text": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            },
+            "scene_resnet_place": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            },
+            "person_sbert_text_text": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            }
+          },
+          "accuracy_ci95": [
+            0.5,
+            0.5
+          ]
+        },
+        "alpha=0.01": {
+          "threshold": "-inf",
+          "per_group_k": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "worst_group_fpr": 0.0,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.0,
+          "beats_trivial": false,
+          "accuracy": 0.5,
+          "per_group": {
+            "semantics_clip_text_image": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            },
+            "semantics_clip_text_text": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            },
+            "scene_resnet_place": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            },
+            "person_sbert_text_text": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            }
+          },
+          "accuracy_ci95": [
+            0.5,
+            0.5
+          ]
+        },
+        "alpha=0.02": {
+          "threshold": "-inf",
+          "per_group_k": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "worst_group_fpr": 0.0,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.0,
+          "beats_trivial": false,
+          "accuracy": 0.5,
+          "per_group": {
+            "semantics_clip_text_image": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            },
+            "semantics_clip_text_text": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            },
+            "scene_resnet_place": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            },
+            "person_sbert_text_text": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            }
+          },
+          "accuracy_ci95": [
+            0.5,
+            0.5
+          ]
+        },
+        "alpha=0.05": {
+          "threshold": "-inf",
+          "per_group_k": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "worst_group_fpr": 0.0,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.0,
+          "beats_trivial": false,
+          "accuracy": 0.5,
+          "per_group": {
+            "semantics_clip_text_image": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            },
+            "semantics_clip_text_text": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            },
+            "scene_resnet_place": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            },
+            "person_sbert_text_text": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            }
+          },
+          "accuracy_ci95": [
+            0.5,
+            0.5
+          ]
+        },
+        "alpha=0.1": {
+          "threshold": "-inf",
+          "per_group_k": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "worst_group_fpr": 0.0,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.0,
+          "beats_trivial": false,
+          "accuracy": 0.5,
+          "per_group": {
+            "semantics_clip_text_image": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            },
+            "semantics_clip_text_text": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            },
+            "scene_resnet_place": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            },
+            "person_sbert_text_text": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            }
+          },
+          "accuracy_ci95": [
+            0.5,
+            0.5
+          ]
+        }
+      },
+      "model": "pure_text",
+      "feature_dim": 512,
+      "best_C": 0.01,
+      "val_selection_accuracy": 0.5
+    },
+    {
+      "accuracy_protocol": {
+        "threshold": 0.16587402671575546,
+        "val_accuracy": 0.6809510250569476,
+        "test": {
+          "threshold": 0.16587402671575546,
+          "overall": {
+            "accuracy": 0.6883259911894273,
+            "fpr": 0.33012114537444937,
+            "fnr": 0.293226872246696
+          },
+          "per_group": {
+            "semantics_clip_text_image": {
+              "accuracy": 0.5616740088105727,
+              "fpr": 0.45594713656387664,
+              "fnr": 0.42070484581497797
+            },
+            "semantics_clip_text_text": {
+              "accuracy": 0.8348017621145375,
+              "fpr": 0.197136563876652,
+              "fnr": 0.13325991189427314
+            },
+            "scene_resnet_place": {
+              "accuracy": 0.7164096916299559,
+              "fpr": 0.30286343612334804,
+              "fnr": 0.2643171806167401
+            },
+            "person_sbert_text_text": {
+              "accuracy": 0.6404185022026432,
+              "fpr": 0.3645374449339207,
+              "fnr": 0.35462555066079293
+            }
+          },
+          "worst_group_fnr": 0.42070484581497797,
+          "worst_group_fpr": 0.45594713656387664
+        },
+        "test_accuracy_ci95": [
+          0.6777223292951542,
+          0.6992015418502202
+        ]
+      },
+      "constrained_protocol": {
+        "alpha=0.005": {
+          "threshold": -5.182126998901367,
+          "per_group_k": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "worst_group_fpr": 0.0,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.0,
+          "beats_trivial": false,
+          "accuracy": 0.5006883259911894,
+          "per_group": {
+            "semantics_clip_text_image": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            },
+            "semantics_clip_text_text": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            },
+            "scene_resnet_place": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            },
+            "person_sbert_text_text": {
+              "accuracy": 0.5027533039647577,
+              "fpr": 0.0,
+              "fnr": 0.9944933920704846
+            }
+          },
+          "accuracy_ci95": [
+            0.5001376651982379,
+            0.5013766519823789
+          ]
+        },
+        "alpha=0.01": {
+          "threshold": -3.0788486003875732,
+          "per_group_k": [
+            3,
+            3,
+            3,
+            3
+          ],
+          "worst_group_fpr": 0.0022026431718061676,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.002202643171806,
+          "beats_trivial": false,
+          "accuracy": 0.5155561674008811,
+          "per_group": {
+            "semantics_clip_text_image": {
+              "accuracy": 0.4994493392070485,
+              "fpr": 0.0011013215859030838,
+              "fnr": 1.0
+            },
+            "semantics_clip_text_text": {
+              "accuracy": 0.5165198237885462,
+              "fpr": 0.0022026431718061676,
+              "fnr": 0.9647577092511013
+            },
+            "scene_resnet_place": {
+              "accuracy": 0.5214757709251101,
+              "fpr": 0.0022026431718061676,
+              "fnr": 0.9548458149779736
+            },
+            "person_sbert_text_text": {
+              "accuracy": 0.5247797356828194,
+              "fpr": 0.0011013215859030838,
+              "fnr": 0.9493392070484582
+            }
+          },
+          "accuracy_ci95": [
+            0.5126651982378855,
+            0.5185848017621145
+          ]
+        },
+        "alpha=0.02": {
+          "threshold": -2.396129608154297,
+          "per_group_k": [
+            9,
+            9,
+            9,
+            9
+          ],
+          "worst_group_fpr": 0.006607929515418502,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.0066079295154184,
+          "beats_trivial": false,
+          "accuracy": 0.5407488986784141,
+          "per_group": {
+            "semantics_clip_text_image": {
+              "accuracy": 0.4977973568281938,
+              "fpr": 0.004405286343612335,
+              "fnr": 1.0
+            },
+            "semantics_clip_text_text": {
+              "accuracy": 0.5616740088105727,
+              "fpr": 0.003303964757709251,
+              "fnr": 0.8733480176211453
+            },
+            "scene_resnet_place": {
+              "accuracy": 0.5644273127753304,
+              "fpr": 0.006607929515418502,
+              "fnr": 0.8645374449339207
+            },
+            "person_sbert_text_text": {
+              "accuracy": 0.5390969162995595,
+              "fpr": 0.003303964757709251,
+              "fnr": 0.9185022026431718
+            }
+          },
+          "accuracy_ci95": [
+            0.5363436123348018,
+            0.54556718061674
+          ]
+        },
+        "alpha=0.05": {
+          "threshold": -1.702512502670288,
+          "per_group_k": [
+            30,
+            30,
+            30,
+            30
+          ],
+          "worst_group_fpr": 0.030837004405286344,
+          "worst_group_fnr": 0.9889867841409692,
+          "p_plus_q": 1.0198237885462555,
+          "beats_trivial": false,
+          "accuracy": 0.585352422907489,
+          "per_group": {
+            "semantics_clip_text_image": {
+              "accuracy": 0.4900881057268722,
+              "fpr": 0.030837004405286344,
+              "fnr": 0.9889867841409692
+            },
+            "semantics_clip_text_text": {
+              "accuracy": 0.6602422907488987,
+              "fpr": 0.011013215859030838,
+              "fnr": 0.6685022026431718
+            },
+            "scene_resnet_place": {
+              "accuracy": 0.6255506607929515,
+              "fpr": 0.016519823788546256,
+              "fnr": 0.7323788546255506
+            },
+            "person_sbert_text_text": {
+              "accuracy": 0.5655286343612335,
+              "fpr": 0.025330396475770924,
+              "fnr": 0.8436123348017621
+            }
+          },
+          "accuracy_ci95": [
+            0.5786033865638767,
+            0.5920980176211453
+          ]
+        },
+        "alpha=0.1": {
+          "threshold": -1.211165189743042,
+          "per_group_k": [
+            69,
+            69,
+            69,
+            69
+          ],
+          "worst_group_fpr": 0.07158590308370044,
+          "worst_group_fnr": 0.9504405286343612,
+          "p_plus_q": 1.0220264317180616,
+          "beats_trivial": false,
+          "accuracy": 0.6205947136563876,
+          "per_group": {
+            "semantics_clip_text_image": {
+              "accuracy": 0.4889867841409692,
+              "fpr": 0.07158590308370044,
+              "fnr": 0.9504405286343612
+            },
+            "semantics_clip_text_text": {
+              "accuracy": 0.7417400881057269,
+              "fpr": 0.024229074889867842,
+              "fnr": 0.4922907488986784
+            },
+            "scene_resnet_place": {
+              "accuracy": 0.6624449339207048,
+              "fpr": 0.040748898678414094,
+              "fnr": 0.6343612334801763
+            },
+            "person_sbert_text_text": {
+              "accuracy": 0.5892070484581498,
+              "fpr": 0.048458149779735685,
+              "fnr": 0.7731277533039648
+            }
+          },
+          "accuracy_ci95": [
+            0.6123313601321586,
+            0.6289922907488987
+          ]
+        }
+      },
+      "model": "linear_probe",
+      "feature_dim": 1536,
+      "best_C": 1.0,
+      "val_selection_accuracy": 0.6800968109339408
+    },
+    {
+      "accuracy_protocol": {
+        "threshold": -0.0018034835811704397,
+        "val_accuracy": 0.5049829157175398,
+        "test": {
+          "threshold": -0.0018034835811704397,
+          "overall": {
+            "accuracy": 0.5061949339207048,
+            "fpr": 0.7480726872246696,
+            "fnr": 0.2395374449339207
+          },
+          "per_group": {
+            "semantics_clip_text_image": {
+              "accuracy": 0.5093612334801763,
+              "fpr": 0.8006607929515418,
+              "fnr": 0.18061674008810572
+            },
+            "semantics_clip_text_text": {
+              "accuracy": 0.5082599118942731,
+              "fpr": 0.762114537444934,
+              "fnr": 0.22136563876651982
+            },
+            "scene_resnet_place": {
+              "accuracy": 0.5071585903083701,
+              "fpr": 0.6475770925110133,
+              "fnr": 0.3381057268722467
+            },
+            "person_sbert_text_text": {
+              "accuracy": 0.5,
+              "fpr": 0.7819383259911894,
+              "fnr": 0.21806167400881057
+            }
+          },
+          "worst_group_fnr": 0.3381057268722467,
+          "worst_group_fpr": 0.8006607929515418
+        },
+        "test_accuracy_ci95": [
+          0.5009602147577092,
+          0.5111508810572687
+        ]
+      },
+      "constrained_protocol": {
+        "alpha=0.005": {
+          "threshold": -0.03525813668966293,
+          "per_group_k": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "worst_group_fpr": 0.0022026431718061676,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.002202643171806,
+          "beats_trivial": false,
+          "accuracy": 0.5,
+          "per_group": {
+            "semantics_clip_text_image": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            },
+            "semantics_clip_text_text": {
+              "accuracy": 0.5,
+              "fpr": 0.0022026431718061676,
+              "fnr": 0.9977973568281938
+            },
+            "scene_resnet_place": {
+              "accuracy": 0.5,
+              "fpr": 0.0011013215859030838,
+              "fnr": 0.998898678414097
+            },
+            "person_sbert_text_text": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            }
+          },
+          "accuracy_ci95": [
+            0.5,
+            0.5
+          ]
+        },
+        "alpha=0.01": {
+          "threshold": -0.03514627367258072,
+          "per_group_k": [
+            3,
+            3,
+            2,
+            3
+          ],
+          "worst_group_fpr": 0.0022026431718061676,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.002202643171806,
+          "beats_trivial": false,
+          "accuracy": 0.5001376651982379,
+          "per_group": {
+            "semantics_clip_text_image": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            },
+            "semantics_clip_text_text": {
+              "accuracy": 0.5,
+              "fpr": 0.0022026431718061676,
+              "fnr": 0.9977973568281938
+            },
+            "scene_resnet_place": {
+              "accuracy": 0.5005506607929515,
+              "fpr": 0.0011013215859030838,
+              "fnr": 0.9977973568281938
+            },
+            "person_sbert_text_text": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            }
+          },
+          "accuracy_ci95": [
+            0.5,
+            0.5004129955947136
+          ]
+        },
+        "alpha=0.02": {
+          "threshold": -0.0349971279501915,
+          "per_group_k": [
+            9,
+            9,
+            8,
+            9
+          ],
+          "worst_group_fpr": 0.005506607929515419,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.0055066079295154,
+          "beats_trivial": false,
+          "accuracy": 0.5002753303964758,
+          "per_group": {
+            "semantics_clip_text_image": {
+              "accuracy": 0.4994493392070485,
+              "fpr": 0.0011013215859030838,
+              "fnr": 1.0
+            },
+            "semantics_clip_text_text": {
+              "accuracy": 0.5005506607929515,
+              "fpr": 0.0022026431718061676,
+              "fnr": 0.9966960352422908
+            },
+            "scene_resnet_place": {
+              "accuracy": 0.501101321585903,
+              "fpr": 0.005506607929515419,
+              "fnr": 0.9922907488986784
+            },
+            "person_sbert_text_text": {
+              "accuracy": 0.5,
+              "fpr": 0.0022026431718061676,
+              "fnr": 0.9977973568281938
+            }
+          },
+          "accuracy_ci95": [
+            0.49958700440528636,
+            0.5009636563876652
+          ]
+        },
+        "alpha=0.05": {
+          "threshold": -0.02440112829208374,
+          "per_group_k": [
+            29,
+            30,
+            30,
+            30
+          ],
+          "worst_group_fpr": 0.039647577092511016,
+          "worst_group_fnr": 0.9944933920704846,
+          "p_plus_q": 1.0341409691629957,
+          "beats_trivial": false,
+          "accuracy": 0.5006883259911894,
+          "per_group": {
+            "semantics_clip_text_image": {
+              "accuracy": 0.501101321585903,
+              "fpr": 0.015418502202643172,
+              "fnr": 0.9823788546255506
+            },
+            "semantics_clip_text_text": {
+              "accuracy": 0.5005506607929515,
+              "fpr": 0.024229074889867842,
+              "fnr": 0.974669603524229
+            },
+            "scene_resnet_place": {
+              "accuracy": 0.501101321585903,
+              "fpr": 0.039647577092511016,
+              "fnr": 0.9581497797356828
+            },
+            "person_sbert_text_text": {
+              "accuracy": 0.5,
+              "fpr": 0.005506607929515419,
+              "fnr": 0.9944933920704846
+            }
+          },
+          "accuracy_ci95": [
+            0.4990363436123348,
+            0.5023403083700441
+          ]
+        },
+        "alpha=0.1": {
+          "threshold": -0.019509207457304,
+          "per_group_k": [
+            69,
+            68,
+            69,
+            69
+          ],
+          "worst_group_fpr": 0.08259911894273128,
+          "worst_group_fnr": 0.9724669603524229,
+          "p_plus_q": 1.055066079295154,
+          "beats_trivial": false,
+          "accuracy": 0.5026156387665198,
+          "per_group": {
+            "semantics_clip_text_image": {
+              "accuracy": 0.5016519823788547,
+              "fpr": 0.06497797356828194,
+              "fnr": 0.9317180616740088
+            },
+            "semantics_clip_text_text": {
+              "accuracy": 0.5049559471365639,
+              "fpr": 0.06607929515418502,
+              "fnr": 0.9240088105726872
+            },
+            "scene_resnet_place": {
+              "accuracy": 0.5038546255506607,
+              "fpr": 0.08259911894273128,
+              "fnr": 0.9096916299559471
+            },
+            "person_sbert_text_text": {
+              "accuracy": 0.5,
+              "fpr": 0.02753303964757709,
+              "fnr": 0.9724669603524229
+            }
+          },
+          "accuracy_ci95": [
+            0.5001376651982379,
+            0.5050936123348018
+          ]
+        }
+      },
+      "model": "shortcut_deployable",
+      "feature_dim": 85,
+      "best_C": 0.01,
+      "val_selection_accuracy": 0.504128701594533
+    },
+    {
+      "accuracy_protocol": {
+        "threshold": -0.003205984365195036,
+        "val_accuracy": 0.5045558086560364,
+        "test": {
+          "threshold": -0.003205984365195036,
+          "overall": {
+            "accuracy": 0.505919603524229,
+            "fpr": 0.5432268722466961,
+            "fnr": 0.44493392070484583
+          },
+          "per_group": {
+            "semantics_clip_text_image": {
+              "accuracy": 0.5082599118942731,
+              "fpr": 0.5187224669603524,
+              "fnr": 0.4647577092511013
+            },
+            "semantics_clip_text_text": {
+              "accuracy": 0.5088105726872246,
+              "fpr": 0.8568281938325991,
+              "fnr": 0.12555066079295155
+            },
+            "scene_resnet_place": {
+              "accuracy": 0.5066079295154186,
+              "fpr": 0.6762114537444934,
+              "fnr": 0.31057268722466963
+            },
+            "person_sbert_text_text": {
+              "accuracy": 0.5,
+              "fpr": 0.1211453744493392,
+              "fnr": 0.8788546255506607
+            }
+          },
+          "worst_group_fnr": 0.8788546255506607,
+          "worst_group_fpr": 0.8568281938325991
+        },
+        "test_accuracy_ci95": [
+          0.5009602147577092,
+          0.5110132158590308
+        ]
+      },
+      "constrained_protocol": {
+        "alpha=0.005": {
+          "threshold": -0.04452037811279297,
+          "per_group_k": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "worst_group_fpr": 0.0011013215859030838,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.001101321585903,
+          "beats_trivial": false,
+          "accuracy": 0.5,
+          "per_group": {
+            "semantics_clip_text_image": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            },
+            "semantics_clip_text_text": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            },
+            "scene_resnet_place": {
+              "accuracy": 0.5,
+              "fpr": 0.0011013215859030838,
+              "fnr": 0.998898678414097
+            },
+            "person_sbert_text_text": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            }
+          },
+          "accuracy_ci95": [
+            0.5,
+            0.5
+          ]
+        },
+        "alpha=0.01": {
+          "threshold": -0.04447733610868454,
+          "per_group_k": [
+            3,
+            3,
+            2,
+            3
+          ],
+          "worst_group_fpr": 0.007709251101321586,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.0077092511013215,
+          "beats_trivial": false,
+          "accuracy": 0.5008259911894273,
+          "per_group": {
+            "semantics_clip_text_image": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            },
+            "semantics_clip_text_text": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            },
+            "scene_resnet_place": {
+              "accuracy": 0.5033039647577092,
+              "fpr": 0.007709251101321586,
+              "fnr": 0.98568281938326
+            },
+            "person_sbert_text_text": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            }
+          },
+          "accuracy_ci95": [
+            0.5001376651982379,
+            0.5016519823788547
+          ]
+        },
+        "alpha=0.02": {
+          "threshold": -0.04445777088403702,
+          "per_group_k": [
+            9,
+            9,
+            9,
+            9
+          ],
+          "worst_group_fpr": 0.013215859030837005,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.013215859030837,
+          "beats_trivial": false,
+          "accuracy": 0.5009636563876652,
+          "per_group": {
+            "semantics_clip_text_image": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            },
+            "semantics_clip_text_text": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            },
+            "scene_resnet_place": {
+              "accuracy": 0.5038546255506607,
+              "fpr": 0.013215859030837005,
+              "fnr": 0.9790748898678414
+            },
+            "person_sbert_text_text": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            }
+          },
+          "accuracy_ci95": [
+            0.5001376651982379,
+            0.5019273127753304
+          ]
+        },
+        "alpha=0.05": {
+          "threshold": -0.034621238708496094,
+          "per_group_k": [
+            30,
+            30,
+            30,
+            29
+          ],
+          "worst_group_fpr": 0.03524229074889868,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.0352422907488987,
+          "beats_trivial": false,
+          "accuracy": 0.5009636563876652,
+          "per_group": {
+            "semantics_clip_text_image": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            },
+            "semantics_clip_text_text": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            },
+            "scene_resnet_place": {
+              "accuracy": 0.5038546255506607,
+              "fpr": 0.03524229074889868,
+              "fnr": 0.9570484581497798
+            },
+            "person_sbert_text_text": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            }
+          },
+          "accuracy_ci95": [
+            0.49958700440528636,
+            0.5022026431718062
+          ]
+        },
+        "alpha=0.1": {
+          "threshold": -0.03264861926436424,
+          "per_group_k": [
+            69,
+            68,
+            68,
+            69
+          ],
+          "worst_group_fpr": 0.07268722466960352,
+          "worst_group_fnr": 1.0,
+          "p_plus_q": 1.0726872246696035,
+          "beats_trivial": false,
+          "accuracy": 0.5004129955947136,
+          "per_group": {
+            "semantics_clip_text_image": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            },
+            "semantics_clip_text_text": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            },
+            "scene_resnet_place": {
+              "accuracy": 0.5016519823788547,
+              "fpr": 0.07268722466960352,
+              "fnr": 0.9240088105726872
+            },
+            "person_sbert_text_text": {
+              "accuracy": 0.5,
+              "fpr": 0.0,
+              "fnr": 1.0
+            }
+          },
+          "accuracy_ci95": [
+            0.49848568281938327,
+            0.5022026431718062
+          ]
+        }
+      },
+      "model": "shortcut_oracle",
+      "feature_dim": 89,
+      "best_C": 0.01,
+      "val_selection_accuracy": 0.5039863325740319
+    },
+    {
+      "accuracy_protocol": {
+        "threshold": 2.6840232014656067,
+        "val_accuracy": 1.0,
+        "test": {
+          "threshold": 2.6840232014656067,
+          "overall": {
+            "accuracy": 0.9991740088105727,
+            "fpr": 0.0,
+            "fnr": 0.0016519823788546256
+          },
+          "per_group": {
+            "semantics_clip_text_image": {
+              "accuracy": 1.0,
+              "fpr": 0.0,
+              "fnr": 0.0
+            },
+            "semantics_clip_text_text": {
+              "accuracy": 1.0,
+              "fpr": 0.0,
+              "fnr": 0.0
+            },
+            "scene_resnet_place": {
+              "accuracy": 1.0,
+              "fpr": 0.0,
+              "fnr": 0.0
+            },
+            "person_sbert_text_text": {
+              "accuracy": 0.9966960352422908,
+              "fpr": 0.0,
+              "fnr": 0.006607929515418502
+            }
+          },
+          "worst_group_fnr": 0.006607929515418502,
+          "worst_group_fpr": 0.0
+        },
+        "test_accuracy_ci95": [
+          0.9984856828193832,
+          0.9997246696035242
+        ]
+      },
+      "constrained_protocol": {
+        "alpha=0.005": {
+          "threshold": 3.8792166709899902,
+          "per_group_k": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "worst_group_fpr": 0.0011013215859030838,
+          "worst_group_fnr": 0.004405286343612335,
+          "p_plus_q": 0.005506607929515419,
+          "beats_trivial": true,
+          "accuracy": 0.9993116740088106,
+          "per_group": {
+            "semantics_clip_text_image": {
+              "accuracy": 1.0,
+              "fpr": 0.0,
+              "fnr": 0.0
+            },
+            "semantics_clip_text_text": {
+              "accuracy": 0.9994493392070485,
+              "fpr": 0.0011013215859030838,
+              "fnr": 0.0
+            },
+            "scene_resnet_place": {
+              "accuracy": 1.0,
+              "fpr": 0.0,
+              "fnr": 0.0
+            },
+            "person_sbert_text_text": {
+              "accuracy": 0.9977973568281938,
+              "fpr": 0.0,
+              "fnr": 0.004405286343612335
+            }
+          },
+          "accuracy_ci95": [
+            0.9986233480176211,
+            0.9998623348017621
+          ]
+        },
+        "alpha=0.01": {
+          "threshold": 4.070030689239502,
+          "per_group_k": [
+            3,
+            3,
+            3,
+            2
+          ],
+          "worst_group_fpr": 0.0022026431718061676,
+          "worst_group_fnr": 0.004405286343612335,
+          "p_plus_q": 0.006607929515418503,
+          "beats_trivial": true,
+          "accuracy": 0.9990363436123348,
+          "per_group": {
+            "semantics_clip_text_image": {
+              "accuracy": 1.0,
+              "fpr": 0.0,
+              "fnr": 0.0
+            },
+            "semantics_clip_text_text": {
+              "accuracy": 0.998898678414097,
+              "fpr": 0.0022026431718061676,
+              "fnr": 0.0
+            },
+            "scene_resnet_place": {
+              "accuracy": 1.0,
+              "fpr": 0.0,
+              "fnr": 0.0
+            },
+            "person_sbert_text_text": {
+              "accuracy": 0.9972466960352423,
+              "fpr": 0.0011013215859030838,
+              "fnr": 0.004405286343612335
+            }
+          },
+          "accuracy_ci95": [
+            0.9982103524229075,
+            0.9997246696035242
+          ]
+        },
+        "alpha=0.02": {
+          "threshold": 4.411445140838623,
+          "per_group_k": [
+            9,
+            9,
+            9,
+            9
+          ],
+          "worst_group_fpr": 0.006607929515418502,
+          "worst_group_fnr": 0.004405286343612335,
+          "p_plus_q": 0.011013215859030838,
+          "beats_trivial": true,
+          "accuracy": 0.9972466960352423,
+          "per_group": {
+            "semantics_clip_text_image": {
+              "accuracy": 0.9966960352422908,
+              "fpr": 0.006607929515418502,
+              "fnr": 0.0
+            },
+            "semantics_clip_text_text": {
+              "accuracy": 0.9983480176211453,
+              "fpr": 0.003303964757709251,
+              "fnr": 0.0
+            },
+            "scene_resnet_place": {
+              "accuracy": 0.9994493392070485,
+              "fpr": 0.0011013215859030838,
+              "fnr": 0.0
+            },
+            "person_sbert_text_text": {
+              "accuracy": 0.9944933920704846,
+              "fpr": 0.006607929515418502,
+              "fnr": 0.004405286343612335
+            }
+          },
+          "accuracy_ci95": [
+            0.9960077092511013,
+            0.9983480176211453
+          ]
+        },
+        "alpha=0.05": {
+          "threshold": 4.90803337097168,
+          "per_group_k": [
+            30,
+            30,
+            30,
+            30
+          ],
+          "worst_group_fpr": 0.037444933920704845,
+          "worst_group_fnr": 0.003303964757709251,
+          "p_plus_q": 0.040748898678414094,
+          "beats_trivial": true,
+          "accuracy": 0.9884361233480177,
+          "per_group": {
+            "semantics_clip_text_image": {
+              "accuracy": 0.9851321585903083,
+              "fpr": 0.02973568281938326,
+              "fnr": 0.0
+            },
+            "semantics_clip_text_text": {
+              "accuracy": 0.9939427312775331,
+              "fpr": 0.012114537444933921,
+              "fnr": 0.0
+            },
+            "scene_resnet_place": {
+              "accuracy": 0.9950440528634361,
+              "fpr": 0.009911894273127754,
+              "fnr": 0.0
+            },
+            "person_sbert_text_text": {
+              "accuracy": 0.9796255506607929,
+              "fpr": 0.037444933920704845,
+              "fnr": 0.003303964757709251
+            }
+          },
+          "accuracy_ci95": [
+            0.9859581497797357,
+            0.9909140969162996
+          ]
+        },
+        "alpha=0.1": {
+          "threshold": 5.094917297363281,
+          "per_group_k": [
+            69,
+            69,
+            68,
+            68
+          ],
+          "worst_group_fpr": 0.07929515418502203,
+          "worst_group_fnr": 0.0022026431718061676,
+          "p_plus_q": 0.0814977973568282,
+          "beats_trivial": true,
+          "accuracy": 0.9772852422907489,
+          "per_group": {
+            "semantics_clip_text_image": {
+              "accuracy": 0.9719162995594713,
+              "fpr": 0.05616740088105727,
+              "fnr": 0.0
+            },
+            "semantics_clip_text_text": {
+              "accuracy": 0.9845814977973568,
+              "fpr": 0.030837004405286344,
+              "fnr": 0.0
+            },
+            "scene_resnet_place": {
+              "accuracy": 0.9933920704845814,
+              "fpr": 0.013215859030837005,
+              "fnr": 0.0
+            },
+            "person_sbert_text_text": {
+              "accuracy": 0.9592511013215859,
+              "fpr": 0.07929515418502203,
+              "fnr": 0.0022026431718061676
+            }
+          },
+          "accuracy_ci95": [
+            0.9741189427312775,
+            0.9807268722466961
+          ]
+        }
+      },
+      "model": "shortcut_construction_leak",
+      "feature_dim": 87,
+      "best_C": 0.1,
+      "val_selection_accuracy": 0.9998576309794989
+    },
+    {
+      "model": "lowrank_erm_r4",
+      "rank": 4,
+      "trainable_params": 4096,
+      "selected_lr": 0.01,
+      "select_metric": "worst_group_fnr",
+      "select_alpha": 0.05,
+      "lr_mean_val_metric": [
+        {
+          "lr": 0.01,
+          "mean_val_metric": 0.9039483675018983
+        },
+        {
+          "lr": 0.003,
+          "mean_val_metric": 0.9123006833712983
+        },
+        {
+          "lr": 0.001,
+          "mean_val_metric": 0.9130599848139712
+        }
+      ],
+      "best_lr_mean_val_metric": 0.9039483675018983,
+      "seed_count": 3,
+      "seed_list": [
+        0,
+        1,
+        2
+      ],
+      "accuracy_protocol": {
+        "val_accuracy_mean": 0.6795747911921032,
+        "val_accuracy_std": 0.00043494454204215285,
+        "test_accuracy_mean": 0.6884636563876652,
+        "test_accuracy_std": 0.0018925835744586141,
+        "test_accuracy_per_seed": [
+          0.6868116740088106,
+          0.6905286343612335,
+          0.6880506607929515
+        ]
+      },
+      "constrained_protocol": {
+        "alpha=0.005": {
+          "worst_group_fpr_mean": 0.0,
+          "worst_group_fpr_std": 0.0,
+          "worst_group_fpr_per_seed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "worst_group_fnr_mean": 1.0,
+          "worst_group_fnr_std": 0.0,
+          "worst_group_fnr_per_seed": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "p_plus_q_mean": 1.0,
+          "p_plus_q_std": 0.0,
+          "p_plus_q_per_seed": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "beats_trivial_mean": false,
+          "accuracy_mean": 0.5006424375917767,
+          "accuracy_std": 0.00015896207852136596,
+          "accuracy_per_seed": [
+            0.5005506607929515,
+            0.5005506607929515,
+            0.5008259911894273
+          ],
+          "accuracy_ci95": [
+            0.5001376651982379,
+            0.501101321585903
+          ],
+          "accuracy_ci95_note": "代表性 seed 在 calib 约束阈值下的配文聚类 95% CI",
+          "representative_seed": 0,
+          "representative": {
+            "threshold": 0.05402249097824097,
+            "per_group_k": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "worst_group_fpr": 0.0,
+            "worst_group_fnr": 1.0,
+            "p_plus_q": 1.0,
+            "beats_trivial": false,
+            "accuracy": 0.5005506607929515,
+            "accuracy_ci95": [
+              0.5001376651982379,
+              0.501101321585903
+            ],
+            "per_group": {
+              "semantics_clip_text_image": {
+                "accuracy": 0.5,
+                "fpr": 0.0,
+                "fnr": 1.0
+              },
+              "semantics_clip_text_text": {
+                "accuracy": 0.5,
+                "fpr": 0.0,
+                "fnr": 1.0
+              },
+              "scene_resnet_place": {
+                "accuracy": 0.5005506607929515,
+                "fpr": 0.0,
+                "fnr": 0.998898678414097
+              },
+              "person_sbert_text_text": {
+                "accuracy": 0.5016519823788547,
+                "fpr": 0.0,
+                "fnr": 0.9966960352422908
+              }
+            }
+          }
+        },
+        "alpha=0.01": {
+          "worst_group_fpr_mean": 0.0014684287812041117,
+          "worst_group_fpr_std": 0.000635848314085491,
+          "worst_group_fpr_per_seed": [
+            0.0011013215859030838,
+            0.0011013215859030838,
+            0.0022026431718061676
+          ],
+          "worst_group_fnr_mean": 0.998531571218796,
+          "worst_group_fnr_std": 0.001682296510629886,
+          "worst_group_fnr_per_seed": [
+            0.998898678414097,
+            1.0,
+            0.9966960352422908
+          ],
+          "p_plus_q_mean": 1.0,
+          "p_plus_q_std": 0.0011013215859030367,
+          "p_plus_q_per_seed": [
+            1.0,
+            1.001101321585903,
+            0.998898678414097
+          ],
+          "beats_trivial_mean": false,
+          "accuracy_mean": 0.5076174743024963,
+          "accuracy_std": 0.002313157702116119,
+          "accuracy_per_seed": [
+            0.5081222466960352,
+            0.5050936123348018,
+            0.509636563876652
+          ],
+          "accuracy_ci95": [
+            0.5060572687224669,
+            0.5103248898678414
+          ],
+          "accuracy_ci95_note": "代表性 seed 在 calib 约束阈值下的配文聚类 95% CI",
+          "representative_seed": 0,
+          "representative": {
+            "threshold": 0.13907918334007263,
+            "per_group_k": [
+              3,
+              3,
+              3,
+              3
+            ],
+            "worst_group_fpr": 0.0011013215859030838,
+            "worst_group_fnr": 0.998898678414097,
+            "p_plus_q": 1.0,
+            "beats_trivial": false,
+            "accuracy": 0.5081222466960352,
+            "accuracy_ci95": [
+              0.5060572687224669,
+              0.5103248898678414
+            ],
+            "per_group": {
+              "semantics_clip_text_image": {
+                "accuracy": 0.5,
+                "fpr": 0.0011013215859030838,
+                "fnr": 0.998898678414097
+              },
+              "semantics_clip_text_text": {
+                "accuracy": 0.5066079295154186,
+                "fpr": 0.0,
+                "fnr": 0.986784140969163
+              },
+              "scene_resnet_place": {
+                "accuracy": 0.5115638766519823,
+                "fpr": 0.0011013215859030838,
+                "fnr": 0.9757709251101322
+              },
+              "person_sbert_text_text": {
+                "accuracy": 0.51431718061674,
+                "fpr": 0.0011013215859030838,
+                "fnr": 0.9702643171806168
+              }
+            }
+          }
+        },
+        "alpha=0.02": {
+          "worst_group_fpr_mean": 0.010646108663729809,
+          "worst_group_fpr_std": 0.006729186042519589,
+          "worst_group_fpr_per_seed": [
+            0.016519823788546256,
+            0.003303964757709251,
+            0.012114537444933921
+          ],
+          "worst_group_fnr_mean": 0.9827459618208517,
+          "worst_group_fnr_std": 0.006729186042519581,
+          "worst_group_fnr_per_seed": [
+            0.9768722466960352,
+            0.9900881057268722,
+            0.9812775330396476
+          ],
+          "p_plus_q_mean": 0.9933920704845814,
+          "p_plus_q_std": 7.850462293418876e-17,
+          "p_plus_q_per_seed": [
+            0.9933920704845814,
+            0.9933920704845814,
+            0.9933920704845816
+          ],
+          "beats_trivial_mean": true,
+          "accuracy_mean": 0.5334985315712187,
+          "accuracy_std": 0.007030815641540266,
+          "accuracy_per_seed": [
+            0.538546255506608,
+            0.5254680616740088,
+            0.5364812775330396
+          ],
+          "accuracy_ci95": [
+            0.5319383259911894,
+            0.5414372246696035
+          ],
+          "accuracy_ci95_note": "代表性 seed 在 calib 约束阈值下的配文聚类 95% CI",
+          "representative_seed": 2,
+          "representative": {
+            "threshold": 0.19045501947402954,
+            "per_group_k": [
+              9,
+              9,
+              9,
+              9
+            ],
+            "worst_group_fpr": 0.012114537444933921,
+            "worst_group_fnr": 0.9812775330396476,
+            "p_plus_q": 0.9933920704845816,
+            "beats_trivial": true,
+            "accuracy": 0.5364812775330396,
+            "accuracy_ci95": [
+              0.5319383259911894,
+              0.5414372246696035
+            ],
+            "per_group": {
+              "semantics_clip_text_image": {
+                "accuracy": 0.5033039647577092,
+                "fpr": 0.012114537444933921,
+                "fnr": 0.9812775330396476
+              },
+              "semantics_clip_text_text": {
+                "accuracy": 0.5429515418502202,
+                "fpr": 0.004405286343612335,
+                "fnr": 0.9096916299559471
+              },
+              "scene_resnet_place": {
+                "accuracy": 0.5611233480176211,
+                "fpr": 0.007709251101321586,
+                "fnr": 0.8700440528634361
+              },
+              "person_sbert_text_text": {
+                "accuracy": 0.538546255506608,
+                "fpr": 0.003303964757709251,
+                "fnr": 0.9196035242290749
+              }
+            }
+          }
+        },
+        "alpha=0.05": {
+          "worst_group_fpr_mean": 0.04001468428781204,
+          "worst_group_fpr_std": 0.002771598544519365,
+          "worst_group_fpr_per_seed": [
+            0.039647577092511016,
+            0.042951541850220265,
+            0.037444933920704845
+          ],
+          "worst_group_fnr_mean": 0.9295154185022027,
+          "worst_group_fnr_std": 0.00831479563355807,
+          "worst_group_fnr_per_seed": [
+            0.920704845814978,
+            0.9372246696035242,
+            0.9306167400881057
+          ],
+          "p_plus_q_mean": 0.9695301027900146,
+          "p_plus_q_std": 0.009993140667265903,
+          "p_plus_q_per_seed": [
+            0.960352422907489,
+            0.9801762114537445,
+            0.9680616740088105
+          ],
+          "beats_trivial_mean": true,
+          "accuracy_mean": 0.5827367841409692,
+          "accuracy_std": 0.005607216920268787,
+          "accuracy_per_seed": [
+            0.5886563876651982,
+            0.5775055066079295,
+            0.5820484581497798
+          ],
+          "accuracy_ci95": [
+            0.5755781938325991,
+            0.588931718061674
+          ],
+          "accuracy_ci95_note": "代表性 seed 在 calib 约束阈值下的配文聚类 95% CI",
+          "representative_seed": 2,
+          "representative": {
+            "threshold": 0.21710216999053955,
+            "per_group_k": [
+              30,
+              30,
+              30,
+              30
+            ],
+            "worst_group_fpr": 0.037444933920704845,
+            "worst_group_fnr": 0.9306167400881057,
+            "p_plus_q": 0.9680616740088105,
+            "beats_trivial": true,
+            "accuracy": 0.5820484581497798,
+            "accuracy_ci95": [
+              0.5755781938325991,
+              0.588931718061674
+            ],
+            "per_group": {
+              "semantics_clip_text_image": {
+                "accuracy": 0.5159691629955947,
+                "fpr": 0.037444933920704845,
+                "fnr": 0.9306167400881057
+              },
+              "semantics_clip_text_text": {
+                "accuracy": 0.6205947136563876,
+                "fpr": 0.012114537444933921,
+                "fnr": 0.7466960352422908
+              },
+              "scene_resnet_place": {
+                "accuracy": 0.6200440528634361,
+                "fpr": 0.018722466960352423,
+                "fnr": 0.7411894273127754
+              },
+              "person_sbert_text_text": {
+                "accuracy": 0.5715859030837004,
+                "fpr": 0.018722466960352423,
+                "fnr": 0.8381057268722467
+              }
+            }
+          }
+        },
+        "alpha=0.1": {
+          "worst_group_fpr_mean": 0.07782672540381792,
+          "worst_group_fpr_std": 0.00543269037700027,
+          "worst_group_fpr_per_seed": [
+            0.08039647577092511,
+            0.07158590308370044,
+            0.08149779735682819
+          ],
+          "worst_group_fnr_mean": 0.855359765051395,
+          "worst_group_fnr_std": 0.020376929642258283,
+          "worst_group_fnr_per_seed": [
+            0.8447136563876652,
+            0.8788546255506607,
+            0.8425110132158591
+          ],
+          "p_plus_q_mean": 0.933186490455213,
+          "p_plus_q_std": 0.014952578454050087,
+          "p_plus_q_per_seed": [
+            0.9251101321585903,
+            0.9504405286343611,
+            0.9240088105726872
+          ],
+          "beats_trivial_mean": true,
+          "accuracy_mean": 0.6207782672540382,
+          "accuracy_std": 0.010073418261655944,
+          "accuracy_per_seed": [
+            0.6272026431718062,
+            0.6091685022026432,
+            0.6259636563876652
+          ],
+          "accuracy_ci95": [
+            0.619076954845815,
+            0.6354659966960352
+          ],
+          "accuracy_ci95_note": "代表性 seed 在 calib 约束阈值下的配文聚类 95% CI",
+          "representative_seed": 0,
+          "representative": {
+            "threshold": 0.2362113744020462,
+            "per_group_k": [
+              69,
+              69,
+              69,
+              69
+            ],
+            "worst_group_fpr": 0.08039647577092511,
+            "worst_group_fnr": 0.8447136563876652,
+            "p_plus_q": 0.9251101321585903,
+            "beats_trivial": true,
+            "accuracy": 0.6272026431718062,
+            "accuracy_ci95": [
+              0.619076954845815,
+              0.6354659966960352
+            ],
+            "per_group": {
+              "semantics_clip_text_image": {
+                "accuracy": 0.5374449339207048,
+                "fpr": 0.08039647577092511,
+                "fnr": 0.8447136563876652
+              },
+              "semantics_clip_text_text": {
+                "accuracy": 0.6883259911894273,
+                "fpr": 0.02973568281938326,
+                "fnr": 0.5936123348017621
+              },
+              "scene_resnet_place": {
+                "accuracy": 0.6734581497797357,
+                "fpr": 0.048458149779735685,
+                "fnr": 0.6046255506607929
+              },
+              "person_sbert_text_text": {
+                "accuracy": 0.6095814977973568,
+                "fpr": 0.04955947136563876,
+                "fnr": 0.7312775330396476
+              }
+            }
+          }
+        }
+      },
+      "representative_seed": 2
+    },
+    {
+      "model": "lowrank_erm_r8",
+      "rank": 8,
+      "trainable_params": 8192,
+      "selected_lr": 0.003,
+      "select_metric": "worst_group_fnr",
+      "select_alpha": 0.05,
+      "lr_mean_val_metric": [
+        {
+          "lr": 0.01,
+          "mean_val_metric": 0.8929384965831435
+        },
+        {
+          "lr": 0.003,
+          "mean_val_metric": 0.8921791951404708
+        },
+        {
+          "lr": 0.001,
+          "mean_val_metric": 0.8967350037965072
+        }
+      ],
+      "best_lr_mean_val_metric": 0.8921791951404708,
+      "seed_count": 3,
+      "seed_list": [
+        0,
+        1,
+        2
+      ],
+      "accuracy_protocol": {
+        "val_accuracy_mean": 0.6850322703113135,
+        "val_accuracy_std": 0.004832863839059056,
+        "test_accuracy_mean": 0.6941997063142438,
+        "test_accuracy_std": 0.005945691753577675,
+        "test_accuracy_per_seed": [
+          0.688601321585903,
+          0.7004405286343612,
+          0.6935572687224669
+        ]
+      },
+      "constrained_protocol": {
+        "alpha=0.005": {
+          "worst_group_fpr_mean": 0.0,
+          "worst_group_fpr_std": 0.0,
+          "worst_group_fpr_per_seed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "worst_group_fnr_mean": 1.0,
+          "worst_group_fnr_std": 0.0,
+          "worst_group_fnr_per_seed": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "p_plus_q_mean": 1.0,
+          "p_plus_q_std": 0.0,
+          "p_plus_q_per_seed": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "beats_trivial_mean": false,
+          "accuracy_mean": 0.5005047723935389,
+          "accuracy_std": 0.0002102870638287282,
+          "accuracy_per_seed": [
+            0.5006883259911894,
+            0.5002753303964758,
+            0.5005506607929515
+          ],
+          "accuracy_ci95": [
+            0.5001376651982379,
+            0.5013766519823789
+          ],
+          "accuracy_ci95_note": "代表性 seed 在 calib 约束阈值下的配文聚类 95% CI",
+          "representative_seed": 0,
+          "representative": {
+            "threshold": 0.06862793117761612,
+            "per_group_k": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "worst_group_fpr": 0.0,
+            "worst_group_fnr": 1.0,
+            "p_plus_q": 1.0,
+            "beats_trivial": false,
+            "accuracy": 0.5006883259911894,
+            "accuracy_ci95": [
+              0.5001376651982379,
+              0.5013766519823789
+            ],
+            "per_group": {
+              "semantics_clip_text_image": {
+                "accuracy": 0.5,
+                "fpr": 0.0,
+                "fnr": 1.0
+              },
+              "semantics_clip_text_text": {
+                "accuracy": 0.5,
+                "fpr": 0.0,
+                "fnr": 1.0
+              },
+              "scene_resnet_place": {
+                "accuracy": 0.5005506607929515,
+                "fpr": 0.0,
+                "fnr": 0.998898678414097
+              },
+              "person_sbert_text_text": {
+                "accuracy": 0.5022026431718062,
+                "fpr": 0.0,
+                "fnr": 0.9955947136563876
+              }
+            }
+          }
+        },
+        "alpha=0.01": {
+          "worst_group_fpr_mean": 0.0018355359765051399,
+          "worst_group_fpr_std": 0.000635848314085491,
+          "worst_group_fpr_per_seed": [
+            0.0022026431718061676,
+            0.0011013215859030838,
+            0.0022026431718061676
+          ],
+          "worst_group_fnr_mean": 0.9948604992657856,
+          "worst_group_fnr_std": 0.002292583699852578,
+          "worst_group_fnr_per_seed": [
+            0.9966960352422908,
+            0.9955947136563876,
+            0.9922907488986784
+          ],
+          "p_plus_q_mean": 0.9966960352422908,
+          "p_plus_q_std": 0.0022026431718061845,
+          "p_plus_q_per_seed": [
+            0.998898678414097,
+            0.9966960352422907,
+            0.9944933920704846
+          ],
+          "beats_trivial_mean": true,
+          "accuracy_mean": 0.5094071218795889,
+          "accuracy_std": 0.0005731459249631623,
+          "accuracy_per_seed": [
+            0.5092235682819384,
+            0.5089482378854625,
+            0.5100495594713657
+          ],
+          "accuracy_ci95": [
+            0.5067455947136564,
+            0.5112885462555066
+          ],
+          "accuracy_ci95_note": "代表性 seed 在 calib 约束阈值下的配文聚类 95% CI",
+          "representative_seed": 1,
+          "representative": {
+            "threshold": 0.12856662273406982,
+            "per_group_k": [
+              3,
+              3,
+              3,
+              3
+            ],
+            "worst_group_fpr": 0.0011013215859030838,
+            "worst_group_fnr": 0.9955947136563876,
+            "p_plus_q": 0.9966960352422907,
+            "beats_trivial": true,
+            "accuracy": 0.5089482378854625,
+            "accuracy_ci95": [
+              0.5067455947136564,
+              0.5112885462555066
+            ],
+            "per_group": {
+              "semantics_clip_text_image": {
+                "accuracy": 0.5016519823788547,
+                "fpr": 0.0011013215859030838,
+                "fnr": 0.9955947136563876
+              },
+              "semantics_clip_text_text": {
+                "accuracy": 0.5060572687224669,
+                "fpr": 0.0,
+                "fnr": 0.987885462555066
+              },
+              "scene_resnet_place": {
+                "accuracy": 0.5082599118942731,
+                "fpr": 0.0011013215859030838,
+                "fnr": 0.9823788546255506
+              },
+              "person_sbert_text_text": {
+                "accuracy": 0.5198237885462555,
+                "fpr": 0.0011013215859030838,
+                "fnr": 0.9592511013215859
+              }
+            }
+          }
+        },
+        "alpha=0.02": {
+          "worst_group_fpr_mean": 0.011380323054331865,
+          "worst_group_fpr_std": 0.0054326903770002734,
+          "worst_group_fpr_per_seed": [
+            0.007709251101321586,
+            0.00881057268722467,
+            0.01762114537444934
+          ],
+          "worst_group_fnr_mean": 0.972834067547724,
+          "worst_group_fnr_std": 0.015588013029047072,
+          "worst_group_fnr_per_seed": [
+            0.9823788546255506,
+            0.9812775330396476,
+            0.9548458149779736
+          ],
+          "p_plus_q_mean": 0.9842143906020558,
+          "p_plus_q_std": 0.010173573025367805,
+          "p_plus_q_per_seed": [
+            0.9900881057268722,
+            0.9900881057268722,
+            0.972466960352423
+          ],
+          "beats_trivial_mean": true,
+          "accuracy_mean": 0.5341868575624081,
+          "accuracy_std": 0.011410720529045133,
+          "accuracy_per_seed": [
+            0.5272577092511013,
+            0.5279460352422908,
+            0.5473568281938326
+          ],
+          "accuracy_ci95": [
+            0.5239503028634361,
+            0.5320759911894273
+          ],
+          "accuracy_ci95_note": "代表性 seed 在 calib 约束阈值下的配文聚类 95% CI",
+          "representative_seed": 1,
+          "representative": {
+            "threshold": 0.1684671938419342,
+            "per_group_k": [
+              9,
+              9,
+              9,
+              9
+            ],
+            "worst_group_fpr": 0.00881057268722467,
+            "worst_group_fnr": 0.9812775330396476,
+            "p_plus_q": 0.9900881057268722,
+            "beats_trivial": true,
+            "accuracy": 0.5279460352422908,
+            "accuracy_ci95": [
+              0.5239503028634361,
+              0.5320759911894273
+            ],
+            "per_group": {
+              "semantics_clip_text_image": {
+                "accuracy": 0.5049559471365639,
+                "fpr": 0.00881057268722467,
+                "fnr": 0.9812775330396476
+              },
+              "semantics_clip_text_text": {
+                "accuracy": 0.5291850220264317,
+                "fpr": 0.0022026431718061676,
+                "fnr": 0.9394273127753304
+              },
+              "scene_resnet_place": {
+                "accuracy": 0.539647577092511,
+                "fpr": 0.004405286343612335,
+                "fnr": 0.9162995594713657
+              },
+              "person_sbert_text_text": {
+                "accuracy": 0.5379955947136564,
+                "fpr": 0.004405286343612335,
+                "fnr": 0.9196035242290749
+              }
+            }
+          }
+        },
+        "alpha=0.05": {
+          "worst_group_fpr_mean": 0.04038179148311307,
+          "worst_group_fpr_std": 0.005204642760190097,
+          "worst_group_fpr_per_seed": [
+            0.03854625550660793,
+            0.03634361233480176,
+            0.046255506607929514
+          ],
+          "worst_group_fnr_mean": 0.9078560939794419,
+          "worst_group_fnr_std": 0.01889443352783812,
+          "worst_group_fnr_per_seed": [
+            0.9251101321585903,
+            0.9107929515418502,
+            0.8876651982378855
+          ],
+          "p_plus_q_mean": 0.948237885462555,
+          "p_plus_q_std": 0.014898402267035971,
+          "p_plus_q_per_seed": [
+            0.9636563876651982,
+            0.947136563876652,
+            0.933920704845815
+          ],
+          "beats_trivial_mean": true,
+          "accuracy_mean": 0.5848017621145374,
+          "accuracy_std": 0.007616506714550155,
+          "accuracy_per_seed": [
+            0.5765418502202643,
+            0.5863160792951542,
+            0.5915473568281938
+          ],
+          "accuracy_ci95": [
+            0.5795704845814978,
+            0.5931993392070485
+          ],
+          "accuracy_ci95_note": "代表性 seed 在 calib 约束阈值下的配文聚类 95% CI",
+          "representative_seed": 1,
+          "representative": {
+            "threshold": 0.21480588614940643,
+            "per_group_k": [
+              30,
+              30,
+              30,
+              30
+            ],
+            "worst_group_fpr": 0.03634361233480176,
+            "worst_group_fnr": 0.9107929515418502,
+            "p_plus_q": 0.947136563876652,
+            "beats_trivial": true,
+            "accuracy": 0.5863160792951542,
+            "accuracy_ci95": [
+              0.5795704845814978,
+              0.5931993392070485
+            ],
+            "per_group": {
+              "semantics_clip_text_image": {
+                "accuracy": 0.526431718061674,
+                "fpr": 0.03634361233480176,
+                "fnr": 0.9107929515418502
+              },
+              "semantics_clip_text_text": {
+                "accuracy": 0.6189427312775331,
+                "fpr": 0.012114537444933921,
+                "fnr": 0.75
+              },
+              "scene_resnet_place": {
+                "accuracy": 0.6161894273127754,
+                "fpr": 0.023127753303964757,
+                "fnr": 0.7444933920704846
+              },
+              "person_sbert_text_text": {
+                "accuracy": 0.5837004405286343,
+                "fpr": 0.018722466960352423,
+                "fnr": 0.8138766519823789
+              }
+            }
+          }
+        },
+        "alpha=0.1": {
+          "worst_group_fpr_mean": 0.08627019089574156,
+          "worst_group_fpr_std": 0.008411482553149488,
+          "worst_group_fpr_per_seed": [
+            0.07709251101321586,
+            0.09361233480176212,
+            0.0881057268722467
+          ],
+          "worst_group_fnr_mean": 0.8201174743024963,
+          "worst_group_fnr_std": 0.0179056510987624,
+          "worst_group_fnr_per_seed": [
+            0.8403083700440529,
+            0.8138766519823789,
+            0.8061674008810573
+          ],
+          "p_plus_q_mean": 0.906387665198238,
+          "p_plus_q_std": 0.01160314289961756,
+          "p_plus_q_per_seed": [
+            0.9174008810572688,
+            0.907488986784141,
+            0.894273127753304
+          ],
+          "beats_trivial_mean": true,
+          "accuracy_mean": 0.631424375917768,
+          "accuracy_std": 0.00856664029757027,
+          "accuracy_per_seed": [
+            0.6215583700440529,
+            0.6369768722466961,
+            0.635737885462555
+          ],
+          "accuracy_ci95": [
+            0.6284416299559471,
+            0.6457874449339207
+          ],
+          "accuracy_ci95_note": "代表性 seed 在 calib 约束阈值下的配文聚类 95% CI",
+          "representative_seed": 1,
+          "representative": {
+            "threshold": 0.24092763662338257,
+            "per_group_k": [
+              69,
+              69,
+              69,
+              69
+            ],
+            "worst_group_fpr": 0.09361233480176212,
+            "worst_group_fnr": 0.8138766519823789,
+            "p_plus_q": 0.907488986784141,
+            "beats_trivial": true,
+            "accuracy": 0.6369768722466961,
+            "accuracy_ci95": [
+              0.6284416299559471,
+              0.6457874449339207
+            ],
+            "per_group": {
+              "semantics_clip_text_image": {
+                "accuracy": 0.5462555066079295,
+                "fpr": 0.09361233480176212,
+                "fnr": 0.8138766519823789
+              },
+              "semantics_clip_text_text": {
+                "accuracy": 0.691079295154185,
+                "fpr": 0.037444933920704845,
+                "fnr": 0.5803964757709251
+              },
+              "scene_resnet_place": {
+                "accuracy": 0.6822687224669604,
+                "fpr": 0.06387665198237885,
+                "fnr": 0.5715859030837004
+              },
+              "person_sbert_text_text": {
+                "accuracy": 0.6283039647577092,
+                "fpr": 0.051762114537444934,
+                "fnr": 0.6916299559471366
+              }
+            }
+          }
+        }
+      },
+      "representative_seed": 1
+    },
+    {
+      "model": "lowrank_erm_r16",
+      "rank": 16,
+      "trainable_params": 16384,
+      "selected_lr": 0.003,
+      "select_metric": "worst_group_fnr",
+      "select_alpha": 0.05,
+      "lr_mean_val_metric": [
+        {
+          "lr": 0.01,
+          "mean_val_metric": 0.8823082763857251
+        },
+        {
+          "lr": 0.003,
+          "mean_val_metric": 0.8773728170083523
+        },
+        {
+          "lr": 0.001,
+          "mean_val_metric": 0.884206529992407
+        }
+      ],
+      "best_lr_mean_val_metric": 0.8773728170083523,
+      "seed_count": 3,
+      "seed_list": [
+        0,
+        1,
+        2
+      ],
+      "accuracy_protocol": {
+        "val_accuracy_mean": 0.6832763857251329,
+        "val_accuracy_std": 0.0032847878664905754,
+        "test_accuracy_mean": 0.6904827459618209,
+        "test_accuracy_std": 0.003884826360737336,
+        "test_accuracy_per_seed": [
+          0.6877753303964758,
+          0.6949339207048458,
+          0.6887389867841409
+        ]
+      },
+      "constrained_protocol": {
+        "alpha=0.005": {
+          "worst_group_fpr_mean": 0.0,
+          "worst_group_fpr_std": 0.0,
+          "worst_group_fpr_per_seed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "worst_group_fnr_mean": 1.0,
+          "worst_group_fnr_std": 0.0,
+          "worst_group_fnr_per_seed": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "p_plus_q_mean": 1.0,
+          "p_plus_q_std": 0.0,
+          "p_plus_q_per_seed": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "beats_trivial_mean": false,
+          "accuracy_mean": 0.5008259911894273,
+          "accuracy_std": 0.0002753303964757592,
+          "accuracy_per_seed": [
+            0.501101321585903,
+            0.5005506607929515,
+            0.5008259911894273
+          ],
+          "accuracy_ci95": [
+            0.5004129955947136,
+            0.5019273127753304
+          ],
+          "accuracy_ci95_note": "代表性 seed 在 calib 约束阈值下的配文聚类 95% CI",
+          "representative_seed": 0,
+          "representative": {
+            "threshold": 0.05477731674909592,
+            "per_group_k": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "worst_group_fpr": 0.0,
+            "worst_group_fnr": 1.0,
+            "p_plus_q": 1.0,
+            "beats_trivial": false,
+            "accuracy": 0.501101321585903,
+            "accuracy_ci95": [
+              0.5004129955947136,
+              0.5019273127753304
+            ],
+            "per_group": {
+              "semantics_clip_text_image": {
+                "accuracy": 0.5,
+                "fpr": 0.0,
+                "fnr": 1.0
+              },
+              "semantics_clip_text_text": {
+                "accuracy": 0.5005506607929515,
+                "fpr": 0.0,
+                "fnr": 0.998898678414097
+              },
+              "scene_resnet_place": {
+                "accuracy": 0.501101321585903,
+                "fpr": 0.0,
+                "fnr": 0.9977973568281938
+              },
+              "person_sbert_text_text": {
+                "accuracy": 0.5027533039647577,
+                "fpr": 0.0,
+                "fnr": 0.9944933920704846
+              }
+            }
+          }
+        },
+        "alpha=0.01": {
+          "worst_group_fpr_mean": 0.0022026431718061676,
+          "worst_group_fpr_std": 0.001907544942256473,
+          "worst_group_fpr_per_seed": [
+            0.0011013215859030838,
+            0.004405286343612335,
+            0.0011013215859030838
+          ],
+          "worst_group_fnr_mean": 0.9937591776798825,
+          "worst_group_fnr_std": 0.004450938198598416,
+          "worst_group_fnr_per_seed": [
+            0.9944933920704846,
+            0.9889867841409692,
+            0.9977973568281938
+          ],
+          "p_plus_q_mean": 0.9959618208516887,
+          "p_plus_q_std": 0.002771598544519305,
+          "p_plus_q_per_seed": [
+            0.9955947136563876,
+            0.9933920704845816,
+            0.9988986784140969
+          ],
+          "beats_trivial_mean": true,
+          "accuracy_mean": 0.5096824522760646,
+          "accuracy_std": 0.005606090181199796,
+          "accuracy_per_seed": [
+            0.5071585903083701,
+            0.5161068281938326,
+            0.5057819383259912
+          ],
+          "accuracy_ci95": [
+            0.5052312775330396,
+            0.5092235682819384
+          ],
+          "accuracy_ci95_note": "代表性 seed 在 calib 约束阈值下的配文聚类 95% CI",
+          "representative_seed": 0,
+          "representative": {
+            "threshold": 0.11509796977043152,
+            "per_group_k": [
+              3,
+              3,
+              3,
+              3
+            ],
+            "worst_group_fpr": 0.0011013215859030838,
+            "worst_group_fnr": 0.9944933920704846,
+            "p_plus_q": 0.9955947136563876,
+            "beats_trivial": true,
+            "accuracy": 0.5071585903083701,
+            "accuracy_ci95": [
+              0.5052312775330396,
+              0.5092235682819384
+            ],
+            "per_group": {
+              "semantics_clip_text_image": {
+                "accuracy": 0.5022026431718062,
+                "fpr": 0.0011013215859030838,
+                "fnr": 0.9944933920704846
+              },
+              "semantics_clip_text_text": {
+                "accuracy": 0.5049559471365639,
+                "fpr": 0.0,
+                "fnr": 0.9900881057268722
+              },
+              "scene_resnet_place": {
+                "accuracy": 0.5055066079295154,
+                "fpr": 0.0,
+                "fnr": 0.9889867841409692
+              },
+              "person_sbert_text_text": {
+                "accuracy": 0.5159691629955947,
+                "fpr": 0.0011013215859030838,
+                "fnr": 0.9669603524229075
+              }
+            }
+          }
+        },
+        "alpha=0.02": {
+          "worst_group_fpr_mean": 0.011380323054331865,
+          "worst_group_fpr_std": 0.0022925836998525686,
+          "worst_group_fpr_per_seed": [
+            0.00881057268722467,
+            0.012114537444933921,
+            0.013215859030837005
+          ],
+          "worst_group_fnr_mean": 0.972834067547724,
+          "worst_group_fnr_std": 0.006065606329610265,
+          "worst_group_fnr_per_seed": [
+            0.9790748898678414,
+            0.9724669603524229,
+            0.9669603524229075
+          ],
+          "p_plus_q_mean": 0.9842143906020557,
+          "p_plus_q_std": 0.0038677142998725213,
+          "p_plus_q_per_seed": [
+            0.987885462555066,
+            0.9845814977973568,
+            0.9801762114537445
+          ],
+          "beats_trivial_mean": true,
+          "accuracy_mean": 0.5309287812041116,
+          "accuracy_std": 0.004918200394443065,
+          "accuracy_per_seed": [
+            0.525330396475771,
+            0.5345539647577092,
+            0.5329019823788547
+          ],
+          "accuracy_ci95": [
+            0.5298733480176211,
+            0.5388250275330396
+          ],
+          "accuracy_ci95_note": "代表性 seed 在 calib 约束阈值下的配文聚类 95% CI",
+          "representative_seed": 1,
+          "representative": {
+            "threshold": 0.1620359718799591,
+            "per_group_k": [
+              9,
+              9,
+              9,
+              9
+            ],
+            "worst_group_fpr": 0.012114537444933921,
+            "worst_group_fnr": 0.9724669603524229,
+            "p_plus_q": 0.9845814977973568,
+            "beats_trivial": true,
+            "accuracy": 0.5345539647577092,
+            "accuracy_ci95": [
+              0.5298733480176211,
+              0.5388250275330396
+            ],
+            "per_group": {
+              "semantics_clip_text_image": {
+                "accuracy": 0.5077092511013216,
+                "fpr": 0.012114537444933921,
+                "fnr": 0.9724669603524229
+              },
+              "semantics_clip_text_text": {
+                "accuracy": 0.5352422907488987,
+                "fpr": 0.0011013215859030838,
+                "fnr": 0.9284140969162996
+              },
+              "scene_resnet_place": {
+                "accuracy": 0.5446035242290749,
+                "fpr": 0.006607929515418502,
+                "fnr": 0.9041850220264317
+              },
+              "person_sbert_text_text": {
+                "accuracy": 0.5506607929515418,
+                "fpr": 0.004405286343612335,
+                "fnr": 0.8942731277533039
+              }
+            }
+          }
+        },
+        "alpha=0.05": {
+          "worst_group_fpr_mean": 0.04441997063142438,
+          "worst_group_fpr_std": 0.007332960482906821,
+          "worst_group_fpr_per_seed": [
+            0.05286343612334802,
+            0.040748898678414094,
+            0.039647577092511016
+          ],
+          "worst_group_fnr_mean": 0.9001468428781205,
+          "worst_group_fnr_std": 0.010467384309385645,
+          "worst_group_fnr_per_seed": [
+            0.8898678414096917,
+            0.9107929515418502,
+            0.8997797356828194
+          ],
+          "p_plus_q_mean": 0.9445668135095447,
+          "p_plus_q_std": 0.006262379628939813,
+          "p_plus_q_per_seed": [
+            0.9427312775330396,
+            0.9515418502202644,
+            0.9394273127753304
+          ],
+          "beats_trivial_mean": true,
+          "accuracy_mean": 0.5914555800293687,
+          "accuracy_std": 0.006172458822496391,
+          "accuracy_per_seed": [
+            0.5980176211453745,
+            0.5857654185022027,
+            0.5905837004405287
+          ],
+          "accuracy_ci95": [
+            0.5838381057268722,
+            0.5974704019823788
+          ],
+          "accuracy_ci95_note": "代表性 seed 在 calib 约束阈值下的配文聚类 95% CI",
+          "representative_seed": 2,
+          "representative": {
+            "threshold": 0.21150916814804077,
+            "per_group_k": [
+              30,
+              30,
+              30,
+              30
+            ],
+            "worst_group_fpr": 0.039647577092511016,
+            "worst_group_fnr": 0.8997797356828194,
+            "p_plus_q": 0.9394273127753304,
+            "beats_trivial": true,
+            "accuracy": 0.5905837004405287,
+            "accuracy_ci95": [
+              0.5838381057268722,
+              0.5974704019823788
+            ],
+            "per_group": {
+              "semantics_clip_text_image": {
+                "accuracy": 0.5302863436123348,
+                "fpr": 0.039647577092511016,
+                "fnr": 0.8997797356828194
+              },
+              "semantics_clip_text_text": {
+                "accuracy": 0.6073788546255506,
+                "fpr": 0.01762114537444934,
+                "fnr": 0.7676211453744494
+              },
+              "scene_resnet_place": {
+                "accuracy": 0.6244493392070485,
+                "fpr": 0.019823788546255508,
+                "fnr": 0.7312775330396476
+              },
+              "person_sbert_text_text": {
+                "accuracy": 0.6002202643171806,
+                "fpr": 0.023127753303964757,
+                "fnr": 0.776431718061674
+              }
+            }
+          }
+        },
+        "alpha=0.1": {
+          "worst_group_fpr_mean": 0.08370044052863436,
+          "worst_group_fpr_std": 0.009788760371492943,
+          "worst_group_fpr_per_seed": [
+            0.0947136563876652,
+            0.08039647577092511,
+            0.07599118942731277
+          ],
+          "worst_group_fnr_mean": 0.81424375917768,
+          "worst_group_fnr_std": 0.008266028083111363,
+          "worst_group_fnr_per_seed": [
+            0.8138766519823789,
+            0.8061674008810573,
+            0.8226872246696035
+          ],
+          "p_plus_q_mean": 0.8979441997063143,
+          "p_plus_q_std": 0.01103155594810329,
+          "p_plus_q_per_seed": [
+            0.9085903083700441,
+            0.8865638766519824,
+            0.8986784140969163
+          ],
+          "beats_trivial_mean": true,
+          "accuracy_mean": 0.634269456681351,
+          "accuracy_std": 0.006147846826858937,
+          "accuracy_per_seed": [
+            0.6358755506607929,
+            0.639454845814978,
+            0.6274779735682819
+          ],
+          "accuracy_ci95": [
+            0.6277533039647577,
+            0.6445484581497798
+          ],
+          "accuracy_ci95_note": "代表性 seed 在 calib 约束阈值下的配文聚类 95% CI",
+          "representative_seed": 0,
+          "representative": {
+            "threshold": 0.23451343178749084,
+            "per_group_k": [
+              69,
+              69,
+              69,
+              69
+            ],
+            "worst_group_fpr": 0.0947136563876652,
+            "worst_group_fnr": 0.8138766519823789,
+            "p_plus_q": 0.9085903083700441,
+            "beats_trivial": true,
+            "accuracy": 0.6358755506607929,
+            "accuracy_ci95": [
+              0.6277533039647577,
+              0.6445484581497798
+            ],
+            "per_group": {
+              "semantics_clip_text_image": {
+                "accuracy": 0.545704845814978,
+                "fpr": 0.0947136563876652,
+                "fnr": 0.8138766519823789
+              },
+              "semantics_clip_text_text": {
+                "accuracy": 0.6861233480176211,
+                "fpr": 0.03854625550660793,
+                "fnr": 0.5892070484581498
+              },
+              "scene_resnet_place": {
+                "accuracy": 0.6833700440528634,
+                "fpr": 0.053964757709251104,
+                "fnr": 0.579295154185022
+              },
+              "person_sbert_text_text": {
+                "accuracy": 0.6283039647577092,
+                "fpr": 0.05506607929515418,
+                "fnr": 0.6883259911894273
+              }
+            }
+          }
+        }
+      },
+      "representative_seed": 2
+    },
+    {
+      "model": "lowrank_erm_r32",
+      "rank": 32,
+      "trainable_params": 32768,
+      "selected_lr": 0.003,
+      "select_metric": "worst_group_fnr",
+      "select_alpha": 0.05,
+      "lr_mean_val_metric": [
+        {
+          "lr": 0.01,
+          "mean_val_metric": 0.8826879271070615
+        },
+        {
+          "lr": 0.003,
+          "mean_val_metric": 0.8705391040242976
+        },
+        {
+          "lr": 0.001,
+          "mean_val_metric": 0.8739559605163248
+        }
+      ],
+      "best_lr_mean_val_metric": 0.8705391040242976,
+      "seed_count": 3,
+      "seed_list": [
+        0,
+        1,
+        2
+      ],
+      "accuracy_protocol": {
+        "val_accuracy_mean": 0.6833238420652998,
+        "val_accuracy_std": 0.002234483175207579,
+        "test_accuracy_mean": 0.6933278267254037,
+        "test_accuracy_std": 0.002684765505930627,
+        "test_accuracy_per_seed": [
+          0.6932819383259912,
+          0.6960352422907489,
+          0.6906662995594713
+        ]
+      },
+      "constrained_protocol": {
+        "alpha=0.005": {
+          "worst_group_fpr_mean": 0.0,
+          "worst_group_fpr_std": 0.0,
+          "worst_group_fpr_per_seed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "worst_group_fnr_mean": 0.9992657856093979,
+          "worst_group_fnr_std": 0.0006358483140854639,
+          "worst_group_fnr_per_seed": [
+            0.998898678414097,
+            1.0,
+            0.998898678414097
+          ],
+          "p_plus_q_mean": 0.9992657856093979,
+          "p_plus_q_std": 0.0006358483140854639,
+          "p_plus_q_per_seed": [
+            0.998898678414097,
+            1.0,
+            0.998898678414097
+          ],
+          "beats_trivial_mean": true,
+          "accuracy_mean": 0.5009636563876652,
+          "accuracy_std": 0.00023844311778204892,
+          "accuracy_per_seed": [
+            0.501101321585903,
+            0.5006883259911894,
+            0.501101321585903
+          ],
+          "accuracy_ci95": [
+            0.5004129955947136,
+            0.5019273127753304
+          ],
+          "accuracy_ci95_note": "代表性 seed 在 calib 约束阈值下的配文聚类 95% CI",
+          "representative_seed": 0,
+          "representative": {
+            "threshold": 0.03208068013191223,
+            "per_group_k": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "worst_group_fpr": 0.0,
+            "worst_group_fnr": 0.998898678414097,
+            "p_plus_q": 0.998898678414097,
+            "beats_trivial": true,
+            "accuracy": 0.501101321585903,
+            "accuracy_ci95": [
+              0.5004129955947136,
+              0.5019273127753304
+            ],
+            "per_group": {
+              "semantics_clip_text_image": {
+                "accuracy": 0.5005506607929515,
+                "fpr": 0.0,
+                "fnr": 0.998898678414097
+              },
+              "semantics_clip_text_text": {
+                "accuracy": 0.5005506607929515,
+                "fpr": 0.0,
+                "fnr": 0.998898678414097
+              },
+              "scene_resnet_place": {
+                "accuracy": 0.501101321585903,
+                "fpr": 0.0,
+                "fnr": 0.9977973568281938
+              },
+              "person_sbert_text_text": {
+                "accuracy": 0.5022026431718062,
+                "fpr": 0.0,
+                "fnr": 0.9955947136563876
+              }
+            }
+          }
+        },
+        "alpha=0.01": {
+          "worst_group_fpr_mean": 0.003303964757709251,
+          "worst_group_fpr_std": 0.0011013215859030838,
+          "worst_group_fpr_per_seed": [
+            0.004405286343612335,
+            0.003303964757709251,
+            0.0022026431718061676
+          ],
+          "worst_group_fnr_mean": 0.9926578560939795,
+          "worst_group_fnr_std": 0.001682296510629886,
+          "worst_group_fnr_per_seed": [
+            0.9922907488986784,
+            0.9911894273127754,
+            0.9944933920704846
+          ],
+          "p_plus_q_mean": 0.9959618208516887,
+          "p_plus_q_std": 0.0012716966281709917,
+          "p_plus_q_per_seed": [
+            0.9966960352422908,
+            0.9944933920704846,
+            0.9966960352422908
+          ],
+          "beats_trivial_mean": true,
+          "accuracy_mean": 0.5093612334801763,
+          "accuracy_std": 0.0017575915934476324,
+          "accuracy_per_seed": [
+            0.5097742290748899,
+            0.5108755506607929,
+            0.5074339207048458
+          ],
+          "accuracy_ci95": [
+            0.507296255506608,
+            0.5122522026431718
+          ],
+          "accuracy_ci95_note": "代表性 seed 在 calib 约束阈值下的配文聚类 95% CI",
+          "representative_seed": 0,
+          "representative": {
+            "threshold": 0.11512608826160431,
+            "per_group_k": [
+              3,
+              3,
+              3,
+              3
+            ],
+            "worst_group_fpr": 0.004405286343612335,
+            "worst_group_fnr": 0.9922907488986784,
+            "p_plus_q": 0.9966960352422908,
+            "beats_trivial": true,
+            "accuracy": 0.5097742290748899,
+            "accuracy_ci95": [
+              0.507296255506608,
+              0.5122522026431718
+            ],
+            "per_group": {
+              "semantics_clip_text_image": {
+                "accuracy": 0.5016519823788547,
+                "fpr": 0.004405286343612335,
+                "fnr": 0.9922907488986784
+              },
+              "semantics_clip_text_text": {
+                "accuracy": 0.5077092511013216,
+                "fpr": 0.0,
+                "fnr": 0.9845814977973568
+              },
+              "scene_resnet_place": {
+                "accuracy": 0.5104625550660793,
+                "fpr": 0.0011013215859030838,
+                "fnr": 0.9779735682819384
+              },
+              "person_sbert_text_text": {
+                "accuracy": 0.5192731277533039,
+                "fpr": 0.0011013215859030838,
+                "fnr": 0.960352422907489
+              }
+            }
+          }
+        },
+        "alpha=0.02": {
+          "worst_group_fpr_mean": 0.010646108663729809,
+          "worst_group_fpr_std": 0.0012716966281709817,
+          "worst_group_fpr_per_seed": [
+            0.009911894273127754,
+            0.012114537444933921,
+            0.009911894273127754
+          ],
+          "worst_group_fnr_mean": 0.9713656387665198,
+          "worst_group_fnr_std": 0.0033039647577092213,
+          "worst_group_fnr_per_seed": [
+            0.974669603524229,
+            0.9680616740088106,
+            0.9713656387665198
+          ],
+          "p_plus_q_mean": 0.9820117474302497,
+          "p_plus_q_std": 0.0022925836998525335,
+          "p_plus_q_per_seed": [
+            0.9845814977973568,
+            0.9801762114537446,
+            0.9812775330396476
+          ],
+          "beats_trivial_mean": true,
+          "accuracy_mean": 0.5310664464023495,
+          "accuracy_std": 0.007685039729416654,
+          "accuracy_per_seed": [
+            0.5261563876651982,
+            0.5399229074889867,
+            0.5271200440528634
+          ],
+          "accuracy_ci95": [
+            0.5232654185022027,
+            0.5311123348017621
+          ],
+          "accuracy_ci95_note": "代表性 seed 在 calib 约束阈值下的配文聚类 95% CI",
+          "representative_seed": 2,
+          "representative": {
+            "threshold": 0.1557358205318451,
+            "per_group_k": [
+              9,
+              9,
+              9,
+              9
+            ],
+            "worst_group_fpr": 0.009911894273127754,
+            "worst_group_fnr": 0.9713656387665198,
+            "p_plus_q": 0.9812775330396476,
+            "beats_trivial": true,
+            "accuracy": 0.5271200440528634,
+            "accuracy_ci95": [
+              0.5232654185022027,
+              0.5311123348017621
+            ],
+            "per_group": {
+              "semantics_clip_text_image": {
+                "accuracy": 0.5093612334801763,
+                "fpr": 0.009911894273127754,
+                "fnr": 0.9713656387665198
+              },
+              "semantics_clip_text_text": {
+                "accuracy": 0.5242290748898678,
+                "fpr": 0.0022026431718061676,
+                "fnr": 0.9493392070484582
+              },
+              "scene_resnet_place": {
+                "accuracy": 0.538546255506608,
+                "fpr": 0.003303964757709251,
+                "fnr": 0.9196035242290749
+              },
+              "person_sbert_text_text": {
+                "accuracy": 0.5363436123348018,
+                "fpr": 0.0022026431718061676,
+                "fnr": 0.9251101321585903
+              }
+            }
+          }
+        },
+        "alpha=0.05": {
+          "worst_group_fpr_mean": 0.039647577092511016,
+          "worst_group_fpr_std": 0.007941742897497772,
+          "worst_group_fpr_per_seed": [
+            0.046255506607929514,
+            0.030837004405286344,
+            0.04185022026431718
+          ],
+          "worst_group_fnr_mean": 0.9041850220264317,
+          "worst_group_fnr_std": 0.011498134921707648,
+          "worst_group_fnr_per_seed": [
+            0.8964757709251101,
+            0.9174008810572687,
+            0.8986784140969163
+          ],
+          "p_plus_q_mean": 0.9438325991189428,
+          "p_plus_q_std": 0.003970871448748887,
+          "p_plus_q_per_seed": [
+            0.9427312775330396,
+            0.948237885462555,
+            0.9405286343612335
+          ],
+          "beats_trivial_mean": true,
+          "accuracy_mean": 0.5836545521292217,
+          "accuracy_std": 0.0021386160421679756,
+          "accuracy_per_seed": [
+            0.583012114537445,
+            0.5819107929515418,
+            0.5860407488986784
+          ],
+          "accuracy_ci95": [
+            0.5790163821585903,
+            0.5933404460352423
+          ],
+          "accuracy_ci95_note": "代表性 seed 在 calib 约束阈值下的配文聚类 95% CI",
+          "representative_seed": 2,
+          "representative": {
+            "threshold": 0.20625199377536774,
+            "per_group_k": [
+              30,
+              30,
+              30,
+              30
+            ],
+            "worst_group_fpr": 0.04185022026431718,
+            "worst_group_fnr": 0.8986784140969163,
+            "p_plus_q": 0.9405286343612335,
+            "beats_trivial": true,
+            "accuracy": 0.5860407488986784,
+            "accuracy_ci95": [
+              0.5790163821585903,
+              0.5933404460352423
+            ],
+            "per_group": {
+              "semantics_clip_text_image": {
+                "accuracy": 0.5297356828193832,
+                "fpr": 0.04185022026431718,
+                "fnr": 0.8986784140969163
+              },
+              "semantics_clip_text_text": {
+                "accuracy": 0.6101321585903083,
+                "fpr": 0.01762114537444934,
+                "fnr": 0.762114537444934
+              },
+              "scene_resnet_place": {
+                "accuracy": 0.6172907488986784,
+                "fpr": 0.025330396475770924,
+                "fnr": 0.7400881057268722
+              },
+              "person_sbert_text_text": {
+                "accuracy": 0.5870044052863436,
+                "fpr": 0.02973568281938326,
+                "fnr": 0.7962555066079295
+              }
+            }
+          }
+        },
+        "alpha=0.1": {
+          "worst_group_fpr_mean": 0.08406754772393539,
+          "worst_group_fpr_std": 0.013592884421126002,
+          "worst_group_fpr_per_seed": [
+            0.08039647577092511,
+            0.07268722466960352,
+            0.09911894273127753
+          ],
+          "worst_group_fnr_mean": 0.8069016152716593,
+          "worst_group_fnr_std": 0.01574286464199088,
+          "worst_group_fnr_per_seed": [
+            0.8105726872246696,
+            0.8204845814977973,
+            0.789647577092511
+          ],
+          "p_plus_q_mean": 0.8909691629955946,
+          "p_plus_q_std": 0.0022026431718061845,
+          "p_plus_q_per_seed": [
+            0.8909691629955947,
+            0.8931718061674009,
+            0.8887665198237885
+          ],
+          "beats_trivial_mean": true,
+          "accuracy_mean": 0.6304148311306902,
+          "accuracy_std": 0.004070639874017082,
+          "accuracy_per_seed": [
+            0.6265143171806168,
+            0.6300936123348018,
+            0.634636563876652
+          ],
+          "accuracy_ci95": [
+            0.6185297356828194,
+            0.634636563876652
+          ],
+          "accuracy_ci95_note": "代表性 seed 在 calib 约束阈值下的配文聚类 95% CI",
+          "representative_seed": 0,
+          "representative": {
+            "threshold": 0.2280852049589157,
+            "per_group_k": [
+              69,
+              69,
+              69,
+              69
+            ],
+            "worst_group_fpr": 0.08039647577092511,
+            "worst_group_fnr": 0.8105726872246696,
+            "p_plus_q": 0.8909691629955947,
+            "beats_trivial": true,
+            "accuracy": 0.6265143171806168,
+            "accuracy_ci95": [
+              0.6185297356828194,
+              0.634636563876652
+            ],
+            "per_group": {
+              "semantics_clip_text_image": {
+                "accuracy": 0.5545154185022027,
+                "fpr": 0.08039647577092511,
+                "fnr": 0.8105726872246696
+              },
+              "semantics_clip_text_text": {
+                "accuracy": 0.6679515418502202,
+                "fpr": 0.030837004405286344,
+                "fnr": 0.6332599118942731
+              },
+              "scene_resnet_place": {
+                "accuracy": 0.6696035242290749,
+                "fpr": 0.046255506607929514,
+                "fnr": 0.6145374449339207
+              },
+              "person_sbert_text_text": {
+                "accuracy": 0.6139867841409692,
+                "fpr": 0.048458149779735685,
+                "fnr": 0.723568281938326
+              }
+            }
+          }
+        }
+      },
+      "representative_seed": 2
+    },
+    {
+      "model": "lowrank_erm_best",
+      "rank": 32,
+      "trainable_params": 32768,
+      "selected_lr": 0.003,
+      "select_metric": "worst_group_fnr",
+      "select_alpha": 0.05,
+      "lr_mean_val_metric": [
+        {
+          "lr": 0.01,
+          "mean_val_metric": 0.8826879271070615
+        },
+        {
+          "lr": 0.003,
+          "mean_val_metric": 0.8705391040242976
+        },
+        {
+          "lr": 0.001,
+          "mean_val_metric": 0.8739559605163248
+        }
+      ],
+      "best_lr_mean_val_metric": 0.8705391040242976,
+      "seed_count": 3,
+      "seed_list": [
+        0,
+        1,
+        2
+      ],
+      "accuracy_protocol": {
+        "val_accuracy_mean": 0.6833238420652998,
+        "val_accuracy_std": 0.002234483175207579,
+        "test_accuracy_mean": 0.6933278267254037,
+        "test_accuracy_std": 0.002684765505930627,
+        "test_accuracy_per_seed": [
+          0.6932819383259912,
+          0.6960352422907489,
+          0.6906662995594713
+        ]
+      },
+      "constrained_protocol": {
+        "alpha=0.005": {
+          "worst_group_fpr_mean": 0.0,
+          "worst_group_fpr_std": 0.0,
+          "worst_group_fpr_per_seed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "worst_group_fnr_mean": 0.9992657856093979,
+          "worst_group_fnr_std": 0.0006358483140854639,
+          "worst_group_fnr_per_seed": [
+            0.998898678414097,
+            1.0,
+            0.998898678414097
+          ],
+          "p_plus_q_mean": 0.9992657856093979,
+          "p_plus_q_std": 0.0006358483140854639,
+          "p_plus_q_per_seed": [
+            0.998898678414097,
+            1.0,
+            0.998898678414097
+          ],
+          "beats_trivial_mean": true,
+          "accuracy_mean": 0.5009636563876652,
+          "accuracy_std": 0.00023844311778204892,
+          "accuracy_per_seed": [
+            0.501101321585903,
+            0.5006883259911894,
+            0.501101321585903
+          ],
+          "accuracy_ci95": [
+            0.5004129955947136,
+            0.5019273127753304
+          ],
+          "accuracy_ci95_note": "代表性 seed 在 calib 约束阈值下的配文聚类 95% CI",
+          "representative_seed": 0,
+          "representative": {
+            "threshold": 0.03208068013191223,
+            "per_group_k": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "worst_group_fpr": 0.0,
+            "worst_group_fnr": 0.998898678414097,
+            "p_plus_q": 0.998898678414097,
+            "beats_trivial": true,
+            "accuracy": 0.501101321585903,
+            "accuracy_ci95": [
+              0.5004129955947136,
+              0.5019273127753304
+            ],
+            "per_group": {
+              "semantics_clip_text_image": {
+                "accuracy": 0.5005506607929515,
+                "fpr": 0.0,
+                "fnr": 0.998898678414097
+              },
+              "semantics_clip_text_text": {
+                "accuracy": 0.5005506607929515,
+                "fpr": 0.0,
+                "fnr": 0.998898678414097
+              },
+              "scene_resnet_place": {
+                "accuracy": 0.501101321585903,
+                "fpr": 0.0,
+                "fnr": 0.9977973568281938
+              },
+              "person_sbert_text_text": {
+                "accuracy": 0.5022026431718062,
+                "fpr": 0.0,
+                "fnr": 0.9955947136563876
+              }
+            }
+          }
+        },
+        "alpha=0.01": {
+          "worst_group_fpr_mean": 0.003303964757709251,
+          "worst_group_fpr_std": 0.0011013215859030838,
+          "worst_group_fpr_per_seed": [
+            0.004405286343612335,
+            0.003303964757709251,
+            0.0022026431718061676
+          ],
+          "worst_group_fnr_mean": 0.9926578560939795,
+          "worst_group_fnr_std": 0.001682296510629886,
+          "worst_group_fnr_per_seed": [
+            0.9922907488986784,
+            0.9911894273127754,
+            0.9944933920704846
+          ],
+          "p_plus_q_mean": 0.9959618208516887,
+          "p_plus_q_std": 0.0012716966281709917,
+          "p_plus_q_per_seed": [
+            0.9966960352422908,
+            0.9944933920704846,
+            0.9966960352422908
+          ],
+          "beats_trivial_mean": true,
+          "accuracy_mean": 0.5093612334801763,
+          "accuracy_std": 0.0017575915934476324,
+          "accuracy_per_seed": [
+            0.5097742290748899,
+            0.5108755506607929,
+            0.5074339207048458
+          ],
+          "accuracy_ci95": [
+            0.507296255506608,
+            0.5122522026431718
+          ],
+          "accuracy_ci95_note": "代表性 seed 在 calib 约束阈值下的配文聚类 95% CI",
+          "representative_seed": 0,
+          "representative": {
+            "threshold": 0.11512608826160431,
+            "per_group_k": [
+              3,
+              3,
+              3,
+              3
+            ],
+            "worst_group_fpr": 0.004405286343612335,
+            "worst_group_fnr": 0.9922907488986784,
+            "p_plus_q": 0.9966960352422908,
+            "beats_trivial": true,
+            "accuracy": 0.5097742290748899,
+            "accuracy_ci95": [
+              0.507296255506608,
+              0.5122522026431718
+            ],
+            "per_group": {
+              "semantics_clip_text_image": {
+                "accuracy": 0.5016519823788547,
+                "fpr": 0.004405286343612335,
+                "fnr": 0.9922907488986784
+              },
+              "semantics_clip_text_text": {
+                "accuracy": 0.5077092511013216,
+                "fpr": 0.0,
+                "fnr": 0.9845814977973568
+              },
+              "scene_resnet_place": {
+                "accuracy": 0.5104625550660793,
+                "fpr": 0.0011013215859030838,
+                "fnr": 0.9779735682819384
+              },
+              "person_sbert_text_text": {
+                "accuracy": 0.5192731277533039,
+                "fpr": 0.0011013215859030838,
+                "fnr": 0.960352422907489
+              }
+            }
+          }
+        },
+        "alpha=0.02": {
+          "worst_group_fpr_mean": 0.010646108663729809,
+          "worst_group_fpr_std": 0.0012716966281709817,
+          "worst_group_fpr_per_seed": [
+            0.009911894273127754,
+            0.012114537444933921,
+            0.009911894273127754
+          ],
+          "worst_group_fnr_mean": 0.9713656387665198,
+          "worst_group_fnr_std": 0.0033039647577092213,
+          "worst_group_fnr_per_seed": [
+            0.974669603524229,
+            0.9680616740088106,
+            0.9713656387665198
+          ],
+          "p_plus_q_mean": 0.9820117474302497,
+          "p_plus_q_std": 0.0022925836998525335,
+          "p_plus_q_per_seed": [
+            0.9845814977973568,
+            0.9801762114537446,
+            0.9812775330396476
+          ],
+          "beats_trivial_mean": true,
+          "accuracy_mean": 0.5310664464023495,
+          "accuracy_std": 0.007685039729416654,
+          "accuracy_per_seed": [
+            0.5261563876651982,
+            0.5399229074889867,
+            0.5271200440528634
+          ],
+          "accuracy_ci95": [
+            0.5232654185022027,
+            0.5311123348017621
+          ],
+          "accuracy_ci95_note": "代表性 seed 在 calib 约束阈值下的配文聚类 95% CI",
+          "representative_seed": 2,
+          "representative": {
+            "threshold": 0.1557358205318451,
+            "per_group_k": [
+              9,
+              9,
+              9,
+              9
+            ],
+            "worst_group_fpr": 0.009911894273127754,
+            "worst_group_fnr": 0.9713656387665198,
+            "p_plus_q": 0.9812775330396476,
+            "beats_trivial": true,
+            "accuracy": 0.5271200440528634,
+            "accuracy_ci95": [
+              0.5232654185022027,
+              0.5311123348017621
+            ],
+            "per_group": {
+              "semantics_clip_text_image": {
+                "accuracy": 0.5093612334801763,
+                "fpr": 0.009911894273127754,
+                "fnr": 0.9713656387665198
+              },
+              "semantics_clip_text_text": {
+                "accuracy": 0.5242290748898678,
+                "fpr": 0.0022026431718061676,
+                "fnr": 0.9493392070484582
+              },
+              "scene_resnet_place": {
+                "accuracy": 0.538546255506608,
+                "fpr": 0.003303964757709251,
+                "fnr": 0.9196035242290749
+              },
+              "person_sbert_text_text": {
+                "accuracy": 0.5363436123348018,
+                "fpr": 0.0022026431718061676,
+                "fnr": 0.9251101321585903
+              }
+            }
+          }
+        },
+        "alpha=0.05": {
+          "worst_group_fpr_mean": 0.039647577092511016,
+          "worst_group_fpr_std": 0.007941742897497772,
+          "worst_group_fpr_per_seed": [
+            0.046255506607929514,
+            0.030837004405286344,
+            0.04185022026431718
+          ],
+          "worst_group_fnr_mean": 0.9041850220264317,
+          "worst_group_fnr_std": 0.011498134921707648,
+          "worst_group_fnr_per_seed": [
+            0.8964757709251101,
+            0.9174008810572687,
+            0.8986784140969163
+          ],
+          "p_plus_q_mean": 0.9438325991189428,
+          "p_plus_q_std": 0.003970871448748887,
+          "p_plus_q_per_seed": [
+            0.9427312775330396,
+            0.948237885462555,
+            0.9405286343612335
+          ],
+          "beats_trivial_mean": true,
+          "accuracy_mean": 0.5836545521292217,
+          "accuracy_std": 0.0021386160421679756,
+          "accuracy_per_seed": [
+            0.583012114537445,
+            0.5819107929515418,
+            0.5860407488986784
+          ],
+          "accuracy_ci95": [
+            0.5790163821585903,
+            0.5933404460352423
+          ],
+          "accuracy_ci95_note": "代表性 seed 在 calib 约束阈值下的配文聚类 95% CI",
+          "representative_seed": 2,
+          "representative": {
+            "threshold": 0.20625199377536774,
+            "per_group_k": [
+              30,
+              30,
+              30,
+              30
+            ],
+            "worst_group_fpr": 0.04185022026431718,
+            "worst_group_fnr": 0.8986784140969163,
+            "p_plus_q": 0.9405286343612335,
+            "beats_trivial": true,
+            "accuracy": 0.5860407488986784,
+            "accuracy_ci95": [
+              0.5790163821585903,
+              0.5933404460352423
+            ],
+            "per_group": {
+              "semantics_clip_text_image": {
+                "accuracy": 0.5297356828193832,
+                "fpr": 0.04185022026431718,
+                "fnr": 0.8986784140969163
+              },
+              "semantics_clip_text_text": {
+                "accuracy": 0.6101321585903083,
+                "fpr": 0.01762114537444934,
+                "fnr": 0.762114537444934
+              },
+              "scene_resnet_place": {
+                "accuracy": 0.6172907488986784,
+                "fpr": 0.025330396475770924,
+                "fnr": 0.7400881057268722
+              },
+              "person_sbert_text_text": {
+                "accuracy": 0.5870044052863436,
+                "fpr": 0.02973568281938326,
+                "fnr": 0.7962555066079295
+              }
+            }
+          }
+        },
+        "alpha=0.1": {
+          "worst_group_fpr_mean": 0.08406754772393539,
+          "worst_group_fpr_std": 0.013592884421126002,
+          "worst_group_fpr_per_seed": [
+            0.08039647577092511,
+            0.07268722466960352,
+            0.09911894273127753
+          ],
+          "worst_group_fnr_mean": 0.8069016152716593,
+          "worst_group_fnr_std": 0.01574286464199088,
+          "worst_group_fnr_per_seed": [
+            0.8105726872246696,
+            0.8204845814977973,
+            0.789647577092511
+          ],
+          "p_plus_q_mean": 0.8909691629955946,
+          "p_plus_q_std": 0.0022026431718061845,
+          "p_plus_q_per_seed": [
+            0.8909691629955947,
+            0.8931718061674009,
+            0.8887665198237885
+          ],
+          "beats_trivial_mean": true,
+          "accuracy_mean": 0.6304148311306902,
+          "accuracy_std": 0.004070639874017082,
+          "accuracy_per_seed": [
+            0.6265143171806168,
+            0.6300936123348018,
+            0.634636563876652
+          ],
+          "accuracy_ci95": [
+            0.6185297356828194,
+            0.634636563876652
+          ],
+          "accuracy_ci95_note": "代表性 seed 在 calib 约束阈值下的配文聚类 95% CI",
+          "representative_seed": 0,
+          "representative": {
+            "threshold": 0.2280852049589157,
+            "per_group_k": [
+              69,
+              69,
+              69,
+              69
+            ],
+            "worst_group_fpr": 0.08039647577092511,
+            "worst_group_fnr": 0.8105726872246696,
+            "p_plus_q": 0.8909691629955947,
+            "beats_trivial": true,
+            "accuracy": 0.6265143171806168,
+            "accuracy_ci95": [
+              0.6185297356828194,
+              0.634636563876652
+            ],
+            "per_group": {
+              "semantics_clip_text_image": {
+                "accuracy": 0.5545154185022027,
+                "fpr": 0.08039647577092511,
+                "fnr": 0.8105726872246696
+              },
+              "semantics_clip_text_text": {
+                "accuracy": 0.6679515418502202,
+                "fpr": 0.030837004405286344,
+                "fnr": 0.6332599118942731
+              },
+              "scene_resnet_place": {
+                "accuracy": 0.6696035242290749,
+                "fpr": 0.046255506607929514,
+                "fnr": 0.6145374449339207
+              },
+              "person_sbert_text_text": {
+                "accuracy": 0.6139867841409692,
+                "fpr": 0.048458149779735685,
+                "fnr": 0.723568281938326
+              }
+            }
+          }
+        }
+      },
+      "representative_seed": 2,
+      "selected_rank": 32
+    }
+  ],
+  "total_seconds": 47.2893967628479
+}
