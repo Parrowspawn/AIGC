@@ -1,0 +1,157 @@
+{
+  "output_json": "data/results/s4_constrained.json",
+  "output_arrays": "data/results/s4_constrained_arrays.npz",
+  "output_report": "docs/S4_实现报告.md",
+  "n_groups": 4,
+  "calibration_level": "crc",
+  "calibration_delta": 0.05,
+  "calibration_note": "crc 口径: 取最大的 k 使 P(Bin(n_g+1, alpha) <= k-1) <= delta/G, 阈值取第 k 小; 承诺真实最坏组 FPR <= alpha, 置信 95% (delta=0.05). alpha=0.5% 时 k=1, 已退化为最保守分位.",
+  "alpha_grid": [
+    0.005,
+    0.01,
+    0.02,
+    0.05,
+    0.1
+  ],
+  "alpha_main": [
+    0.02,
+    0.05,
+    0.1
+  ],
+  "lambda_grid": [
+    0.1,
+    0.5,
+    0.8,
+    1.0,
+    1.2,
+    1.5,
+    2.0,
+    2.5,
+    3.0,
+    10.0
+  ],
+  "lambda_endpoints_note": "0.1 与 10 为 sanity 端点; 主网格密覆 (0.9, 2.2), 按协调者 2026-12-02 指示改为 {0.5,0.8,1.0,1.2,1.5,2.0,2.5,3.0} 加两个端点",
+  "rank": 8,
+  "rho": 0.0,
+  "reg_type": "nuclear",
+  "surrogate": "hinge",
+  "surrogate_ablation": "logistic",
+  "aggregation": "hardmax_tieavg",
+  "beta_lse": 50.0,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "batch_size": 8192,
+  "max_epochs": 150,
+  "patience": 8,
+  "init_t": 0.3,
+  "learning_rate_candidates": [
+    0.01,
+    0.003,
+    0.001
+  ],
+  "lr_scan_lambda": 1.2,
+  "pilot_tau": 0.07,
+  "tau_grid": [
+    0.002192438207566738,
+    0.03,
+    0.04,
+    0.05,
+    0.06,
+    0.07,
+    0.08,
+    0.1,
+    0.12
+  ],
+  "tau_required_alpha": [
+    0.01,
+    0.02,
+    0.05,
+    0.1
+  ],
+  "tau_max_amplification": 10.0,
+  "tau_selection_rule": "在 val 上按配文聚类两折交叉校准 (折内 calib、另一折评估, 两端平均) 报 p/q; 先筛掉 val 上任一 alpha 的 p>alpha 或 A_FPR>10 的 tau, 再在 alpha_main 上取平均 val q 最小的 tau; 并列取较小 tau。只用 val, 不看 test。",
+  "calib_fraction": 0.1,
+  "calib_seed": 20261125,
+  "use_s2_mask": true,
+  "baselines": [
+    {
+      "name": "lowrank_erm_r8_with_head",
+      "rank": 8,
+      "lr": 0.003,
+      "seeds": [
+        20261125,
+        0,
+        1,
+        2
+      ],
+      "reg_type": "none",
+      "reg_weight": 0.0,
+      "select_metric": "worst_group_fnr",
+      "select_alpha": 0.05,
+      "use_logit_head": true,
+      "note": "本次新修复后的强基线: 带独立标量校准头 (训练端 logit = scale*(score-bias)) + val 最坏组漏放率选模; lr=0.003 与 S1/S3 的 r8 选中最优 lr 一致"
+    },
+    {
+      "name": "lowrank_erm_r8_legacy",
+      "rank": 8,
+      "lr": 0.01,
+      "seeds": [
+        20261125,
+        0,
+        1,
+        2
+      ],
+      "reg_type": "none",
+      "reg_weight": 0.0,
+      "select_metric": "bce",
+      "select_alpha": 0.05,
+      "use_logit_head": false,
+      "note": "12 月 11 日旧报告的无校准头版 (lr=0.01, val BCE 选模), 仅用于纵向对照; 不与新强基线混报"
+    }
+  ],
+  "baseline_primary": "lowrank_erm_r8_with_head",
+  "baseline_legacy": "lowrank_erm_r8_legacy",
+  "rank_sensitivity_seeds": [
+    0,
+    1,
+    2
+  ],
+  "rank_sensitivity": [
+    4,
+    8,
+    16,
+    32
+  ],
+  "rho_sensitivity": [
+    0.0,
+    0.001,
+    0.01
+  ],
+  "n_boot_pq": 500,
+  "n_boot_auc": 500,
+  "n_boot_acc": 2000,
+  "n_boot_compare": 500,
+  "n_boot_delta": 1000,
+  "bootstrap_alpha": 0.05,
+  "device": "cuda",
+  "preregistered_criteria": {
+    "criterion_1_separation": "存在 (lambda, alpha, seed) 使 test 上 p+q < 1, 且配文聚类 bootstrap 95% CI 的 p+q 上界 < 1; p、q 联合重采样, 最坏组 max 在重采样后重算。",
+    "criterion_2_adaptivity": "至少一条成立: (a) 诚实版 lambda*(alpha) 随 alpha 变, 且对应 Delta M 的 d_between 的 CI 高于 d_within 噪声地板; (b) 存在 alpha 使按 alpha 选模的 q_test 显著低于固定 lambda 模型 (差值 CI 不含 0, 或 McNemar p<0.05); (c) p(lambda) 单调且不同 lambda 的 Delta M 距离系统性超噪声地板 (多 lambda 联合趋势)。",
+    "criterion_3_optimization_credibility": "训练曲线收敛 (早停触发而非跑满 epoch)、p(lambda) 近似单调、每配置 >=3 种子、每 r 单独扫 lr; 否则阴性结果无法区分效应不存在与没训好。",
+    "decision_rule": "判据 3 满足而判据 1、2 均不成立 => 按退路改口径为工作特性曲线; 判据 3 不满足 => 先补优化, 不许下阴性结论。跑之前写死, 跑完照判, 不许事后改。"
+  },
+  "equal_p_grid": [
+    0.01,
+    0.02,
+    0.03,
+    0.05,
+    0.08,
+    0.1
+  ],
+  "n_boot_equal_p": 500,
+  "tau_robustness_lambda": 1.2,
+  "tau_robustness_rank": 8
+}
