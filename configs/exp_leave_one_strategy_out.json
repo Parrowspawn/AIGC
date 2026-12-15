@@ -1,0 +1,74 @@
+{
+  "experiment": "leave_one_strategy_out",
+  "description": "留一造假策略四折泛化实验：每折留出 1 种造假策略不参与训练/选模/校准，仅用其余 3 种策略训练与 CRC 95% 约束校准 (G_train=3, delta=0.05)，在未见第 4 种策略测试集上如实报实测误伤率/漏放率；跨未见策略不具可交换性，无 conformal 保形保证。",
+  "output_json": "data/results/leave_one_strategy_out.json",
+  "output_png": "data/results/leave_one_strategy_out.png",
+  "reference_s3_path": "data/results/s3_reg_arms.json",
+  "reference_s1_path": "data/results/s1_baselines.json",
+  "splits": ["train", "val", "test"],
+  "held_out_gids": [0, 1, 2, 3],
+  "n_groups_source": 4,
+  "n_groups_train": 3,
+  "use_s2_mask": true,
+  "calib_mask_path": "data/splits/s2_calib_mask.npy",
+  "calibration_level": "crc",
+  "calibration_delta": 0.05,
+  "alpha_grid": [0.02, 0.05, 0.10],
+  "bootstrap_alpha": 0.05,
+  "seeds": [0, 1, 2],
+  "learning_rates": [0.01, 0.003, 0.001],
+  "batch_size": 8192,
+  "max_epochs": 80,
+  "patience": 8,
+  "device": "cuda",
+  "use_logit_head": true,
+  "select_metric": "worst_group_fnr",
+  "select_alpha": 0.05,
+  "linear_probe": {
+    "C_grid": [0.01, 0.1, 1.0, 10.0],
+    "max_iter": 2000,
+    "selection_metric": "worst_group_fnr",
+    "selection_alpha": 0.05,
+    "selection_level": "alpha",
+    "feature_note": "[f_image, f_text, f_image * f_text] 1536 维，StandardScaler + LogisticRegression"
+  },
+  "models": [
+    {
+      "name": "r0_cosine",
+      "type": "cosine",
+      "description": "零样本余弦 (无训练)"
+    },
+    {
+      "name": "linear_probe",
+      "type": "linear_probe",
+      "description": "[fi, ft, fi*ft] 1536 维逻辑回归，在 fold_val 上扫 C"
+    },
+    {
+      "name": "lowrank_erm_r8_none",
+      "type": "lowrank_erm",
+      "rank": 8,
+      "reg_type": "none",
+      "reg_weight": 0.0,
+      "description": "低秩双线性 ERM r8 无正则 (logit head)"
+    },
+    {
+      "name": "lowrank_erm_r32_nuclear_1e-4",
+      "type": "lowrank_erm",
+      "rank": 32,
+      "reg_type": "nuclear",
+      "reg_weight": 0.0001,
+      "description": "低秩双线性 ERM r32 核范数 1e-4 (logit head)"
+    },
+    {
+      "name": "lowrank_group_dro_r8_none",
+      "type": "lowrank_group_dro",
+      "rank": 8,
+      "reg_type": "none",
+      "reg_weight": 0.0,
+      "dro_step_size": 0.01,
+      "description": "低秩双线性 Group DRO r8 无正则 (logit head)"
+    }
+  ],
+  "n_boot_ci_paired": 1000,
+  "n_boot_acc": 2000
+}
