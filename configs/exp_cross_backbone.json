@@ -1,0 +1,86 @@
+{
+  "experiment": "cross_backbone_vit_b32_vs_vit_l14",
+  "description": "跨视觉语言骨干 (CLIP ViT-B/32 512维 vs CLIP ViT-L/14 768维) 零泄漏同划分对照实验: 组内最坏组泛化 + 留一造假策略四折泛化 + 特征空间推理效率",
+  "backbones": ["vit_b32", "vit_l14"],
+  "calib_mask_path": "data/splits/s2_calib_mask.npy",
+  "n_groups": 4,
+  "calibration_level": "crc",
+  "calibration_delta": 0.05,
+  "alpha_grid": [0.005, 0.01, 0.02, 0.05, 0.1],
+  "paired_alphas": [0.02, 0.05, 0.1],
+  "select_alpha": 0.05,
+  "select_level": "alpha",
+  "seeds": [0, 1, 2],
+  "learning_rates": [0.01, 0.003, 0.001],
+  "logistic": {
+    "C_grid": [0.01, 0.1, 1.0, 10.0],
+    "max_iter": 1000
+  },
+  "training": {
+    "batch_size": 8192,
+    "max_epochs": 80,
+    "patience": 12,
+    "use_logit_head": true,
+    "init_scale": 10.0,
+    "init_bias": 0.3,
+    "select_metric": "worst_group_fnr",
+    "dro_step_size": 0.01
+  },
+  "panel_a_lowrank_arms": [
+    {
+      "name": "lowrank_erm_r8_none",
+      "method": "erm",
+      "rank": 8,
+      "reg_type": "none",
+      "reg_weight": 0.0
+    },
+    {
+      "name": "lowrank_erm_r16_none",
+      "method": "erm",
+      "rank": 16,
+      "reg_type": "none",
+      "reg_weight": 0.0
+    },
+    {
+      "name": "lowrank_erm_r32_nuclear_1e-4",
+      "method": "erm",
+      "rank": 32,
+      "reg_type": "nuclear",
+      "reg_weight": 0.0001
+    },
+    {
+      "name": "lowrank_group_dro_r8_none",
+      "method": "group_dro",
+      "rank": 8,
+      "reg_type": "none",
+      "reg_weight": 0.0
+    }
+  ],
+  "panel_b_lowrank_arms": [
+    {
+      "name": "lowrank_erm_r8_none",
+      "method": "erm",
+      "rank": 8,
+      "reg_type": "none",
+      "reg_weight": 0.0
+    },
+    {
+      "name": "lowrank_erm_r32_nuclear_1e-4",
+      "method": "erm",
+      "rank": 32,
+      "reg_type": "nuclear",
+      "reg_weight": 0.0001
+    }
+  ],
+  "panel_b_alphas": [0.02, 0.05, 0.1],
+  "n_boot_paired": 1000,
+  "bootstrap_seed": 20261216,
+  "efficiency": {
+    "ranks": [8, 16, 32],
+    "batch_sizes": [1, 256],
+    "warmup": 20,
+    "repeats": 200
+  },
+  "output_json": "data/results/cross_backbone.json",
+  "output_png": "data/results/cross_backbone.png"
+}
