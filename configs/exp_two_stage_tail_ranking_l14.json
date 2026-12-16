@@ -1,0 +1,104 @@
+{
+  "experiment": "two_stage_tail_ranking_vit_l14",
+  "backbone": "vit_l14",
+  "description": "大尺寸 768 维骨干 (CLIP ViT-L/14) 两阶段尾部排序优化对照实验：在零泄漏四分协议与 95% 置信度分层保形风险控制及同等 5% 实测误伤率拉齐双口径下，检验热启动局部排序微调与从零尾部排序训练能否突破纯交叉熵低秩强基线。",
+  "output_json": "data/results/two_stage_tail_ranking_l14.json",
+  "output_png": "data/results/two_stage_tail_ranking_l14.png",
+  "calib_mask_path": "data/splits/s2_calib_mask.npy",
+  "n_groups": 4,
+  "calibration_level": "crc",
+  "calibration_delta": 0.05,
+  "alpha_grid": [0.02, 0.05, 0.10],
+  "primary_alpha": 0.05,
+  "oracle_target_p": 0.05,
+  "pauc_max_fpr": 0.10,
+  "seeds": [0, 1, 2],
+  "batch_size": 8192,
+  "device": "cuda",
+  "use_logit_head": true,
+  "select_metric": "worst_group_fnr",
+  "select_alpha": 0.05,
+  "stage1_learning_rates": [0.01, 0.003, 0.001],
+  "stage1_max_epochs": 80,
+  "stage1_patience": 8,
+  "stage2_learning_rates": [0.001, 0.0003, 0.0001],
+  "stage2_max_epochs": 40,
+  "stage2_patience": 8,
+  "from_scratch_learning_rates": [0.01, 0.003, 0.001],
+  "from_scratch_max_epochs": 80,
+  "from_scratch_patience": 8,
+  "margin_scale": 10.0,
+  "n_boot_paired": 1000,
+  "stage1_baselines": [
+    {
+      "name": "stage1_r8_none",
+      "rank": 8,
+      "reg_type": "none",
+      "reg_weight": 0.0,
+      "description": "大尺寸骨干第一阶段基线：低秩秩8无正则（普通交叉熵）"
+    },
+    {
+      "name": "stage1_r32_nuc1e-4",
+      "rank": 32,
+      "reg_type": "nuclear",
+      "reg_weight": 0.0001,
+      "description": "大尺寸骨干第一阶段基线：低秩秩32核范数1e-4（普通交叉熵）"
+    }
+  ],
+  "stage2_arms": [
+    {
+      "name": "tail_r8_f15_mean_anc0.2",
+      "stage1_ref": "stage1_r8_none",
+      "pos_tail_frac": 0.15,
+      "neg_tail_frac": 0.15,
+      "group_agg": "mean",
+      "bce_anchor_weight": 0.2,
+      "description": "大尺寸秩8 + 尾部15% + 组间均匀 + 锚点0.2"
+    },
+    {
+      "name": "tail_r8_f25_mean_anc0.2",
+      "stage1_ref": "stage1_r8_none",
+      "pos_tail_frac": 0.25,
+      "neg_tail_frac": 0.25,
+      "group_agg": "mean",
+      "bce_anchor_weight": 0.2,
+      "description": "大尺寸秩8 + 尾部25% + 组间均匀 + 锚点0.2"
+    },
+    {
+      "name": "tail_r8_f15_max_anc0.2",
+      "stage1_ref": "stage1_r8_none",
+      "pos_tail_frac": 0.15,
+      "neg_tail_frac": 0.15,
+      "group_agg": "max",
+      "bce_anchor_weight": 0.2,
+      "description": "大尺寸秩8 + 尾部15% + 最坏组加重 + 锚点0.2"
+    },
+    {
+      "name": "tail_r8_f15_mean_anc0.0",
+      "stage1_ref": "stage1_r8_none",
+      "pos_tail_frac": 0.15,
+      "neg_tail_frac": 0.15,
+      "group_agg": "mean",
+      "bce_anchor_weight": 0.0,
+      "description": "大尺寸秩8 + 尾部15% + 组间均匀 + 无锚点消融"
+    },
+    {
+      "name": "tail_r32_f15_mean_anc0.2",
+      "stage1_ref": "stage1_r32_nuc1e-4",
+      "pos_tail_frac": 0.15,
+      "neg_tail_frac": 0.15,
+      "group_agg": "mean",
+      "bce_anchor_weight": 0.2,
+      "description": "大尺寸秩32核范数 + 尾部15% + 组间均匀 + 锚点0.2"
+    },
+    {
+      "name": "tail_r32_f15_max_anc0.2",
+      "stage1_ref": "stage1_r32_nuc1e-4",
+      "pos_tail_frac": 0.15,
+      "neg_tail_frac": 0.15,
+      "group_agg": "max",
+      "bce_anchor_weight": 0.2,
+      "description": "大尺寸秩32核范数 + 尾部15% + 最坏组加重 + 锚点0.2"
+    }
+  ]
+}
