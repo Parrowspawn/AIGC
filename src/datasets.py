@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ANN_DIR = ROOT / "data" / "newsclippings" / "merged_balanced"
 IMG_DIR = ROOT / "data" / "embeddings" / "clip_image_embeddings"
 TXT_DIR = ROOT / "data" / "features" / "text"
+SUPPORTED_BACKBONES = ("vit_b32", "vit_l14")
 
 
 def _resolve_main_repo_root():
@@ -65,6 +66,21 @@ def resolve_hf_cache_dir():
     return local
 
 
+def resolve_vit_l14_dir():
+    """CLIP ViT-L/14 (768 维) 特征目录: 优先当前工作树, 缺失时回退主仓库。"""
+    local = ROOT / "data" / "features" / "vit_l14"
+    if local.is_dir():
+        return local
+    if _MAIN_REPO_ROOT is not None:
+        candidate = _MAIN_REPO_ROOT / "data" / "features" / "vit_l14"
+        if candidate.is_dir():
+            return candidate
+    return local
+
+
+VIT_L14_DIR = resolve_vit_l14_dir()
+
+
 STRATEGY_NAMES = {
     0: "semantics_clip_text_image",
     1: "semantics_clip_text_text",
@@ -86,6 +102,39 @@ def build_clip_split(split):
     with (IMG_DIR / f"clip_image_embeddings_{split}.pkl").open("rb") as handle:
         img = pickle.load(handle)
     with (TXT_DIR / f"clip_text_{split}.pkl").open("rb") as handle:
+        txt = pickle.load(handle)
+    image_features = np.stack([img[a["image_id"]] for a in ann]).astype(np.float32)
+    text_features = np.stack([txt[a["id"]] for a in ann]).astype(np.float32)
+    labels = np.array([not a["falsified"] for a in ann])
+    groups = np.array([a["source_dataset"] for a in ann], dtype=np.int64)
+    ids = np.array([a["id"] for a in ann])
+    image_ids = np.array([a["image_id"] for a in ann])
+    return {
+        "image_features": image_features,
+        "text_features": text_features,
+        "labels": labels,
+        "groups": groups,
+        "ids": ids,
+        "image_ids": image_ids,
+    }
+
+
+def build_backbone_split(split, backbone="vit_b32"):
+    """按指定视觉语言骨干加载对齐的图文特征字典 (支持 vit_b32=512 维 / vit_l14=768 维)。
+
+    样本顺序严格按官方标注文件 ``merged_balanced/{split}.json`` 对齐，因此同一划分下
+    不同骨干的 labels / groups / ids / image_ids 逐行完全一致，可直接做配对统计检验
+    并共享同一零泄漏校准掩码 ``s2_calib_mask.npy``。
+    """
+    if backbone == "vit_b32":
+        return build_clip_split(split)
+    if backbone != "vit_l14":
+        raise ValueError(f"不支持的 backbone: {backbone!r}，可选 {SUPPORTED_BACKBONES}")
+    feat_dir = resolve_vit_l14_dir()
+    ann = load_annotations(split)
+    with (feat_dir / f"clip_l14_image_{split}.pkl").open("rb") as handle:
+        img = pickle.load(handle)
+    with (feat_dir / f"clip_l14_text_{split}.pkl").open("rb") as handle:
         txt = pickle.load(handle)
     image_features = np.stack([img[a["image_id"]] for a in ann]).astype(np.float32)
     text_features = np.stack([txt[a["id"]] for a in ann]).astype(np.float32)
