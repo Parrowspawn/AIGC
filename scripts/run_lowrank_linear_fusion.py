@@ -15,6 +15,7 @@
 
 from __future__ import annotations
 
+import argparse
 import functools
 import json
 import math
@@ -36,7 +37,7 @@ from src import calibration as _calibration
 from src.calibration import alpha_feasibility, calibrate_stratified
 from src.datasets import (
     STRATEGY_NAMES,
-    build_clip_split,
+    build_backbone_split,
     subset_clip,
     verify_disjoint_split,
 )
@@ -54,7 +55,16 @@ from src.training import (
     train_lowrank_linear_hybrid,
 )
 
-CONFIG = json.loads((ROOT / "configs" / "exp_lowrank_linear_fusion.json").read_text(encoding="utf-8"))
+def _parse_config_path(default_rel: str) -> Path:
+    parser = argparse.ArgumentParser(add_help=False)
+    parser.add_argument("--config", type=str, default=str(ROOT / default_rel))
+    args, _ = parser.parse_known_args()
+    return Path(args.config)
+
+
+CONFIG_PATH = _parse_config_path("configs/exp_lowrank_linear_fusion.json")
+CONFIG = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+BACKBONE = str(CONFIG.get("backbone", "vit_b32"))
 OUT_JSON = ROOT / CONFIG["output_json"]
 OUT_PNG = ROOT / CONFIG["output_png"]
 N_GROUPS_FULL = int(CONFIG["n_groups_full"])
@@ -146,9 +156,9 @@ def build_linear_features(clip: dict[str, Any]) -> np.ndarray:
 
 def load_data() -> dict[str, Any]:
     t0 = time.time()
-    train = build_clip_split("train")
-    val = build_clip_split("val")
-    test = build_clip_split("test")
+    train = build_backbone_split("train", backbone=BACKBONE)
+    val = build_backbone_split("val", backbone=BACKBONE)
+    test = build_backbone_split("test", backbone=BACKBONE)
     calib_mask = np.asarray(np.load(ROOT / CONFIG["calib_mask_path"])).astype(bool)
     if len(calib_mask) != len(train["labels"]):
         raise ValueError(f"calib 掩码长度不匹配: {len(calib_mask)} vs {len(train['labels'])}")
@@ -871,20 +881,26 @@ def plot_results(results: dict[str, Any], out_png: Path) -> None:
         ("lowrank_r32_nuc1e-4", "低秩秩32核范数", "#E07A5F", "D", (-38, -16)),
         ("score_fusion_r8_val_w", "做法一(秩8选权)", "#2A9D8F", "^", (7, -10)),
         ("score_fusion_r32_val_w", "做法一(秩32选权)", "#264653", "^", (-18, 10)),
-        ("hybrid_r8_lin1e-4", "做法二(秩8 1e-4)", "#7B2CBF", "*", (-78, 3)),
+        ("hybrid_r8_lin1e-4", "做法二(秩8 1e-4)", "#7B2CBF", "*", (6, -4) if BACKBONE == "vit_l14" else (-78, 3)),
         ("hybrid_r8_lin1e-3", "做法二(秩8 1e-3)", "#9D4EDD", "*", (-42, -16)),
         ("hybrid_r8_lin1e-2", "做法二(秩8 1e-2)", "#C77DFF", "*", (-74, 8)),
         ("hybrid_r32_nuc1e-4_lin1e-3", "做法二(秩32融合)", "#D62828", "P", (-28, 12)),
     ]
+    all_px = list(sw_x)
+    all_py = list(sw_y)
     for mname, label, color, marker, offset in points_spec:
         px = s5[mname]["mean_4fold_unseen_fnr"] * 100
         py = s5[mname]["worst_fold_unseen_fnr"] * 100
+        all_px.append(px)
+        all_py.append(py)
         ms = 10 if marker == "*" else 7.5
         ax.scatter([px], [py], color=color, marker=marker, s=ms * 10, zorder=5, edgecolors="white", linewidths=0.6)
         ax.annotate(label, (px, py), textcoords="offset points", xytext=offset, fontsize=7.5, color=color, fontweight="normal")
 
-    ax.set_xlim(79.8, 86.3)
-    ax.set_ylim(93.8, 99.3)
+    x_pad = max(1.2, (max(all_px) - min(all_px)) * 0.18)
+    y_pad = max(0.8, (max(all_py) - min(all_py)) * 0.18)
+    ax.set_xlim(min(all_px) - x_pad, max(all_px) + x_pad)
+    ax.set_ylim(min(all_py) - y_pad, max(all_py) + y_pad)
     ax.set_title("留一四折未见泛化：最坏折与四折均值权衡（名义误伤率上限 5%，左下越优）", fontsize=10.5)
     ax.set_xlabel("四折未见策略平均漏放率（%，越低越好）", fontsize=9.5)
     ax.set_ylabel("最坏未见折漏放率（%，越低越好）", fontsize=9.5)
@@ -919,15 +935,18 @@ def plot_results(results: dict[str, Any], out_png: Path) -> None:
     ax.set_ylabel("百分比（%，越低越好）", fontsize=9.5)
     ax.set_xticks(x)
     ax.set_xticklabels([lbl for _, lbl in show_models], fontsize=8)
-    ax.set_ylim(75, 106)
+    y1_min = max(0.0, min(fnr_vals + pq_vals) - 10.0)
+    y1_max = max(103.5, max(fnr_vals + pq_vals) + 6.0)
+    ax.set_ylim(y1_min, y1_max)
     ax.grid(axis="y", linestyle=":", alpha=0.5)
     ax.legend(loc="lower right", fontsize=8.5)
     for bar, val, err in zip(b1, fnr_vals, fnr_stds):
-        ax.text(bar.get_x() + bar.get_width() / 2, val + err + 0.35, f"{val:.1f}", ha="center", va="bottom", fontsize=7.0, color="#184E77")
+        ax.text(bar.get_x() + bar.get_width() / 2, val + err + 0.5, f"{val:.1f}", ha="center", va="bottom", fontsize=7.0, color="#184E77")
     for bar, val in zip(b2, pq_vals):
-        ax.text(bar.get_x() + bar.get_width() / 2, val + 0.35, f"{val:.1f}", ha="center", va="bottom", fontsize=7.0, color="#444444")
+        ax.text(bar.get_x() + bar.get_width() / 2, val + 0.5, f"{val:.1f}", ha="center", va="bottom", fontsize=7.0, color="#444444")
 
-    fig.suptitle("低秩双线性打分器与线性探针轻量融合对照（做法一分数加权 vs 做法二联合残差分支）", fontsize=12, y=0.98)
+    bb_tag = "（大尺寸 768 维骨干）" if BACKBONE == "vit_l14" else ""
+    fig.suptitle(f"低秩双线性打分器与线性探针轻量融合对照（做法一分数加权 vs 做法二联合残差分支）{bb_tag}", fontsize=12, y=0.98)
     fig.tight_layout(rect=[0, 0, 1, 0.94])
     out_png.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_png)
