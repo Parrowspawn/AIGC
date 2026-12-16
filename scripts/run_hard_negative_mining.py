@@ -13,6 +13,7 @@
 
 from __future__ import annotations
 
+import argparse
 import functools
 import json
 import math
@@ -32,7 +33,7 @@ from src import calibration as _calibration
 from src.calibration import alpha_feasibility, calibrate_stratified
 from src.datasets import (
     STRATEGY_NAMES,
-    build_clip_split,
+    build_backbone_split,
     subset_clip,
     verify_disjoint_split,
 )
@@ -44,7 +45,16 @@ from src.stats import (
 )
 from src.training import score_clip, train_lowrank_bilinear
 
-CONFIG = json.loads((ROOT / "configs" / "exp_hard_negative_mining.json").read_text(encoding="utf-8"))
+def _parse_config_path(default_rel: str) -> Path:
+    parser = argparse.ArgumentParser(add_help=False)
+    parser.add_argument("--config", type=str, default=str(ROOT / default_rel))
+    args, _ = parser.parse_known_args()
+    return Path(args.config)
+
+
+CONFIG_PATH = _parse_config_path("configs/exp_hard_negative_mining.json")
+CONFIG = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+BACKBONE = str(CONFIG.get("backbone", "vit_b32"))
 OUT_JSON = ROOT / CONFIG["output_json"]
 OUT_PNG = ROOT / CONFIG["output_png"]
 N_GROUPS_FULL = int(CONFIG["n_groups_full"])
@@ -130,9 +140,9 @@ def _remap_groups(clip: dict[str, Any], mapping: dict[int, int]) -> dict[str, An
 
 def load_data() -> dict[str, Any]:
     t0 = time.time()
-    train = build_clip_split("train")
-    val = build_clip_split("val")
-    test = build_clip_split("test")
+    train = build_backbone_split("train", backbone=BACKBONE)
+    val = build_backbone_split("val", backbone=BACKBONE)
+    test = build_backbone_split("test", backbone=BACKBONE)
     calib_mask = np.asarray(np.load(ROOT / CONFIG["calib_mask_path"])).astype(bool)
     if len(calib_mask) != len(train["labels"]):
         raise ValueError(f"calib 掩码长度不匹配: {len(calib_mask)} vs {len(train['labels'])}")
@@ -658,12 +668,10 @@ def plot_results(results: dict[str, Any], out_png: Path) -> None:
     xlabels = [labels_map[n] for n in names]
     x = np.arange(len(names))
 
-    loso_f0 = results["panel_a_leave_one_strategy_out"]["folds"]["fold_0"]["models"]
     loso_sum = results["panel_a_leave_one_strategy_out"]["summary"]["alpha=0.05"]
     full_m = results["panel_b_full_4strategy"]["models"]
 
-    f0_fnr = [loso_f0[n]["alphas"]["alpha=0.05"]["unseen_fnr_mean"] * 100 for n in names]
-    f0_std = [loso_f0[n]["alphas"]["alpha=0.05"]["unseen_fnr_std"] * 100 for n in names]
+    wf_fnr = [loso_sum[n]["worst_fold_unseen_fnr"] * 100 for n in names]
     m4_fnr = [loso_sum[n]["mean_4fold_unseen_fnr"] * 100 for n in names]
 
     full_fnr = [full_m[n]["alphas"]["alpha=0.05"]["worst_fnr_mean"] * 100 for n in names]
@@ -672,23 +680,25 @@ def plot_results(results: dict[str, Any], out_png: Path) -> None:
 
     fig, axes = plt.subplots(1, 2, figsize=(15, 5.8), dpi=200)
 
-    # 左图: 留一未见策略 (折0最难策略 vs 四折均值)
+    # 左图: 留一未见策略 (最难未见折 vs 四折均值)
     ax = axes[0]
     w = 0.36
-    b1 = ax.bar(x - w / 2, f0_fnr, width=w, yerr=f0_std, capsize=3, color="#C84B31", alpha=0.88, label="最难未见折（图文语义检索造假）")
+    b1 = ax.bar(x - w / 2, wf_fnr, width=w, color="#C84B31", alpha=0.88, label="最难未见折漏放率")
     b2 = ax.bar(x + w / 2, m4_fnr, width=w, color="#2D4263", alpha=0.85, label="四折未见策略均值")
-    ax.axhline(f0_fnr[0], color="#C84B31", linestyle="--", linewidth=1.0, alpha=0.6)
+    ax.axhline(wf_fnr[0], color="#C84B31", linestyle="--", linewidth=1.0, alpha=0.6)
     ax.set_title("留一造假策略未见泛化（名义误伤率上限 5%，95% 置信保形校准）", fontsize=11)
     ax.set_ylabel("未见策略漏放率（%，越低越好）", fontsize=10)
     ax.set_xticks(x)
     ax.set_xticklabels(xlabels, fontsize=8.5)
-    ax.set_ylim(70, 102)
+    y0_min = max(0.0, min(wf_fnr + m4_fnr) - 10.0)
+    y0_max = min(105.0, max(wf_fnr + m4_fnr) + 6.0)
+    ax.set_ylim(y0_min, y0_max)
     ax.grid(axis="y", linestyle=":", alpha=0.5)
     ax.legend(loc="lower right", fontsize=9)
-    for bar, val, err in zip(b1, f0_fnr, f0_std):
-        ax.text(bar.get_x() + bar.get_width() / 2, val + err + 0.35, f"{val:.1f}", ha="center", va="bottom", fontsize=7.5, color="#8A2B17")
+    for bar, val in zip(b1, wf_fnr):
+        ax.text(bar.get_x() + bar.get_width() / 2, val + 0.5, f"{val:.1f}", ha="center", va="bottom", fontsize=7.5, color="#8A2B17")
     for bar, val in zip(b2, m4_fnr):
-        ax.text(bar.get_x() + bar.get_width() / 2, val + 0.35, f"{val:.1f}", ha="center", va="bottom", fontsize=7.5, color="#1D2D44")
+        ax.text(bar.get_x() + bar.get_width() / 2, val + 0.5, f"{val:.1f}", ha="center", va="bottom", fontsize=7.5, color="#1D2D44")
 
     # 右图: 四策略全训练组内最坏组
     ax = axes[1]
@@ -700,15 +710,18 @@ def plot_results(results: dict[str, Any], out_png: Path) -> None:
     ax.set_ylabel("百分比（%，越低越好）", fontsize=10)
     ax.set_xticks(x)
     ax.set_xticklabels(xlabels, fontsize=8.5)
-    ax.set_ylim(75, 103.5)
+    y1_min = max(0.0, min(full_fnr + full_pq) - 10.0)
+    y1_max = max(103.5, max(full_fnr + full_pq) + 5.0)
+    ax.set_ylim(y1_min, y1_max)
     ax.grid(axis="y", linestyle=":", alpha=0.5)
     ax.legend(loc="lower right", fontsize=9)
     for bar, val, err in zip(b3, full_fnr, full_std):
-        ax.text(bar.get_x() + bar.get_width() / 2, val + err + 0.35, f"{val:.1f}", ha="center", va="bottom", fontsize=7.5, color="#1F4535")
+        ax.text(bar.get_x() + bar.get_width() / 2, val + err + 0.5, f"{val:.1f}", ha="center", va="bottom", fontsize=7.5, color="#1F4535")
     for bar, val in zip(b4, full_pq):
-        ax.text(bar.get_x() + bar.get_width() / 2, val + 0.35, f"{val:.1f}", ha="center", va="bottom", fontsize=7.5, color="#444444")
+        ax.text(bar.get_x() + bar.get_width() / 2, val + 0.5, f"{val:.1f}", ha="center", va="bottom", fontsize=7.5, color="#444444")
 
-    fig.suptitle("在线批内难负样本挖掘对未见策略泛化与组内最坏组漏放率的影响", fontsize=12.5, y=0.98)
+    bb_tag = "（大尺寸 768 维骨干）" if BACKBONE == "vit_l14" else ""
+    fig.suptitle(f"在线批内难负样本挖掘对未见策略泛化与组内最坏组漏放率的影响{bb_tag}", fontsize=12.5, y=0.98)
     fig.tight_layout(rect=[0, 0, 1, 0.94])
     out_png.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_png)
