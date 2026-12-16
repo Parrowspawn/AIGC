@@ -26,6 +26,8 @@ from src.datasets import (
     IMG_DIR,
     STRATEGY_NAMES,
     TXT_DIR,
+    VIT_L14_DIR,
+    build_backbone_split,
     build_clip_split,
     stratified_calib_mask,
     subset_clip,
@@ -343,6 +345,37 @@ class BestAccuracyThresholdTests(unittest.TestCase):
         self.assertAlmostEqual(
             float(((scores > threshold) == labels).mean()), accuracy, places=12
         )
+
+
+class BackboneDatasetTests(unittest.TestCase):
+    def test_invalid_backbone_raises(self):
+        with self.assertRaises(ValueError):
+            build_backbone_split("test", backbone="unknown_backbone")
+
+    @unittest.skipUnless(
+        (ANN_DIR / "test.json").exists()
+        and (IMG_DIR / "clip_image_embeddings_test.pkl").exists()
+        and (TXT_DIR / "clip_text_test.pkl").exists()
+        and (VIT_L14_DIR / "clip_l14_image_test.pkl").exists()
+        and (VIT_L14_DIR / "clip_l14_text_test.pkl").exists(),
+        "缺少真实 test 双骨干特征文件",
+    )
+    def test_vit_l14_aligns_with_vit_b32_on_test(self):
+        b32 = build_backbone_split("test", backbone="vit_b32")
+        l14 = build_backbone_split("test", backbone="vit_l14")
+        self.assertEqual(b32["image_features"].shape[1], 512)
+        self.assertEqual(l14["image_features"].shape[1], 768)
+        self.assertEqual(l14["text_features"].shape[1], 768)
+        self.assertTrue(np.array_equal(b32["labels"], l14["labels"]))
+        self.assertTrue(np.array_equal(b32["groups"], l14["groups"]))
+        self.assertTrue(np.array_equal(b32["ids"], l14["ids"]))
+        self.assertTrue(np.array_equal(b32["image_ids"], l14["image_ids"]))
+        self.assertTrue(np.isfinite(l14["image_features"]).all())
+        self.assertTrue(np.isfinite(l14["text_features"]).all())
+        img_norms = np.linalg.norm(l14["image_features"], axis=1)
+        txt_norms = np.linalg.norm(l14["text_features"], axis=1)
+        self.assertLess(float(np.max(np.abs(img_norms - 1.0))), 1e-4)
+        self.assertLess(float(np.max(np.abs(txt_norms - 1.0))), 1e-4)
 
 
 if __name__ == "__main__":
