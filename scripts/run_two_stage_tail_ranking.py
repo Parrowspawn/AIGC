@@ -13,6 +13,7 @@
 
 from __future__ import annotations
 
+import argparse
 import functools
 import json
 import math
@@ -30,7 +31,7 @@ sys.path.insert(0, str(ROOT))
 
 from src import calibration as _calibration
 from src.calibration import alpha_feasibility, calibrate_stratified
-from src.datasets import build_clip_split, subset_clip, verify_disjoint_split
+from src.datasets import build_backbone_split, subset_clip, verify_disjoint_split
 from src.evaluation import best_accuracy_threshold, partial_auc_low_fpr
 from src.lowrank_scorer import LowRankBilinearScorer
 from src.stats import (
@@ -40,7 +41,16 @@ from src.stats import (
 )
 from src.training import finetune_tail_ranking, score_clip, train_lowrank_bilinear
 
-CONFIG = json.loads((ROOT / "configs" / "exp_two_stage_tail_ranking.json").read_text(encoding="utf-8"))
+def _parse_config_path(default_rel: str) -> Path:
+    parser = argparse.ArgumentParser(add_help=False)
+    parser.add_argument("--config", type=str, default=str(ROOT / default_rel))
+    args, _ = parser.parse_known_args()
+    return Path(args.config)
+
+
+CONFIG_PATH = _parse_config_path("configs/exp_two_stage_tail_ranking.json")
+CONFIG = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+BACKBONE = str(CONFIG.get("backbone", "vit_b32"))
 OUT_JSON = ROOT / CONFIG["output_json"]
 OUT_PNG = ROOT / CONFIG["output_png"]
 N_GROUPS = int(CONFIG["n_groups"])
@@ -183,9 +193,9 @@ def paired_oracle_and_pauc_bootstrap(
 
 def load_data() -> dict[str, Any]:
     t0 = time.time()
-    train = build_clip_split("train")
-    val = build_clip_split("val")
-    test = build_clip_split("test")
+    train = build_backbone_split("train", backbone=BACKBONE)
+    val = build_backbone_split("val", backbone=BACKBONE)
+    test = build_backbone_split("test", backbone=BACKBONE)
     calib_mask = np.asarray(np.load(ROOT / CONFIG["calib_mask_path"])).astype(bool)
     train_proper = subset_clip(train, ~calib_mask)
     calib = subset_clip(train, calib_mask)
@@ -534,7 +544,7 @@ def plot_results(results: dict[str, Any], out_png: Path) -> None:
         ax.plot(eps, vals, "-o", color=colors[ci], linewidth=1.8, markersize=4, label=f"验证最坏组漏放率（{lr_lbl}，左轴）")
         ax2.plot(l_eps, losses, "--", color=colors[ci], linewidth=1.3, alpha=0.75, label=f"训练尾部排序损失（{lr_lbl}，右轴）")
     ax.axhline(diag_curves[0]["init_val_metric"] * 100, color="#333333", linestyle=":", linewidth=1.0, label="第一阶段起点基线")
-    ax.set_title("两阶段热启动微调逐轮诊断：训练损失下降而验证最坏组单调恶化", fontsize=10.5)
+    ax.set_title("两阶段热启动微调逐轮诊断：训练尾部损失与验证集最坏组漏放率轨迹", fontsize=10.5)
     ax.set_xlabel("第二阶段微调轮次", fontsize=9.5)
     ax.set_ylabel("验证集最坏组漏放率（%，越低越好）", fontsize=9.5, color="#8A2B17")
     ax2.set_ylabel("训练集尾部排序总损失（越低越好）", fontsize=9.5, color="#444444")
@@ -570,15 +580,18 @@ def plot_results(results: dict[str, Any], out_png: Path) -> None:
     ax.set_ylabel("测试集最坏组漏放率（%，越低越好）", fontsize=9.5)
     ax.set_xticks(x)
     ax.set_xticklabels([lbl for _, _, lbl in order], fontsize=8.0)
-    ax.set_ylim(78, 102)
+    y1_min = max(0.0, min(dep_fnr + ora_fnr) - 10.0)
+    y1_max = min(105.0, max(dep_fnr + ora_fnr) + 6.0)
+    ax.set_ylim(y1_min, y1_max)
     ax.grid(axis="y", linestyle=":", alpha=0.5)
     ax.legend(loc="lower right", fontsize=8.3)
     for bar, val, err in zip(b1, dep_fnr, dep_std):
-        ax.text(bar.get_x() + bar.get_width() / 2, val + err + 0.3, f"{val:.1f}", ha="center", va="bottom", fontsize=7.3, color="#184E77")
+        ax.text(bar.get_x() + bar.get_width() / 2, val + err + 0.5, f"{val:.1f}", ha="center", va="bottom", fontsize=7.3, color="#184E77")
     for bar, val, err in zip(b2, ora_fnr, ora_std):
-        ax.text(bar.get_x() + bar.get_width() / 2, val + err + 0.3, f"{val:.1f}", ha="center", va="bottom", fontsize=7.3, color="#9B3B22")
+        ax.text(bar.get_x() + bar.get_width() / 2, val + err + 0.5, f"{val:.1f}", ha="center", va="bottom", fontsize=7.3, color="#9B3B22")
 
-    fig.suptitle("局部尾部排序优化双路径验证：热启动微调诊断与从零训练对照", fontsize=12, y=0.98)
+    bb_tag = "（大尺寸 768 维骨干）" if BACKBONE == "vit_l14" else ""
+    fig.suptitle(f"局部尾部排序优化双路径验证：热启动微调诊断与从零训练对照{bb_tag}", fontsize=12, y=0.98)
     fig.tight_layout(rect=[0, 0, 1, 0.94])
     out_png.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_png)
