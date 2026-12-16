@@ -177,6 +177,11 @@ def _read_exact(stream, n: int) -> bytes:
 
 
 def _skip_exact(stream, n: int) -> None:
+    if n <= 0:
+        return
+    if hasattr(stream, "seekable") and stream.seekable():
+        stream.seek(n, io.SEEK_CUR)
+        return
     remaining = n
     while remaining > 0:
         chunk = stream.read(min(remaining, 1024 * 1024))
@@ -261,8 +266,8 @@ class ImageBatchEncoder:
     def flush(self) -> None:
         if not self._pending_imgs:
             return
-        pixel = self.processor(images=self._pending_imgs, return_tensors="pt").pixel_values.to(self.device)
-        with torch.no_grad():
+        pixel = self.processor(images=self._pending_imgs, return_tensors="pt").pixel_values.to(self.device, non_blocking=True)
+        with torch.inference_mode():
             pooled = self.model.vision_model(pixel_values=pixel).pooler_output
             proj = self.model.visual_projection(pooled)
             proj = F.normalize(proj, dim=-1).cpu().numpy().astype(np.float32)
@@ -584,6 +589,7 @@ def main() -> None:
     parser.add_argument("--text-only", action="store_true", help="仅提取离线文本特征, 不启动图像流式下载")
     parser.add_argument("--save-images", action="store_true", help="除特征外同时保留命中的 71,966 张原图 (约 5-6 GB)")
     parser.add_argument("--local-tar", type=str, default=None, help="本地测试模式: 读取本地 tar 文件而非联网下载")
+    parser.add_argument("--save-every-matches", type=int, default=None, help="每命中多少张图像保存一次断点 (流式默认 500, 本地 tar 默认 5000)")
     parser.add_argument("--stop-after-mb", type=float, default=None, help="测试用: 读取指定 MB 后保存断点退出")
     args = parser.parse_args()
 
@@ -608,6 +614,7 @@ def main() -> None:
         return
 
     stop_bytes = int(args.stop_after_mb * 1024 * 1024) if args.stop_after_mb else None
+    save_every = args.save_every_matches if args.save_every_matches is not None else (5000 if local_tar is not None else 500)
     stream_extract_images(
         model,
         img_processor,
@@ -619,6 +626,7 @@ def main() -> None:
         local_tar=local_tar,
         batch_size=args.image_batch_size,
         save_images=bool(args.save_images),
+        save_every_matches=int(save_every),
         stop_after_bytes=stop_bytes,
     )
 
