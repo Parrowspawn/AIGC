@@ -3,10 +3,19 @@
 import math
 import unittest
 
+import numpy as np
 import torch
+from sklearn.linear_model import LogisticRegression
+from sklearn.preprocessing import StandardScaler
 from torch.nn import functional as F
 
-from src.lowrank_scorer import LogitCalibrationHead, LowRankBilinearScorer
+from src.lowrank_scorer import (
+    LogitCalibrationHead,
+    LowRankBilinearScorer,
+    LowRankLinearHybridScorer,
+    MergedLightweightAdapter,
+)
+from src.training import apply_score_fusion, fit_score_fusion
 
 
 def make_features(num, dim, seed):
@@ -144,6 +153,117 @@ class LowRankScorerTests(unittest.TestCase):
             head.bias.fill_(-0.2)
         logits = head(scores)
         self.assertTrue(torch.all(torch.diff(logits) > 0))
+
+
+class MergedLightweightAdapterTests(unittest.TestCase):
+    def test_from_decoupled_fusion_matches_two_branch_scores_exactly(self):
+        rng = np.random.default_rng(2026)
+        dim = 32
+        n_train, n_val, n_test = 160, 80, 120
+
+        def _synth(n):
+            fi = rng.normal(size=(n, dim)).astype(np.float32)
+            ft = rng.normal(size=(n, dim)).astype(np.float32)
+            fi /= np.linalg.norm(fi, axis=1, keepdims=True)
+            ft /= np.linalg.norm(ft, axis=1, keepdims=True)
+            y = ((fi * ft).sum(axis=1) + 0.1 * rng.normal(size=n)) > 0.0
+            g = np.arange(n, dtype=np.int64) % 2
+            return fi, ft, y, g
+
+        fi_tr, ft_tr, y_tr, _ = _synth(n_train)
+        fi_va, ft_va, y_va, g_va = _synth(n_val)
+        fi_te, ft_te, _, _ = _synth(n_test)
+
+        def _lp_x(fi, ft):
+            return np.concatenate([fi, ft, fi * ft], axis=1)
+
+        scaler = StandardScaler().fit(_lp_x(fi_tr, ft_tr))
+        clf = LogisticRegression(C=0.5, max_iter=500).fit(scaler.transform(_lp_x(fi_tr, ft_tr)), y_tr)
+        lp_va = clf.decision_function(scaler.transform(_lp_x(fi_va, ft_va)))
+        lp_te = clf.decision_function(scaler.transform(_lp_x(fi_te, ft_te)))
+
+        fi_te_64 = fi_te.astype(np.float64)
+        ft_te_64 = ft_te.astype(np.float64)
+        lp_te_f64 = clf.decision_function((_lp_x(fi_te_64, ft_te_64) - scaler.mean_) / scaler.scale_)
+
+        fi_te_t = torch.from_numpy(fi_te)
+        ft_te_t = torch.from_numpy(ft_te)
+        fi_te_t64 = torch.from_numpy(fi_te_64)
+        ft_te_t64 = torch.from_numpy(ft_te_64)
+
+        for rank in (0, 4, 8):
+            scorer = LowRankBilinearScorer(dim=dim, rank=rank)
+            with torch.no_grad():
+                scorer.U.normal_(0.0, 0.15)
+                scorer.V.normal_(0.0, 0.15)
+                lr_va = scorer(torch.from_numpy(fi_va), torch.from_numpy(ft_va)).numpy()
+                lr_te = scorer(fi_te_t, ft_te_t).numpy()
+                u64 = scorer.U.detach().to(torch.float64)
+                v64 = scorer.V.detach().to(torch.float64)
+                lr_te_f64 = (
+                    (fi_te_t64 * ft_te_t64).sum(-1) + ((fi_te_t64 @ u64) * (ft_te_t64 @ v64)).sum(-1)
+                ).numpy()
+
+            fparams = fit_score_fusion(lr_va, lp_va, y_va, g_va, n_groups=2, select_alpha=0.1)
+
+            for w in (0.0, 0.3, 0.5, 0.7, 1.0):
+                expected_f32 = apply_score_fusion(lr_te, lp_te, fparams, weight=w)
+                expected_f64 = apply_score_fusion(lr_te_f64, lp_te_f64, fparams, weight=w)
+                adapter_f64 = MergedLightweightAdapter.from_decoupled_fusion(
+                    scorer, scaler.mean_, scaler.scale_, clf.coef_, float(clf.intercept_[0]),
+                    fparams, weight=w, dtype=torch.float64,
+                )
+                adapter_f32 = MergedLightweightAdapter.from_decoupled_fusion(
+                    scorer, scaler.mean_, scaler.scale_, clf.coef_, float(clf.intercept_[0]),
+                    fparams, weight=w, dtype=torch.float32,
+                )
+                self.assertEqual(adapter_f32.trainable_param_count, 2 * dim * rank + 3 * dim + 1)
+                self.assertEqual(adapter_f32.M_merged.shape, (dim, dim))
+
+                with torch.no_grad():
+                    got_f64 = adapter_f64(fi_te_t64, ft_te_t64).numpy()
+                    got_f32 = adapter_f32(fi_te_t, ft_te_t).numpy()
+
+                self.assertLess(float(np.max(np.abs(got_f64 - expected_f64))), 1e-12)
+                self.assertLess(float(np.max(np.abs(got_f32 - expected_f32))), 1e-5)
+
+    def test_from_hybrid_scorer_matches_forward(self):
+        dim = 24
+        hybrid = LowRankLinearHybridScorer(dim=dim, rank=4)
+        with torch.no_grad():
+            hybrid.U.normal_(0.0, 0.2)
+            hybrid.V.normal_(0.0, 0.2)
+            hybrid.w_img.normal_(0.0, 0.2)
+            hybrid.w_txt.normal_(0.0, 0.2)
+            hybrid.w_prod.normal_(0.0, 0.2)
+
+        fi = make_features(32, dim, 11)
+        ft = make_features(32, dim, 12)
+        adapter_f32 = MergedLightweightAdapter.from_hybrid_scorer(hybrid, dtype=torch.float32)
+        adapter_f64 = MergedLightweightAdapter.from_hybrid_scorer(hybrid, dtype=torch.float64)
+
+        with torch.no_grad():
+            ref = hybrid(fi, ft)
+            got32 = adapter_f32(fi, ft)
+            got64 = adapter_f64(fi.to(torch.float64), ft.to(torch.float64))
+        self.assertLess(float((got32 - ref).abs().max()), 1e-5)
+        self.assertLess(float((got64 - ref.to(torch.float64)).abs().max()), 1e-6)
+
+    def test_merged_adapter_rejects_invalid_inputs(self):
+        scorer = LowRankBilinearScorer(dim=16, rank=4)
+        fparams = {"mu_lowrank": 0.0, "sd_lowrank": 1.0, "mu_linear": 0.0, "sd_linear": 1.0, "weight": 0.5}
+        with self.assertRaises(ValueError):
+            MergedLightweightAdapter.from_decoupled_fusion(
+                scorer, np.zeros(10), np.ones(10), np.zeros(10), 0.0, fparams
+            )
+        with self.assertRaises(ValueError):
+            MergedLightweightAdapter.from_decoupled_fusion(
+                scorer, np.zeros(48), np.ones(48), np.zeros(48), 0.0, fparams, weight=1.5
+            )
+        with self.assertRaises(ValueError):
+            MergedLightweightAdapter.from_decoupled_fusion(
+                scorer, np.zeros(48), np.zeros(48), np.zeros(48), 0.0, fparams
+            )
 
 
 if __name__ == "__main__":
